@@ -22,7 +22,12 @@ test('a number ends at the name @every', async ({ page, api }) => {
 test('an unknown name gets a designed page with a way on', async ({ page, api }) => {
 	void api;
 	await page.goto('/pokemon/missingno');
-	await expect(page.getByText('No Pokémon matches “missingno”.')).toBeVisible();
+	const heading = page.getByText('No Pokémon matches “missingno”.');
+	await expect(heading).toBeVisible();
+	// centered and set large, which it borrows from Search's own empty result
+	const { x, width } = (await heading.boundingBox())!;
+	expect(Math.abs(x + width / 2 - page.viewportSize()!.width / 2)).toBeLessThan(12);
+	expect(await heading.evaluate((e) => getComputedStyle(e).fontWeight)).toBe('300');
 	await page.getByRole('link', { name: 'Browse all 1,025' }).click();
 	await page.waitForURL('**/browse');
 });

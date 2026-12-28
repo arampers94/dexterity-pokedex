@@ -116,6 +116,8 @@ export const landing = (root) => {
 					return { q, g: q.getContext('2d', CP), x: 0, y: 0 };
 				}),
 				me = { q: F, g: FG, x: 0, y: 0 };
+			// empty until first drawn, so growing to size does not count as the page moving
+			F0.width = F0.height = FT.width = FT.height = 0;
 			root.replaceChildren(...bits.map((b) => b.q), F0, FT);
 			const paint = (f, all) => {
 					if (hw) return;
