@@ -78,6 +78,8 @@ const shoot = async (url, s, size, viewport, touch) => {
 	page.on('pageerror', (e) => console.log('  ', s.name, url, e.message));
 	await page.goto(url);
 	await page.evaluate(() => document.fonts.ready);
+	if (/search/.test(url))
+		await page.waitForFunction(() => window.__srch?.ready() >= 1000, null, { timeout: 60_000 });
 	await page.waitForTimeout(s.wait ?? 3500);
 	await s.act?.(page, size);
 	await page.waitForTimeout(600);
@@ -112,7 +114,7 @@ const work = async () => {
 	}
 };
 // software WebGL uses every core by itself
-await Promise.all(Array.from({ length: process.env.GL ? 1 : 4 }, work));
+await Promise.all(Array.from({ length: process.env.GL ? 1 : 6 }, work));
 await browser.close();
 mock.close();
 await site.close();

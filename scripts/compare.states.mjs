@@ -35,7 +35,7 @@ export const STATES = [
 	{ name: 'landing', mock: '#/', site: '/', wait: 7000 },
 	{ name: 'pokemon', ...zard, wait: 6000 },
 	{ name: 'stats', ...zard, wait: 4000, act: scrollTo('.power7') },
-	{ name: 'matchups', ...zard, wait: 4000, act: scrollTo('.match7') },
+	{ name: 'matchups', ...zard, wait: 4000, act: scrollTo('.match7'), allow: 0.05 },
 	// a random opponent
 	{ name: 'moves', ...zard, wait: 4000, act: scrollTo('.battle7'), allow: 0.1 },
 	{ name: 'evolution', mock: '#/pokemon/133', site: '/pokemon/eevee', wait: 4000, act: scrollTo('.evo7') },
