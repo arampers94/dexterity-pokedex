@@ -1,0 +1,47 @@
+/* ---------- design tokens ---------- */
+@property --neon {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #39adff;
+}
+@property --ground {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #002268;
+}
+@property --neon-soft {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #b8f8ff;
+}
+:root {
+	--void: #03060f;
+	--text: #fff;
+	--text-2: rgba(255, 255, 255, 0.72);
+	--line: rgba(255, 255, 255, 0.28);
+	--glass: rgba(3, 6, 15, 0.86);
+	--mid: #1a4fa0;
+	--font: 'Sora', system-ui, sans-serif;
+	--t-display: clamp(27px, 6.2vh, 88px);
+	--t-title: clamp(36px, 8.5vh, 120px);
+	--t-hero: clamp(64px, 17.4vh, 250px);
+	--t-body: clamp(16px, 1.7vh, 22px);
+	--t-small: 14px;
+	--s1: 8px;
+	--s2: 16px;
+	--s3: 24px;
+	--s4: 40px;
+	--s5: 64px;
+	--s6: 104px;
+	--edge: clamp(20px, 5.4vh, 80px);
+	--col: min(calc(var(--t-display) * 14), calc(100vw - var(--edge) * 2));
+	--glow: 0 0 5px var(--neon), 0 0 16px var(--neon), 0 0 44px var(--neon);
+	--glow-lg: 0 0 10px var(--neon), 0 0 36px var(--neon), 0 0 90px var(--neon);
+	--fast: 0.2s;
+	--slow: 0.9s;
+	--ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+	transition:
+		--neon var(--slow),
+		--neon-soft var(--slow),
+		--ground var(--slow);
+}

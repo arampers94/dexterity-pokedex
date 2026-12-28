@@ -1,0 +1,14 @@
+reference
+docs
+_to_delete
+.svelte-kit
+.cloudflare
+.compare
+.art-cache
+static
+package-lock.json
+tests/e2e/recordings
+src/lib/styles/site.css
+CLAUDE.md
+HANDOFF.md
+src/lib/styles/tokens.css
