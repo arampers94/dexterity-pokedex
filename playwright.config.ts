@@ -10,7 +10,7 @@ export default defineConfig<Options>({
 	testDir: 'tests/e2e',
 	testMatch: '**/*.test.ts',
 	timeout: 60_000,
-	workers: 3,
+	workers: process.env.CI ? 2 : 6,
 	fullyParallel: true,
 	retries: process.env.CI ? 1 : 0,
 	reporter: process.env.CI ? 'github' : 'list',
