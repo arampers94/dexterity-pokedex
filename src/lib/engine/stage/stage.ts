@@ -8,6 +8,7 @@ import { FOG, air, airOK } from '#lib/engine/stage/air.ts';
 import { make } from '#lib/engine/stage/figure.ts';
 import { hooks } from '#lib/hooks.ts';
 import { $, still } from '#lib/util/dom.ts';
+import { motion } from '#lib/motion.ts';
 
 export const SNAP = (x) => {
 	if (x <= 0) return 0;
@@ -25,8 +26,6 @@ export const SNAP = (x) => {
 };
 
 export const frame_ = () => new Promise(requestAnimationFrame);
-
-export const GZ = 0.55;
 
 export function stage(P, C, flip, type, shiny, tier, from) {
 	const box = $('.stage');
@@ -144,7 +143,7 @@ export function stage(P, C, flip, type, shiny, tier, from) {
 		g.scale(k, k);
 		const u = L.h * 0.841,
 			sy = L.sh,
-			ws = wide ? GZ : 1,
+			ws = wide ? motion.stage.zoom : 1,
 			gr = g.createLinearGradient(0, sy * (1 - ws), 0, sy);
 		gr.addColorStop(0, mixc(VOID, ground, 0.22));
 		gr.addColorStop(0.55, mixc(VOID, mix2(ground, mid, 0.35), 0.86));
@@ -169,7 +168,7 @@ export function stage(P, C, flip, type, shiny, tier, from) {
 		}
 		g.globalAlpha = 1;
 		yield;
-		const gz = wide || giant ? GZ : 1,
+		const gz = wide || giant ? motion.stage.zoom : 1,
 			mr = (L.tall ? Math.min(W * 0.46, L.h * 0.24) : u * 0.5) * gz,
 			my = sy - u * (L.tall ? 0.24 : 0.53) * gz;
 		moon = [L.x * k, my * k, mr * k];
@@ -803,7 +802,7 @@ export function stage(P, C, flip, type, shiny, tier, from) {
 		},
 		// a Pokémon outgrowing its world: the camera draws back from the first moment of the change to the end of the ring, and the old world has scenery beyond its edges to show
 		cam = (c) => {
-			const n = c / GZ,
+			const n = c / motion.stage.zoom,
 				to = (e, v) => {
 					e.style.transformOrigin = `${L.x}px ${L.sh}px`;
 					e.style.transform = v === 1 ? '' : `scale(${v})`;
@@ -855,14 +854,14 @@ export function stage(P, C, flip, type, shiny, tier, from) {
 				bg.before(w.plate);
 			}
 			cam(1);
-			run_(1300, (t) => {
+			run_(motion.stage.pull, (t) => {
 				if (me !== zt || leaving) return;
-				cam(GZ ** (t * t * (3 - 2 * t)));
+				cam(motion.stage.zoom ** (t * t * (3 - 2 * t)));
 			}).then(() => {
-				if (me === zt && !dead && !leaving) cam(GZ);
+				if (me === zt && !dead && !leaving) cam(motion.stage.zoom);
 			});
 		};
-	const burst = (n) => ({ t: n, ms: 400, max: far(), spread: spreadTo(null, true) });
+	const burst = (n) => ({ t: n, ms: motion.stage.ring, max: far(), spread: spreadTo(null, true) });
 	// tier 3 flame: shapes are worked out in the background, then blended on every screen refresh
 	const FN = 36,
 		GW = 140,
@@ -1287,7 +1286,7 @@ export function stage(P, C, flip, type, shiny, tier, from) {
 				const spread = spreadTo(q);
 				rev = {
 					t: performance.now(),
-					ms: 400,
+					ms: motion.stage.ring,
 					max: far(),
 					part: true,
 					spread,
@@ -1310,9 +1309,9 @@ export function stage(P, C, flip, type, shiny, tier, from) {
 				q.style.transition = 'opacity .16s';
 			});
 			let hid = false;
-			await run_(800, (t) => {
+			await run_(motion.stage.morph, (t) => {
 				step(t);
-				if (shrink) zoom(GZ ** -(t * t * (3 - 2 * t)));
+				if (shrink) zoom(motion.stage.zoom ** -(t * t * (3 - 2 * t)));
 				mv.style.transform = `scaleY(${1 + (b0 - 1) * (1 - Math.min(1, t * 2.5))})`;
 				if (t > 0.1 && !hid) {
 					hid = true;
@@ -1381,7 +1380,7 @@ export function stage(P, C, flip, type, shiny, tier, from) {
 			draw(t0);
 			return;
 		}
-		gat = { t: t0 + d, ms: 760 };
+		gat = { t: t0 + d, ms: motion.stage.gather };
 	};
 	const diag = (p, dir) => {
 		const sl = H * 0.24,
@@ -1433,7 +1432,7 @@ export function stage(P, C, flip, type, shiny, tier, from) {
 					return `polygon(${x0 - ox}px ${-oy}px,${e - ox}px ${-oy}px,${e - ox}px ${H - oy}px,${x1 - ox}px ${H - oy}px)`;
 				};
 				trans = (n) => {
-					const t = Math.min(1, Math.max(0, (n - s0) / 760)),
+					const t = Math.min(1, Math.max(0, (n - s0) / motion.stage.wipe)),
 						p = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2,
 						[a, b] = diag(p, dir);
 					if (t >= 1 || dead) {

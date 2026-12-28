@@ -5,6 +5,7 @@ import { padArt, padFit, padHolo } from '#lib/components/pad/gif.ts';
 import { padHas } from '#lib/components/pad/store.ts';
 import { moved } from '#lib/nav.ts';
 import { still } from '#lib/util/dom.ts';
+import { motion } from '#lib/motion.ts';
 
 export const padMini = (el, P, sp) => {
 	const c = padCol({ id: P.id, t: P.types.map((z) => z.type.name) });
@@ -52,10 +53,10 @@ export const padDock = (el, calm, ok, open) => {
 				el.animate(
 					[
 						{ translate: '0 0', scale: 1 },
-						{ translate: '14% 0', scale: 0.74, offset: 0.42, easing: 'cubic-bezier(.5,0,.9,.6)' },
+						{ translate: '14% 0', scale: 0.74, offset: 0.42, easing: motion.ease.tuckIn },
 						{ translate: far(), scale: 0.6 }
 					],
-					{ duration: 460, easing: 'cubic-bezier(.3,0,.3,1)' }
+					{ duration: motion.dock.tuck, easing: motion.ease.tuck }
 				);
 			el.classList.add('tuck');
 			say();
@@ -69,7 +70,7 @@ export const padDock = (el, calm, ok, open) => {
 						{ translate: '-5% 0', scale: 1.04, offset: 0.7 },
 						{ translate: '0 0', scale: 1 }
 					],
-					{ duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' }
+					{ duration: motion.dock.out, easing: motion.ease.out }
 				);
 			el.classList.remove('tuck');
 			say();
@@ -94,7 +95,7 @@ export const padDock = (el, calm, ok, open) => {
 		if (!q.matches) return;
 		if (!still.matches)
 			(el.animate([{ scale: 1 }, { scale: 1.13, offset: 0.36 }, { scale: 0.97, offset: 0.7 }, { scale: 1 }], {
-				duration: 520,
+				duration: motion.dock.drop,
 				easing: 'ease-out'
 			}),
 				el.querySelector('s').animate(
@@ -102,7 +103,7 @@ export const padDock = (el, calm, ok, open) => {
 						{ opacity: 1, inset: '0', boxShadow: '0 0 0 0 var(--neon-soft)' },
 						{ opacity: 0, inset: '0', boxShadow: '0 0 0 16px var(--neon)' }
 					],
-					{ duration: 620, easing: 'ease-out' }
+					{ duration: motion.dock.ring, easing: 'ease-out' }
 				));
 		later(still.matches ? 2500 : 1150);
 	}, 120);

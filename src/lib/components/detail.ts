@@ -32,6 +32,7 @@ import { hrefOf } from '#lib/nav.ts';
 import { theme } from '#lib/theme.ts';
 import { $, still } from '#lib/util/dom.ts';
 import { cap, en, esc, idOf, nice } from '#lib/util/text.ts';
+import { motion } from '#lib/motion.ts';
 const live_ = { was: 0, st: null };
 
 export function detail(app, k, opts = {}) {
@@ -259,7 +260,7 @@ export function detail(app, k, opts = {}) {
 				}
 			});
 			const f = (n) => {
-				const t = still.matches ? 1 : Math.min(1, Math.max(0, (n - t0) / 950)),
+				const t = still.matches ? 1 : Math.min(1, Math.max(0, (n - t0) / motion.stats.count)),
 					e = 1 - (1 - t) ** 4;
 				vals = from.map((v, i) => v + (to[i] - v) * e);
 				$('.now', hex).setAttribute('points', poly(vals));
@@ -770,11 +771,11 @@ export function detail(app, k, opts = {}) {
 							? 'It had no effect.'
 							: `${e > 1 ? 'It’s super effective. ' : e < 1 ? 'It’s not very effective. ' : ''}${pc}% damage.`
 					);
-					await new Promise((r) => setTimeout(r, 700));
+					await new Promise((r) => setTimeout(r, motion.arena.hit));
 					if (!fhp) {
 						fo.classList.add('faint');
 						say(cap(nice(foe.species.name)) + ' fainted.');
-						await new Promise((r) => setTimeout(r, 1300));
+						await new Promise((r) => setTimeout(r, motion.arena.faint));
 						if (ok()) await rival();
 					}
 					lock = false;

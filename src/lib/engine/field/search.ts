@@ -13,6 +13,7 @@ import { theme } from '#lib/theme.ts';
 import { $, still } from '#lib/util/dom.ts';
 import { cap, idOf, nice } from '#lib/util/text.ts';
 import DEMO from '#lib/data/draw-demo.json';
+import { motion } from '#lib/motion.ts';
 let kept;
 
 export const INK = [
@@ -213,7 +214,7 @@ export function search(app, k, failed) {
 	const mix3 = (t) => {
 		const c = rgb(neon);
 		if (!old) return c;
-		const f = Math.min(1, (t - bgt) / 600);
+		const f = Math.min(1, (t - bgt) / motion.search.ground);
 		return f >= 1 ? c : old.map((v, i) => Math.round((v + (c[i] - v) * f) / 6) * 6);
 	};
 	const DEF = ['#39adff', '#b8f7ff'],
@@ -316,7 +317,7 @@ export function search(app, k, failed) {
 			t0 = performance.now();
 			const into = HD.length,
 				out_ = burst;
-			fd = into ? 820 : out_ ? 1050 : DUR;
+			fd = into ? motion.search.gather : out_ ? motion.search.part : motion.search.fly;
 			for (let i = 0; i < n; i++)
 				D[i] =
 					into || out_
@@ -452,11 +453,11 @@ export function search(app, k, failed) {
 				h.b.style.top = g.top + 'px';
 				h.b.setAttribute('aria-expanded', g.open);
 				if (born_ && !still.matches) {
-					const d = 820 * (slot(g.j) * 0.35 + 0.92);
+					const d = motion.search.gather * (slot(g.j) * 0.35 + 0.92);
 					h.b.animate([{ clipPath: WIPE[0] }, { clipPath: WIPE[1] }], {
-						duration: 340,
+						duration: motion.search.groupIn,
 						delay: d,
-						easing: 'cubic-bezier(.2,.8,.2,1)',
+						easing: motion.ease.out,
 						fill: 'backwards'
 					});
 					h.b.animate(
@@ -465,7 +466,7 @@ export function search(app, k, failed) {
 							{ backgroundColor: 'var(--neon-soft)', offset: 0.3 },
 							{}
 						],
-						{ duration: 640, delay: d, easing: 'ease-out', fill: 'backwards' }
+						{ duration: motion.search.groupGlow, delay: d, easing: 'ease-out', fill: 'backwards' }
 					);
 				}
 				return h;
@@ -491,9 +492,9 @@ export function search(app, k, failed) {
 				h.el.classList.add('out');
 				h.b
 					.animate([{ clipPath: WIPE[1] }, { clipPath: WIPE[2] }], {
-						duration: 300,
+						duration: motion.search.groupOut,
 						delay: gone++ * 22,
-						easing: 'cubic-bezier(.6,0,.9,.4)',
+						easing: motion.ease.in,
 						fill: 'both'
 					})
 					.finished.then(
@@ -523,7 +524,7 @@ export function search(app, k, failed) {
 					if (Math.abs(d) > 1)
 						q.el.animate(
 							[{ transform: `translateY(${Math.max(-H, Math.min(H, d))}px)` }, { transform: 'none' }],
-							{ duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' }
+							{ duration: motion.search.groupMove, easing: motion.ease.out }
 						);
 				}
 		},
@@ -1355,8 +1356,7 @@ export function search(app, k, failed) {
 			return v;
 		};
 	let rest = 0;
-	const DUR = 1400,
-		ms_ = [0, 0],
+	const ms_ = [0, 0],
 		draw = (now) => {
 			raf = 0;
 			if (dead) return;
@@ -1458,7 +1458,7 @@ export function search(app, k, failed) {
 				}
 			}
 			let more = moving;
-			const f = bg0 ? Math.min(1, (now - bgt) / 600) : 1;
+			const f = bg0 ? Math.min(1, (now - bgt) / motion.search.ground) : 1;
 			x.setTransform(1, 0, 0, 1, 0, 0);
 			x.globalAlpha = 1;
 			const B = nat?.ready && nat.size(cw, ch) ? nat : null,
@@ -1466,7 +1466,7 @@ export function search(app, k, failed) {
 			let put = false;
 			if (B) {
 				const c = mix3(now);
-				if (now - bgt < 600 && old) more = true;
+				if (now - bgt < motion.search.ground && old) more = true;
 				B.begin(c);
 			} else {
 				if (bg.width !== Math.round(W * k0)) ((nat = null), room());
@@ -1486,7 +1486,7 @@ export function search(app, k, failed) {
 				z * kk > 118 && (top_.has(i) ? !moving || top_.size < 17 : !moving && Z1[i] > H * 0.2);
 			const one = (i, X_, V_, z) => {
 					if (B && !put) {
-						if (have[i] && !big_(i, z) && now - born[i] > 320)
+						if (have[i] && !big_(i, z) && now - born[i] > motion.search.appear)
 							B.add(i, X_ * kk, V_ * kk, z * kk, A[i], FL[i]);
 						else late.push([i, X_, V_, z, A[i]]);
 						return;
@@ -1520,9 +1520,9 @@ export function search(app, k, failed) {
 					}
 					if (have[i]) {
 						const g = now - born[i];
-						if (g < 320) {
+						if (g < motion.search.appear) {
 							more = true;
-							x.globalAlpha = (a * g) / 320;
+							x.globalAlpha = (a * g) / motion.search.appear;
 						} else x.globalAlpha = a;
 						blit(i, X_, V_, z, s);
 					} else {
@@ -1617,7 +1617,9 @@ export function search(app, k, failed) {
 				}
 			}
 			if (labs.length) {
-				const g = still.matches ? 1 : Math.min(1, Math.max(0, (now - lab0 - 800) / 600));
+				const g = still.matches
+					? 1
+					: Math.min(1, Math.max(0, (now - lab0 - motion.search.labelWait) / motion.search.labelFade));
 				if (g < 1) more = true;
 				x.globalAlpha = g;
 				x.textAlign = 'center';

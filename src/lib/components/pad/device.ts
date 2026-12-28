@@ -13,6 +13,7 @@ import { ODD } from '#lib/data/names.ts';
 import { hrefOf, moved, visitPath } from '#lib/nav.ts';
 import { $, still } from '#lib/util/dom.ts';
 import { cap, esc, nice } from '#lib/util/text.ts';
+import { motion } from '#lib/motion.ts';
 
 export let padFlat = false;
 
@@ -416,7 +417,7 @@ export async function device(P, sp) {
 				if (mx.dataset.i) leave(hrefOf(+mx.dataset.i));
 			};
 			// the ring closes, rests a moment, starts again
-			const CL = 1650,
+			const CL = motion.pad.ring,
 				HO = 330,
 				GAP = 260,
 				ringT = (t) => {
@@ -495,7 +496,7 @@ export async function device(P, sp) {
 				}
 				return true;
 			};
-			const rise = (m, ms = 520) => {
+			const rise = (m, ms = motion.pad.rise) => {
 				if (!still.matches)
 					m.firstChild.animate(
 						[
@@ -503,7 +504,7 @@ export async function device(P, sp) {
 							{ transform: 'scale(.97,1.05)', opacity: 1, offset: 0.7 },
 							{ transform: 'none', opacity: 1 }
 						],
-						{ duration: ms, easing: 'cubic-bezier(.2,.8,.2,1)' }
+						{ duration: ms, easing: motion.ease.out }
 					);
 			};
 			const rest = () => {
@@ -546,7 +547,7 @@ export async function device(P, sp) {
 				mxy = [0, 0];
 				sp_.insertBefore(mon, ball);
 				org = at(sp_);
-				rise(mon, first ? 700 : 520);
+				rise(mon, first ? motion.pad.riseFirst : motion.pad.rise);
 				if (W.shiny) setTimeout(() => spray(...middle(), 16, ['#fff', C[1]], { v: 9, g: 0, d: 1300 }), 300);
 				cells();
 				if ((padHas(W.o.sid) && W.s !== 'wild') || W.s === 'won') return rest();
@@ -567,7 +568,7 @@ export async function device(P, sp) {
 						{ transform: 'none', opacity: 1 },
 						{ transform: 'scale(.9,0)', opacity: 0 }
 					],
-					{ duration: still.matches ? 1 : 260, easing: 'ease-in', fill: 'forwards' }
+					{ duration: still.matches ? 1 : motion.pad.leave, easing: 'ease-in', fill: 'forwards' }
 				);
 				const free = [];
 				for (let i = 1; i < 1026; i++) if (!padHas(i) && i !== W.o.sid) free.push(i);
@@ -649,7 +650,7 @@ export async function device(P, sp) {
 								{ opacity: 1, transform: 'translate(-50%,-2em)', offset: 0.75 },
 								{ opacity: 0, transform: 'translate(-50%,-3em)' }
 							],
-							{ duration: 1150 }
+							{ duration: motion.pad.word }
 						);
 					pulse(mx_, my_, mon.h * 0.62, C[1], 520, 1);
 					spray(mx_, my_, 14, ['#fff', C[1]], { v: 15, d: 520, g: 0 });
@@ -675,7 +676,7 @@ export async function device(P, sp) {
 							{ transform: 'scale(.5,.62)', opacity: 1, offset: 0.6 },
 							{ transform: 'scale(0)', opacity: 0.9 }
 						],
-						{ duration: 330, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' }
+						{ duration: motion.pad.intoBall, easing: motion.ease.in, fill: 'forwards' }
 					);
 					for (let i = 0; i < 16; i++)
 						parts.push({
@@ -710,7 +711,7 @@ export async function device(P, sp) {
 							[0, -24, 20, -12, 6, 0].map((a) => ({
 								transform: `translate(${s * a * 0.018}em,0) ` + bt(bx, -1.7, -1080) + ` rotate(${a * s}deg)`
 							})),
-							{ duration: 460, easing: 'ease-out' }
+							{ duration: motion.pad.shake, easing: 'ease-out' }
 						);
 						pulse(org[0] + bx, org[1] - 0.2, 3.6 + i * 1.4, C[1], 650);
 						await T(i === 2 ? 640 : 800);
@@ -738,7 +739,7 @@ export async function device(P, sp) {
 								{ transform: 'scale(1.08)', opacity: 1, offset: 0.6 },
 								{ transform: 'none' }
 							],
-							{ duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' }
+							{ duration: motion.pad.appear, easing: motion.ease.caught }
 						);
 					}
 					cry(W.o.c, 0.12);
@@ -763,7 +764,7 @@ export async function device(P, sp) {
 				const b0 = [org[0] + bx, org[1] - 1.7];
 				if (!still_) {
 					ball.animate([{ filter: 'brightness(.45)' }, { filter: 'brightness(1.5)' }, { filter: 'none' }], {
-						duration: 520
+						duration: motion.pad.caught
 					});
 					for (let j = 0; j < 5; j++)
 						parts.push({
@@ -792,7 +793,7 @@ export async function device(P, sp) {
 					spray(...b0, 48, [C[0], C[1], '#fff'], { v: 27, d: 1300, up: 8, g: 9 });
 					pulse(b0[0], org[1] - 0.2, 17, C[0], 900);
 					pulse(b0[0], org[1] - 0.2, 11, '#fff', 700);
-					ball.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' });
+					ball.animate([{ opacity: 1 }, { opacity: 0 }], { duration: motion.pad.ballFade, fill: 'forwards' });
 				}
 				if (still_) ball.style.opacity = 0;
 				setTimeout(() => {
@@ -818,7 +819,7 @@ export async function device(P, sp) {
 					new_.classList.add('hit');
 					$('b', num).animate(
 						[{ transform: 'scale(1.25)', color: 'var(--neon-soft)' }, { transform: 'none' }],
-						{ duration: still.matches ? 1 : 500, easing: 'ease-out' }
+						{ duration: still.matches ? 1 : motion.pad.count, easing: 'ease-out' }
 					);
 				};
 				if (still_ || !fresh) return land();
@@ -969,7 +970,7 @@ export async function device(P, sp) {
 					hh = (h) => Math.max(F * 0.24, F * (h / top) ** 0.5),
 					old = mb;
 				old?.firstChild.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.9,0)' }], {
-					duration: still.matches ? 1 : 200,
+					duration: still.matches ? 1 : motion.pad.swap,
 					fill: 'forwards'
 				});
 				const ln = ma,
@@ -990,7 +991,7 @@ export async function device(P, sp) {
 								{ transform: 'scale(.97,1.04)', opacity: 1, offset: 0.7 },
 								{ transform: 'none' }
 							],
-							{ duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' }
+							{ duration: motion.pad.foe, easing: motion.ease.out }
 						);
 				};
 				up(a, sa, !ln || Math.abs(ln.h - a.h) > 0.2);
@@ -1073,7 +1074,7 @@ export async function device(P, sp) {
 						spray(q[0], q[1] - (B0?.h || 8) * 0.5, 8, ['#fff', NEO[m.t][0]], { v: 9, d: 380, g: 0 });
 						B0?.firstChild.animate(
 							[{ transform: `translateX(${s ? -0.9 : 0.9}em)` }, { transform: 'none' }],
-							{ duration: 180, easing: 'ease-out' }
+							{ duration: motion.pad.hit, easing: 'ease-out' }
 						);
 						await T(lap * 0.35);
 					}
@@ -1334,10 +1335,10 @@ export async function device(P, sp) {
 								{ transform: 'none' }
 							],
 							{
-								duration: 480,
+								duration: motion.pad.team,
 								delay: rise === 2 ? i * 60 : 0,
 								fill: 'backwards',
-								easing: 'cubic-bezier(.2,.8,.2,1)'
+								easing: motion.ease.out
 							}
 						);
 				}
@@ -1508,7 +1509,7 @@ export async function device(P, sp) {
 					{ opacity: 0, transform: 'translateY(1.2em)' },
 					{ opacity: 1, transform: 'none' }
 				],
-				{ duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }
+				{ duration: motion.pad.app, easing: motion.ease.out }
 			);
 		const p = apps[n]();
 		size();
@@ -1542,7 +1543,7 @@ export async function device(P, sp) {
 					{ transform: 'none', opacity: 1 },
 					{ transform: from(), opacity: 0.9 }
 				],
-				{ duration: 230, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }
+				{ duration: motion.pad.shut, easing: motion.ease.padShut, fill: 'forwards' }
 			);
 			a.onfinish = () => dlg.close();
 			setTimeout(() => dlg.open && closing && dlg.close(), 400);
@@ -1662,8 +1663,8 @@ export async function device(P, sp) {
 	size();
 	if (!still.matches) {
 		const a = pad.animate([{ transform: from() }, { transform: 'none' }], {
-			duration: 400,
-			easing: 'cubic-bezier(.2,.75,.2,1)'
+			duration: motion.pad.open,
+			easing: motion.ease.padOpen
 		});
 		pad.classList.add('boot');
 		a.onfinish = () => pad.classList.add('up');

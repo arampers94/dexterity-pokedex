@@ -10,6 +10,7 @@ import { file } from '#lib/files.ts';
 import { hooks } from '#lib/hooks.ts';
 import { hrefOf, visit } from '#lib/nav.ts';
 import { theme } from '#lib/theme.ts';
+import { motion } from '#lib/motion.ts';
 
 export const S_ = S;
 
@@ -1925,7 +1926,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 			};
 			// ---- the two set pieces: changing world, and the right answer
 			let act = null;
-			const DUR = 900,
+			const DUR = motion.landing.change,
 				play = (d) => {
 					const L = R.L,
 						A = act,
@@ -2136,11 +2137,10 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				full_ = 1;
 				go = setTimeout(() => {
 					visit(id);
-				}, 800);
+				}, motion.landing.open);
 				un.push(() => clearTimeout(go));
 			};
-			const HOLD = 7000,
-				hold = $('#hold');
+			const hold = $('#hold');
 			let turn = 0,
 				paused = false;
 			hold.hidden = still;
@@ -2291,7 +2291,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 								P1 = to;
 							}
 						};
-						T(() => visit(c.id), 2200);
+						T(() => visit(c.id), motion.landing.guess);
 					});
 				return true;
 			};
@@ -2507,7 +2507,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 							[...bits, me].filter((b) => !b.q.hidden).map((b) => ((b.g.ox = b.x), (b.g.oy = b.y), b.g))
 						);
 				if (!paused && !go && !ins && sc < 0.05 && document.activeElement !== $('#q') && !$('#q').value) {
-					turn += d / HOLD;
+					turn += d / motion.landing.hold;
 					const n = (cur + 1) % CAST.length;
 					if (turn >= 1 && isR(n)) pick(n);
 				}

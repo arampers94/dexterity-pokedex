@@ -3,6 +3,7 @@ import { plate } from '#lib/components/plate.ts';
 import { NEO } from '#lib/data/look.ts';
 import { rgb } from '#lib/engine/shared/color.ts';
 import { still } from '#lib/util/dom.ts';
+import { motion } from '#lib/motion.ts';
 
 export const typeRow = (box, list, first) => {
 	const now = box._t || [],
@@ -96,15 +97,15 @@ export const typeRow = (box, list, first) => {
 			A,
 			B,
 			S: ['#ffffff', B[1], B[0]].map(glow),
-			at: k * 400,
+			at: k * motion.types.apart,
 			i,
 			st: 0
 		});
 	});
 	const t0 = performance.now(),
-		F = 520,
-		HO = 140,
-		K = 760,
+		F = motion.types.fill,
+		HO = motion.types.hold,
+		K = motion.types.scatter,
 		tick = (n) => {
 			let live = false;
 			for (const j of J) {
@@ -190,8 +191,8 @@ export const typeRow = (box, list, first) => {
 					s.style.width = '';
 					if (!j.b)
 						s.animate([{ width: j.w0 + 'px' }, { width: '0px' }], {
-							duration: 260,
-							easing: 'cubic-bezier(.3,0,.2,1)',
+							duration: motion.types.narrow,
+							easing: motion.ease.narrow,
 							fill: 'forwards'
 						});
 				}

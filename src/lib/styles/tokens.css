@@ -35,11 +35,29 @@
 	--s6: 104px;
 	--edge: clamp(20px, 5.4vh, 80px);
 	--col: min(calc(var(--t-display) * 14), calc(100vw - var(--edge) * 2));
-	--glow: 0 0 5px var(--neon), 0 0 16px var(--neon), 0 0 44px var(--neon);
-	--glow-lg: 0 0 10px var(--neon), 0 0 36px var(--neon), 0 0 90px var(--neon);
+	--glow:
+		0 0 var(--glow-near) var(--neon), 0 0 var(--glow-middle) var(--neon), 0 0 var(--glow-far) var(--neon);
+	--glow-lg:
+		0 0 var(--glow-big-near) var(--neon), 0 0 var(--glow-big-middle) var(--neon),
+		0 0 var(--glow-big-far) var(--neon);
 	--fast: 0.2s;
 	--slow: 0.9s;
 	--ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--ease-leave: cubic-bezier(0.5, 0, 0.7, 0.4);
+	--ease-sweep: cubic-bezier(0.7, 0, 0.2, 1);
+	--ease-snap: cubic-bezier(0.09, 0.48, 1, 0.27);
+	--ease-even: cubic-bezier(0.5, 0, 0.5, 1);
+	--ease-settle: cubic-bezier(0.5, 0, 0.3, 1);
+	--ease-land: cubic-bezier(0.5, 0, 0.2, 1);
+	--ease-stop: cubic-bezier(0.5, 0, 0.1, 1);
+	--ease-spring: cubic-bezier(0.2, 1.4, 0.4, 1);
+	--ease-give: cubic-bezier(0.2, 1.1, 0.3, 1);
+	--glow-near: 5px;
+	--glow-middle: 16px;
+	--glow-far: 44px;
+	--glow-big-near: 10px;
+	--glow-big-middle: 36px;
+	--glow-big-far: 90px;
 	transition:
 		--neon var(--slow),
 		--neon-soft var(--slow),
