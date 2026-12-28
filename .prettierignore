@@ -12,3 +12,4 @@ src/lib/styles/site.css
 CLAUDE.md
 HANDOFF.md
 src/lib/styles/tokens.css
+src/lib/data/index.json

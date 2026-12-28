@@ -1,3 +1,4 @@
+// src/lib/nav.ts
 import { SLUGS } from '#lib/data/slugs.ts';
 
 type Go = (
@@ -23,6 +24,10 @@ export const hrefOf = (id: number) => '/pokemon/' + (SLUGS[(FORMS[id] ?? id) - 1
 export const hrefType = (type: string) => '/browse/' + type;
 export const visit = (id: number) =>
 	go(hrefOf(id), FORMS[id] ? { state: { form: id }, persistState: true } : {});
+/** A numbered address can name a form. `load` notes it here, because a redirect cannot carry history state. */
+export const arriving = { slug: '', form: 0 };
+/** False until the first page has started. */
+export const awake = { yet: false };
 export const visitPath = (path: string) => go(path);
 /** A filter or a mode changed: a new address for the same page, with no jump to the top. */
 export const swapPath = (path: string) => go(path, { replace: true, reset: false });
@@ -35,3 +40,15 @@ export const swapForm = (form: number) =>
 		persistState: true,
 		state: form ? { form } : {}
 	});
+/** Resolves when the Pokémon page has drawn itself, so the sweep reveals the finished page. */
+export const arrival = {
+	done: () => {},
+	wait: () =>
+		new Promise<void>((ok) => {
+			const t = setTimeout(ok, 1500);
+			arrival.done = () => {
+				clearTimeout(t);
+				ok();
+			};
+		})
+};

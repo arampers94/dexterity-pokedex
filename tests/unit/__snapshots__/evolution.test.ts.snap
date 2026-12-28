@@ -1,0 +1,15 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`friendship at night 1`] = `"Friendship, at night"`;
+
+exports[`known move 1`] = `"Knows Rollout"`;
+
+exports[`level 1`] = `"Level 36"`;
+
+exports[`stat balance 1`] = `"Level 20, higher Attack"`;
+
+exports[`stone 1`] = `"Water Stone"`;
+
+exports[`trade holding 1`] = `"Trade holding Metal Coat"`;
+
+exports[`upside down 1`] = `"Level 30, upside down"`;

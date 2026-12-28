@@ -14,6 +14,7 @@ export default defineConfig(({ mode }) => ({
 				runes: ({ filename }) => (filename.split(/[/\\]/).includes('node_modules') ? undefined : true)
 			},
 			adapter: adapter({ worker: false }),
+			prerender: { entries: ['*', '/sitemap.xml', '/robots.txt'] },
 			csp: {
 				mode: 'hash',
 				directives: {
