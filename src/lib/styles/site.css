@@ -377,3 +377,4 @@ header .lg{width:auto;height:max(34px,3.7vh);overflow:visible}.lg .lb{fill:var(-
 @media(max-width:640px) and (prefers-reduced-motion:reduce){.stage .who .forms,.stage .who .forms.open,.forms.open .tog,.fmb{transition:none;animation:none;scale:1}}
 @media(max-width:640px){.forms .tog:first-child:nth-last-child(4),.forms .tog:first-child:nth-last-child(4)~.tog{flex-basis:21%;font-size:13px;padding:4px 2px}}
 main{min-height:100vh}
+.calm .who,.calm .who *{animation:none}

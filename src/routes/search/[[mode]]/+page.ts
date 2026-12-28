@@ -1,3 +1,4 @@
+// src/routes/search/[[mode]]/+page.ts
 import { error } from '@sveltejs/kit';
 import type { EntryGenerator, PageLoad } from './$types';
 

@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { visit } from '#lib/nav.ts';
+	import Head from '#lib/components/Head.svelte';
+	import { HOME } from '#lib/seo.ts';
 
 	let top: HTMLElement;
 	let fig: HTMLElement;
@@ -50,8 +52,8 @@
 	});
 </script>
 
+<Head meta={HOME} />
 <svelte:head>
-	<title>Dexterity, the living Pokédex</title>
 	<link
 		rel="preload"
 		as="image"

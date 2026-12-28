@@ -1,15 +1,17 @@
+<!-- src/routes/+layout.svelte -->
 <script lang="ts">
 	import '#lib/styles/fonts.css';
 	import '#lib/styles/tokens.css';
 	import '#lib/styles/site.css';
 	import sora from '@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url';
-	import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
+	import { afterNavigate, beforeNavigate, disableScrollHandling, goto, onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import type { Navigation, NavigationTarget } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import Header from '#lib/components/Header.svelte';
 	import { bindDialog } from '#lib/components/pad/dialog.ts';
-	import { moved, setNavigator } from '#lib/nav.ts';
+	import { arrival, awake, moved, setNavigator } from '#lib/nav.ts';
 	import { resetGround } from '#lib/theme.ts';
 
 	let { children } = $props();
@@ -20,14 +22,33 @@
 	const kind = $derived(KIND[page.route.id?.split('/')[1] ?? ''] ?? 'home');
 
 	setNavigator((path, options) => void goto(path, options));
-	beforeNavigate(({ to, shallow }) => {
-		if (to && !shallow) moved.forEach((f) => f(to.url.pathname));
+	// compared by path: going back to a page whose form changed also counts as shallow
+	const leaves = (n: Navigation) => !!n.to && n.from?.url.pathname !== n.to.url.pathname;
+	const onPokemon = (t: NavigationTarget | null) => !!t?.route.id?.startsWith('/pokemon');
+	beforeNavigate((n) => {
+		if (leaves(n)) moved.forEach((f) => f(n.to!.url.pathname));
 	});
-	afterNavigate(({ from, to, shallow }) => {
-		if (!shallow && from?.route.id?.startsWith('/pokemon') && !to?.route.id?.startsWith('/pokemon'))
-			resetGround();
+	afterNavigate(({ from, to }) => {
+		if (onPokemon(from) && !onPokemon(to)) resetGround();
 	});
-	onMount(() => bindDialog(dialog));
+	onNavigate((n) => {
+		if (!leaves(n) || !onPokemon(n.to)) return;
+		// the engine moves to the top itself, in the same frame as it draws the next Pokémon
+		if (onPokemon(n.from)) return disableScrollHandling();
+		if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const drawn = arrival.wait();
+		return new Promise<void>((go) => {
+			document.startViewTransition(async () => {
+				go();
+				await n.complete;
+				await drawn;
+			});
+		});
+	});
+	onMount(() => {
+		bindDialog(dialog);
+		awake.yet = true;
+	});
 </script>
 
 <svelte:head>
