@@ -1,0 +1,16 @@
+node_modules
+.cloudflare
+.wrangler
+.svelte-kit
+.compare
+.art-cache
+_to_delete
+static/share
+docs/shots
+test-results
+playwright-report
+.env
+.env.*
+vite.config.ts.timestamp-*
+.DS_Store
+Thumbs.db

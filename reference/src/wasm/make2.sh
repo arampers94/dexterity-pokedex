@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; python3 -m ziglang cc -target wasm32-freestanding -O3 -ffast-math -fno-builtin-memcpy -mbulk-memory -msimd128 -nostdlib -Wl,--no-entry -Wl,-z,stack-size=65536 -Wl,--strip-all -o c.wasm crowd.c
