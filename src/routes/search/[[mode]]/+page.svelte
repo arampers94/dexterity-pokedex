@@ -7,14 +7,19 @@
 	let { data } = $props();
 	let root: HTMLElement;
 	let make = $state.raw<any>(null);
-	let end: (() => void) | null = null;
+	let field: { destroy: () => void } | null = null;
 	let failed = $state(false);
 
 	function start(mode: string) {
-		end?.();
+		field?.destroy();
 		failed = false;
-		const stop: () => void = (end = make(root, mode, () => {
-			if (end === stop) failed = true;
+		const mine: { destroy: () => void } = (field = make(root, {
+			mode,
+			// the field lines up with the header
+			edge: () => parseFloat(getComputedStyle(document.querySelector('header')!).paddingLeft) || 24,
+			failed: () => {
+				if (field === mine) failed = true;
+			}
 		}));
 	}
 
@@ -29,13 +34,13 @@
 		});
 		return () => {
 			gone = true;
-			end?.();
+			field?.destroy();
 		};
 	});
 	// the engine writes its own mode on #sx before it changes the address
 	$effect(() => {
 		const { mode } = data;
-		if (!make || (end && root.querySelector<HTMLElement>('#sx')?.dataset.mode === mode)) return;
+		if (!make || (field && root.querySelector<HTMLElement>('#sx')?.dataset.mode === mode)) return;
 		untrack(() => start(mode));
 	});
 </script>

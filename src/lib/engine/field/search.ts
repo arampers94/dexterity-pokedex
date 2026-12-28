@@ -10,7 +10,7 @@ import { rgb } from '#lib/engine/shared/color.ts';
 import { hooks } from '#lib/hooks.ts';
 import { hrefOf, swapPath, visit } from '#lib/nav.ts';
 import { theme } from '#lib/theme.ts';
-import { $, still } from '#lib/util/dom.ts';
+import { still } from '#lib/util/dom.ts';
 import { cap, idOf, nice } from '#lib/util/text.ts';
 import DEMO from '#lib/data/draw-demo.json';
 import { motion } from '#lib/motion.ts';
@@ -30,7 +30,9 @@ export const INK = [
 	['White', '#ffffff']
 ];
 
-export function search(app, k, failed) {
+/** The field of all 1,025 Pokémon. `edge` gives the page margin in px, `failed` runs when the names cannot be loaded. */
+export function search(root, { mode: k, edge: margin, failed }) {
+	const $ = (q, r = root) => r.querySelector(q);
 	const FD = FLD(),
 		{ n, AC, at, have, born, hue, R } = FD,
 		mem_ = (kept ??= { mode: '', q: '', ink: 0, strokes: null, form: 0, shown: false }),
@@ -43,7 +45,7 @@ export function search(app, k, failed) {
 		},
 		svg = (d, c = '') =>
 			`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-	app.innerHTML = `<section id="sx"><h1 class="sr">Search all 1,025 Pokémon</h1><canvas class="fd" aria-hidden="true"></canvas><div class="ws"><div class="wsi"></div><div class="lk"></div></div><div class="wt" aria-hidden="true"></div><div class="wb" aria-hidden="true" hidden><i></i><b></b></div>
+	root.innerHTML = `<section id="sx"><h1 class="sr">Search all 1,025 Pokémon</h1><canvas class="fd" aria-hidden="true"></canvas><div class="ws"><div class="wsi"></div><div class="lk"></div></div><div class="wt" aria-hidden="true"></div><div class="wb" aria-hidden="true" hidden><i></i><b></b></div>
  <div class="md" role="group" aria-label="Ways to search">${[
 		['name', 'Type a name'],
 		['draw', 'Draw it'],
@@ -940,7 +942,7 @@ export function search(app, k, failed) {
 		document
 			.querySelectorAll('.ik [data-c]')
 			.forEach((b) => b.setAttribute('aria-pressed', +b.dataset.c === ink));
-		document.querySelectorAll('.ik [data-a]').forEach((b) => (b.disabled = !ST.length || !!demo));
+		root.querySelectorAll('.ik [data-a]').forEach((b) => (b.disabled = !ST.length || !!demo));
 	};
 	const own = () => {
 		if (!demo) return false;
@@ -1272,8 +1274,8 @@ export function search(app, k, failed) {
 		}
 		mode = mem_.mode = m;
 		sx.dataset.mode = m;
-		document.querySelectorAll('.md button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === m));
-		document.querySelectorAll('[data-p]').forEach((e) => (e.hidden = e.dataset.p !== m));
+		root.querySelectorAll('.md button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === m));
+		root.querySelectorAll('[data-p]').forEach((e) => (e.hidden = e.dataset.p !== m));
 		if (!first) swapPath(m === 'name' ? '/search' : '/search/' + m);
 		hot = -1;
 		peek = -1;
@@ -1302,7 +1304,7 @@ export function search(app, k, failed) {
 		const first = !W;
 		W = w;
 		H = h;
-		E_ = parseFloat(getComputedStyle($('header')).paddingLeft) || 24;
+		E_ = margin();
 		lh = Math.max(20, Math.min(34, H * 0.026));
 		k0 = Math.min(devicePixelRatio || 1, Math.sqrt(6e6 / (W * H)), 2);
 		q = 1;
@@ -1830,15 +1832,17 @@ export function search(app, k, failed) {
 		names: () => names,
 		res: () => res
 	};
-	return () => {
-		dead = true;
-		cancelAnimationFrame(raf);
-		clearInterval(iv);
-		clearInterval(ptm);
-		ro.disconnect();
-		FD.fresh = () => {};
-		removeEventListener('keydown', key);
-		if (demo) own();
-		theme();
+	return {
+		destroy: () => {
+			dead = true;
+			cancelAnimationFrame(raf);
+			clearInterval(iv);
+			clearInterval(ptm);
+			ro.disconnect();
+			FD.fresh = () => {};
+			removeEventListener('keydown', key);
+			if (demo) own();
+			theme();
+		}
 	};
 }

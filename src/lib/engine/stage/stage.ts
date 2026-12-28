@@ -7,7 +7,7 @@ import { flameGrid, outline } from '#lib/engine/shared/shape.ts';
 import { FOG, air, airOK } from '#lib/engine/stage/air.ts';
 import { make } from '#lib/engine/stage/figure.ts';
 import { hooks } from '#lib/hooks.ts';
-import { $, still } from '#lib/util/dom.ts';
+import { still } from '#lib/util/dom.ts';
 import { motion } from '#lib/motion.ts';
 
 export const SNAP = (x) => {
@@ -27,8 +27,10 @@ export const SNAP = (x) => {
 
 export const frame_ = () => new Promise(requestAnimationFrame);
 
-export function stage(P, C, flip, type, shiny, tier, from) {
-	const box = $('.stage');
+/** One Pokémon on its stage. `root` is the `.stage` element; `from` is what the last one handed over. */
+export function stage(root, { P, C, flip, type, shiny, tier, from }) {
+	const box = root,
+		$ = (q, r = root) => r.querySelector(q);
 	let bg = $('.bgc', box);
 	const cv = $('.figc', box),
 		c = cv.getContext('2d'),
@@ -1506,7 +1508,7 @@ export function stage(P, C, flip, type, shiny, tier, from) {
 			while (!fig && !dead) await new Promise((q) => setTimeout(q, 60));
 			return fig?.hue;
 		},
-		end: () => {
+		destroy: () => {
 			if (leaving) return;
 			dead = true;
 			AR?.end();

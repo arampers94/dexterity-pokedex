@@ -369,7 +369,15 @@ export function detail(app, k, opts = {}) {
 			}
 		};
 		fill(true);
-		const st = stage(P, pal(P), P.id === 10059 || P.id === 197, types(P)[0], false, tierOf(P), from);
+		const st = stage($('.stage'), {
+			P,
+			C: pal(P),
+			flip: P.id === 10059 || P.id === 197,
+			type: types(P)[0],
+			shiny: false,
+			tier: tierOf(P),
+			from
+		});
 		live_.st = st;
 		const mark = (q, sh) =>
 				document
@@ -1252,7 +1260,7 @@ export function detail(app, k, opts = {}) {
 		};
 		addEventListener('keydown', key);
 		stop = () => {
-			st.end();
+			st.destroy();
 			io.forEach((o) => o.disconnect());
 			cancelAnimationFrame(tw);
 			removeEventListener('keydown', key);

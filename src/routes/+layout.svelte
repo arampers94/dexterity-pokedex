@@ -61,3 +61,6 @@
 	<Footer />
 	<dialog id="dlg" bind:this={dialog} aria-label="Pocket Pokédex"></dialog>
 </div>
+{#if import.meta.env.DEV}
+	{#await import('#lib/components/Tuner.svelte') then { default: Tuner }}<Tuner />{/await}
+{/if}

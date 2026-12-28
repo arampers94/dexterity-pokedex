@@ -2,10 +2,11 @@
 import { S } from '#lib/api/art.ts';
 import { get } from '#lib/api/poke.ts';
 import { hrefOf, visit } from '#lib/nav.ts';
-import { $ } from '#lib/util/dom.ts';
 import { idOf, nice } from '#lib/util/text.ts';
 
-export function heroSearch(hero) {
+/** The guess box: suggestions, a right guess, a wrong one. */
+export function guess(root, { hero }) {
+	const $ = (q, r = root) => r.querySelector(q);
 	const q = $('#q'),
 		h = $('#hits');
 	let L = [];

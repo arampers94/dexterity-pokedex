@@ -5,13 +5,12 @@
 	import { HOME } from '#lib/seo.ts';
 
 	let top: HTMLElement;
-	let fig: HTMLElement;
 
 	onMount(() => {
 		let gone = false;
 		let end = () => {};
 		void (async () => {
-			const [{ landing }, { heroSearch }] = await Promise.all([
+			const [{ landing }, { guess }] = await Promise.all([
 				import('#lib/engine/landing/scene.ts'),
 				import('#lib/engine/landing/guess.ts'),
 				import('#lib/components/pulse.ts'),
@@ -19,8 +18,8 @@
 			]);
 			if (gone) return;
 			const at = <T extends HTMLElement>(q: string) => top.querySelector<T>(q)!;
-			const hero: any = landing(fig);
-			(heroSearch as (hero: unknown) => void)(hero);
+			const hero: any = landing(top);
+			(guess as (root: HTMLElement, options: object) => void)(top, { hero });
 			const pin = at('#pin');
 			const onScroll = () => {
 				const v = Math.min(1, scrollY / (innerHeight * 0.85));
@@ -72,7 +71,7 @@
 
 <section id="top" bind:this={top}>
 	<div id="pin">
-		<div id="fig" bind:this={fig}></div>
+		<div id="fig"></div>
 		<p id="hud" hidden></p>
 		<h1 class="wm"><span>Dexterity</span></h1>
 		<a class="by" href="https://pokeapi.co" target="_blank" rel="noopener">Pokédex powered by PokeAPI</a>

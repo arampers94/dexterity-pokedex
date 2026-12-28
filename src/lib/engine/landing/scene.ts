@@ -14,7 +14,7 @@ import { motion } from '#lib/motion.ts';
 
 export const S_ = S;
 
-export const landing = (root) => {
+export const landing = (top) => {
 	let off = () => {};
 	const api = { destroy: () => off(), ready: () => {}, guess: () => false, started: null };
 	api.started = start();
@@ -30,8 +30,8 @@ export const landing = (root) => {
 			ro?.disconnect();
 			un.forEach((f) => f());
 		};
-		const $ = (q) => document.querySelector(q),
-			top = $('#top'),
+		const $ = (q) => top.querySelector(q),
+			root = $('#fig'),
 			still = matchMedia('(prefers-reduced-motion: reduce)').matches,
 			url = (i) => [S_ + 'other/home/' + i + '.png', slow(S_ + 'other/home/' + i + '.png')];
 		let src = '';
