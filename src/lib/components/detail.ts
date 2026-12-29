@@ -51,6 +51,7 @@ type Options = {
 export function detail(app: HTMLElement, k: string | number, opts: Options = {}) {
 	const $ = (q: string, r: any = app): any => r.querySelector(q);
 	let dead = false,
+		unmenu = () => {},
 		stop = () => {};
 	const ok = () => !dead;
 	const ready = (async () => {
@@ -487,8 +488,6 @@ export function detail(app: HTMLElement, k: string | number, opts: Options = {})
 			[...fm.children].forEach((b, i) => b.style.setProperty('--n', i));
 			mb.onclick = () => set(!fm.classList.contains('open'));
 			const off = (e: any) => {
-					if (!fm.isConnected)
-						return (removeEventListener('pointerdown', off), removeEventListener('keydown', esc_));
 					if (fm.classList.contains('open') && !fm.contains(e.target) && !mb.contains(e.target)) set(false);
 				},
 				esc_ = (e: any) => {
@@ -499,6 +498,10 @@ export function detail(app: HTMLElement, k: string | number, opts: Options = {})
 				};
 			addEventListener('pointerdown', off);
 			addEventListener('keydown', esc_);
+			unmenu = () => {
+				removeEventListener('pointerdown', off);
+				removeEventListener('keydown', esc_);
+			};
 			mb.addEventListener('pointerdown', () => pre({ target: $('.tog[data-s]') }));
 		}
 		let au: HTMLAudioElement;
@@ -1299,6 +1302,7 @@ export function detail(app: HTMLElement, k: string | number, opts: Options = {})
 			io.forEach((o) => o.disconnect());
 			cancelAnimationFrame(tw);
 			removeEventListener('keydown', key);
+			unmenu();
 			removeEventListener('scroll', onS);
 			removeEventListener('scroll', hideTip);
 			clearInterval(scrT);

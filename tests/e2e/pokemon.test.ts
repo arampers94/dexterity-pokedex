@@ -36,6 +36,37 @@ test('a second visit makes no requests', async ({ page, api }) => {
 	expect(api).toEqual([]);
 });
 
+test('leaves nothing behind when it is left', async ({ page, api }) => {
+	void api;
+	await page.addInitScript(() => {
+		const w = window as any,
+			live = (w.__held = new Set<unknown>());
+		for (const [name, act] of [
+			['addEventListener', 'add'],
+			['removeEventListener', 'delete']
+		] as const) {
+			const real = w[name];
+			w[name] = function (type: string, f: unknown, o: unknown) {
+				if (this === undefined || this === w) (live as any)[act](f);
+				return real.call(w, type, f, o);
+			};
+		}
+	});
+	const held = () => page.evaluate(() => (window as any).__held.size as number);
+	const visit = async () => {
+		await page.locator('.ti').nth(5).click();
+		await ready(page);
+		await page.goBack();
+		await expect(page.locator('.ti')).not.toHaveCount(0);
+	};
+	await page.goto('/browse');
+	await expect(page.locator('.ti')).not.toHaveCount(0);
+	await visit();
+	const once = await held();
+	await visit();
+	expect(await held()).toBe(once);
+});
+
 test('Mega, Gigantamax and shiny change in place @webgl', async ({ page, api, isMobile }) => {
 	void api;
 	await page.goto('/pokemon/charizard');
