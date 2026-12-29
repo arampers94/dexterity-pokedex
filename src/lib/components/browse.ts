@@ -3,8 +3,10 @@ import { get } from '#lib/api/poke.ts';
 import { sym } from '#lib/components/plate.ts';
 import { NEO, OWN } from '#lib/data/look.ts';
 import { GEN, ODD } from '#lib/data/names.ts';
+import { SLUGS } from '#lib/data/slugs.ts';
+import { TYPES } from '#lib/data/types.ts';
 import { hrefOf, swapPath, visit } from '#lib/nav.ts';
-import { cap, esc, idOf, nice } from '#lib/util/text.ts';
+import { cap, esc, nice } from '#lib/util/text.ts';
 let kept: any = null;
 
 /** The roster with its filters. `k` is a type, or anything else for all of them. */
@@ -33,37 +35,30 @@ export function browse(app: HTMLElement, k: string) {
 			ros = $('.roster'),
 			pk = $('.pick'),
 			out = $('.bs output');
-		const [sp, pm, ...td] = await Promise.all([
-			get('pokemon-species?limit=1025'),
-			get('pokemon?limit=2000'),
-			...types.map((t) => get('type/' + t))
-		]);
-		if (!ok()) return;
-		const ty: any = {};
-		td.forEach((d, i) =>
-			d.pokemon.forEach((p: any) => {
-				const id = idOf(p.pokemon.url);
-				if (id < 1026) (ty[id] ??= [])[p.slot - 1] = types[i];
-			})
-		);
-		const names = pm.results.map((r: any) => r.name),
-			mega = new Set(
-				names
-					.filter((x: string) => /-(mega|primal)(-[xyz])?$/.test(x))
-					.map((x: string) => x.replace(/-(mega|primal)(-[xyz])?$/, ''))
-			),
-			gmax = new Set(names.filter((x: string) => x.endsWith('-gmax')).map((x: any) => x.slice(0, -5))),
-			starts = (set: any, x: string) => set.has(x) || [...set].some((y) => y.startsWith(x + '-'));
-		const all = sp.results.map((r: any) => ({
-			id: idOf(r.url),
-			s: r.name,
-			n: ODD[r.name] || nice(r.name).replace(/(^| )\w/g, (c) => c.toUpperCase()),
-			t: (ty[idOf(r.url)] || ['normal']).filter(Boolean)
+		// the roster itself ships with the site, so it draws at once. only who has a Mega or Gigantamax form is asked for
+		const all: any[] = SLUGS.map((s, i) => ({
+			id: i + 1,
+			s,
+			n: ODD[s] || nice(s).replace(/(^| )\w/g, (c) => c.toUpperCase()),
+			t: TYPES[i]
 		}));
-		all.forEach((p: any) => {
-			p.m = starts(mega, p.s);
-			p.g = starts(gmax, p.s);
-		});
+		let formed = false;
+		const forms = async () => {
+			const names = (await get('pokemon?limit=2000')).results.map((r: any) => r.name),
+				mega = new Set(
+					names
+						.filter((x: string) => /-(mega|primal)(-[xyz])?$/.test(x))
+						.map((x: string) => x.replace(/-(mega|primal)(-[xyz])?$/, ''))
+				),
+				gmax = new Set(names.filter((x: string) => x.endsWith('-gmax')).map((x: any) => x.slice(0, -5))),
+				starts = (set: any, x: string) => set.has(x) || [...set].some((y) => y.startsWith(x + '-'));
+			all.forEach((p) => {
+				p.m = starts(mega, p.s);
+				p.g = starts(gmax, p.s);
+			});
+			formed = true;
+		};
+		void forms().catch(() => {});
 		const show = (p: any) => {
 			if (!p || cur === p.id) return;
 			cur = p.id;
@@ -90,8 +85,18 @@ export function browse(app: HTMLElement, k: string) {
 			ros.querySelector('.is')?.classList.remove('is');
 			ros.querySelector(`[data-i="${p.id}"]`)?.classList.add('is');
 		};
-		const tile = (p: any) =>
-			`<a class="ti" data-i="${p.id}" href="${hrefOf(p.id)}" style="--c:${NEO[p.t[0]][0]};--d:${NEO[p.t[1] || p.t[0]][0]}"><img loading="lazy" decoding="async" src="${S}other/home/${p.id}.png" alt=""><b>${esc(p.n)}</b></a>`;
+		// on a phone the first screen's pictures go ahead: the picture server sends everything asked for side by side
+		const FIRST = 9;
+		let ahead = innerWidth <= 940 && !kept ? FIRST : 0;
+		const rest = () => {
+			ahead = 0;
+			ros.querySelectorAll('[data-src]').forEach((im: any) => {
+				im.src = im.dataset.src;
+				im.removeAttribute('data-src');
+			});
+		};
+		const tile = (p: any, i: number) =>
+			`<a class="ti" data-i="${p.id}" href="${hrefOf(p.id)}" style="--c:${NEO[p.t[0]][0]};--d:${NEO[p.t[1] || p.t[0]][0]}"><img loading="lazy" decoding="async" ${ahead && n + i >= ahead ? 'data-src' : 'src'}="${S}other/home/${p.id}.png" alt=""><b>${esc(p.n)}</b></a>`;
 		const more = () => {
 			if (n >= list.length) return;
 			ros.insertAdjacentHTML(
@@ -167,8 +172,16 @@ export function browse(app: HTMLElement, k: string) {
 				sort ^= 1;
 				b.textContent = sort ? 'By name' : 'By number';
 			}
-			draw();
-			if (scrollY > $('.filt').offsetTop) scrollTo(0, 0);
+			const go = () => {
+				if (!ok()) return;
+				draw();
+				if (scrollY > $('.filt').offsetTop) scrollTo(0, 0);
+			};
+			if (!form || formed) return go();
+			// pressed before the answer came
+			forms()
+				.catch(() => (form = ''))
+				.then(go);
 		};
 		let tm: any;
 		bq.oninput = () => {
@@ -208,6 +221,16 @@ export function browse(app: HTMLElement, k: string) {
 		// coming back lands on the same spot
 		const keep = kept;
 		draw();
+		if (ahead) {
+			let left = FIRST;
+			const one = () => --left || rest();
+			[...ros.querySelectorAll('img')].slice(0, FIRST).forEach((im: any) => {
+				im.addEventListener('load', one, { once: true });
+				im.addEventListener('error', one, { once: true });
+			});
+			// filtered before they came, or a slow line
+			setTimeout(rest, 4000);
+		}
 		if (keep && keep.k === k) {
 			({ on, reg, form, sort, q } = keep);
 			bq.value = q;

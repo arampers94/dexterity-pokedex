@@ -54,6 +54,9 @@
 
 <Head meta={HOME} />
 <svelte:head>
+	<!-- the scene cannot draw without these two, and would only ask for them after its own code has arrived -->
+	<link rel="preload" as="fetch" href="/v1/landing-simd.wasm" crossorigin="anonymous" />
+	<link rel="preload" as="fetch" href="/v1/sky.json" crossorigin="anonymous" />
 	<link
 		rel="preload"
 		as="image"

@@ -45,4 +45,17 @@ fs.writeFileSync(
 	'src/lib/data/slugs.ts',
 	`/** Species names in number order. Written by scripts/make-index.mjs. */\nexport const SLUGS: string[] =\n\t'${index.map((p) => p.slug).join(' ')}'.split(\n\t\t' '\n\t);\n`
 );
+const order = [...new Set(index.flatMap((p) => p.types))].sort();
+const code = (t) => (t ? order.indexOf(t).toString(36) : '-');
+fs.writeFileSync(
+	'src/lib/data/types.ts',
+	`const ORDER = '${order.join(' ')}'.split(' ');
+const CODES =
+	'${index.map((p) => code(p.types[0]) + code(p.types[1])).join('')}';
+/** Both types of every species, in number order. Written by scripts/make-index.mjs. */
+export const TYPES: string[][] = CODES.match(/../g)!.map((pair) =>
+	[...pair].filter((c) => c !== '-').map((c) => ORDER[parseInt(c, 36)])
+);
+`
+);
 console.log(index.length, 'species');

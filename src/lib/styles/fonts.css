@@ -16,3 +16,14 @@
 	font-display: swap;
 	src: url('@fontsource-variable/sora/files/sora-latin-wght-normal.woff2') format('woff2');
 }
+/* Stands in until Sora arrives, at Sora's width and height, so the swap moves nothing. Plain letters only:
+   signs that Sora lacks still come from the system font. */
+@font-face {
+	font-family: 'Sora stand-in';
+	src: local('Arial'), local('Roboto'), local('Helvetica');
+	size-adjust: 112%;
+	ascent-override: 86.6%;
+	descent-override: 25.9%;
+	line-gap-override: 0%;
+	unicode-range: U+20-7E, U+2019;
+}

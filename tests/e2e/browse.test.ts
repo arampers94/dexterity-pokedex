@@ -6,7 +6,32 @@ test('shows the roster inside its request budget @every', async ({ page, api }) 
 	await page.goto('/browse');
 	await expect(count(page)).toHaveText('1,025');
 	await expect(page.locator('.ti')).not.toHaveCount(0);
-	expect(api.length).toBeLessThanOrEqual(20);
+	// the list of forms, for the Mega and Gigantamax filters
+	expect(api.length).toBeLessThanOrEqual(1);
+});
+test('Mega and Gigantamax filters work, also when pressed before PokeAPI has answered', async ({
+	page,
+	api
+}) => {
+	void api;
+	let release = () => {};
+	const held = new Promise<void>((f) => (release = f));
+	await page.route('**/api/v2/pokemon?limit=2000', async (route) => {
+		await held;
+		await route.fallback();
+	});
+	await page.goto('/browse');
+	await expect(count(page)).toHaveText('1,025');
+	await page.getByRole('button', { name: 'Mega', exact: true }).click();
+	release();
+	await expect(page.locator('[data-f=mega]')).toHaveAttribute('aria-pressed', 'true');
+	await expect(page.locator('.ti b').first()).toHaveText('Venusaur');
+	const mega = +(await count(page).textContent())!;
+	expect(mega).toBeGreaterThan(40);
+	expect(mega).toBeLessThan(150);
+	await page.getByRole('button', { name: 'Gigantamax', exact: true }).click();
+	await expect(page.locator('[data-f=gmax]')).toHaveAttribute('aria-pressed', 'true');
+	expect(+(await count(page).textContent())!).toBeLessThan(mega);
 });
 test('filters by type, region and form, two types at most', async ({ page, api }) => {
 	void api;

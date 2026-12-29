@@ -59,9 +59,10 @@ export const landing = (top: HTMLElement) => {
 		};
 		const cast = $('#cast'),
 			who = $('#who');
+		// lazy, because the pictures in this row are never shown (as in the mockup), so they are never fetched either
 		cast.innerHTML = CAST.map(
 			(c, i) =>
-				`<button role="radio" aria-checked="${!i}" aria-label="${c.n}" tabindex="${i ? -1 : 0}"><img src="${url(c.id)[0]}" alt=""><i><b></b></i></button>`
+				`<button role="radio" aria-checked="${!i}" aria-label="${c.n}" tabindex="${i ? -1 : 0}"><img loading="lazy" src="${url(c.id)[0]}" alt=""><i><b></b></i></button>`
 		).join('');
 		const paintUI = (i: number) => {
 			const c = CAST[i],

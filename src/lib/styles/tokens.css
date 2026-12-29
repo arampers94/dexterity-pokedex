@@ -21,7 +21,7 @@
 	--line: rgba(255, 255, 255, 0.28);
 	--glass: rgba(3, 6, 15, 0.86);
 	--mid: #1a4fa0;
-	--font: 'Sora', system-ui, sans-serif;
+	--font: 'Sora', 'Sora stand-in', system-ui, sans-serif;
 	--t-display: clamp(27px, 6.2vh, 88px);
 	--t-title: clamp(36px, 8.5vh, 120px);
 	--t-hero: clamp(64px, 17.4vh, 250px);
