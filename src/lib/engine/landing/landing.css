@@ -17,6 +17,12 @@
 .hw .still {
 	display: none;
 }
+/* the graphics card's canvases are made in script, and have more or fewer pixels than the page */
+#fig .full {
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
 #fig > img {
 	position: absolute;
 	inset: 0;

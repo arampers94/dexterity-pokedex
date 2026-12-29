@@ -1,4 +1,4 @@
-// Usage: npm run build:test, then node scripts/compare.mjs [state name ...]. GL=1 compares the graphics card tier.
+// Usage: npm run build:test, then node scripts/compare.mjs [state name ...]. GL=1 compares the graphics card tier, SCALE=1.5 a scaled screen.
 import fs from 'node:fs';
 import http from 'node:http';
 import { chromium } from '@playwright/test';
@@ -10,6 +10,7 @@ import { STATES } from './compare.states.mjs';
 const only = process.argv.slice(2);
 const OUT = '.compare';
 const ART = '.art-cache';
+const SCALE = +(process.env.SCALE || 1);
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(ART, { recursive: true });
 
@@ -66,6 +67,7 @@ const SIZES = [
 const shoot = async (url, s, size, viewport, touch) => {
 	const context = await browser.newContext({
 		viewport,
+		deviceScaleFactor: SCALE,
 		hasTouch: touch,
 		isMobile: touch,
 		reducedMotion: s.moving ? 'no-preference' : 'reduce'

@@ -479,6 +479,9 @@
 	z-index: 2;
 	pointer-events: none;
 }
+.gh.out {
+	z-index: 3;
+}
 .gh button {
 	pointer-events: auto;
 	position: sticky;
