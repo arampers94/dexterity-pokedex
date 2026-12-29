@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { hooks } from '#lib/hooks.ts';
 import { still } from '#lib/util/dom.ts';
 
@@ -8,19 +7,19 @@ export const FOG = (() => {
 		(f ??= (() => {
 			const N = 256,
 				r = new Float32Array(4096),
-				e = (x) => x * x * (3 - 2 * x);
+				e = (x: number) => x * x * (3 - 2 * x);
 			let s = 7;
 			for (let i = 0; i < 4096; i++) {
 				s = (s * 16807) % 2147483647;
 				r[i] = s / 2147483647;
 			}
-			const n = (x, y, p, o) => {
+			const n = (x: number, y: number, p: number, o: number) => {
 					const i = Math.floor(x),
 						j = Math.floor(y),
 						a = e(x - i),
 						b = e(y - j),
-						v = (u, w) => r[((((u % p) + p) % p) + (((w % p) + p) % p) * p + o) & 4095],
-						m = (p, q, t) => p + (q - p) * t;
+						v = (u: number, w: number) => r[((((u % p) + p) % p) + (((w % p) + p) % p) * p + o) & 4095],
+						m = (p: number, q: number, t: number) => p + (q - p) * t;
 					return m(m(v(i, j), v(i + 1, j), a), m(v(i, j + 1), v(i + 1, j + 1), a), b);
 				},
 				A = new Uint8Array(N * N * 2);
@@ -48,7 +47,7 @@ export const airOK = () => {
 	);
 };
 
-export const AIRS = {
+export const AIRS: any = {
 	normal: [0, 60, 0.018, 0.05, 3.2, 1],
 	fire: [1, 120, 0.085, 0.05, 4.6, 0.45],
 	water: [3, 46, 0.045, 0.03, 8, 1],
@@ -69,8 +68,8 @@ export const AIRS = {
 	fairy: [5, 74, 0.022, 0.09, 10.5, 0.7]
 };
 
-export function air(box) {
-	const probe = (c) =>
+export function air(box: HTMLElement) {
+	const probe = (c: HTMLCanvasElement) =>
 			c.getContext('webgl2', {
 				alpha: c.className === 'mot',
 				antialias: false,
@@ -80,7 +79,7 @@ export function air(box) {
 				powerPreference: 'high-performance',
 				failIfMajorPerformanceCaveat: !hooks.__forceGL
 			}),
-		mk = (n) => {
+		mk = (n: string) => {
 			const c = document.createElement('canvas');
 			c.className = n;
 			c.setAttribute('aria-hidden', 'true');
@@ -178,9 +177,9 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float q=side(f);vec3 
 			HD +
 			UN +
 			`uniform float la;in vec2 v;out vec4 o;void main(){o=vec4(mix(cs[0],vec3(1.),.6)*pow(v.x,2.2)*exp(-v.y*v.y*5.)*la,0.);}`;
-	const PS = [],
+	const PS: any[] = [],
 		px = gl.getExtension('KHR_parallel_shader_compile'),
-		prog = (G, a, b) => {
+		prog = (G: any, a: string, b: string) => {
 			const p = G.createProgram(),
 				hs = [
 					[G.VERTEX_SHADER, a],
@@ -201,7 +200,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float q=side(f);vec3 
 		boot = () => {
 			for (const { p, u, G, hs } of PS) {
 				if (!G.getProgramParameter(p, G.LINK_STATUS))
-					throw Error(hs.map((h) => G.getShaderInfoLog(h)).join() || G.getProgramInfoLog(p));
+					throw Error(hs.map((h: any) => G.getShaderInfoLog(h)).join() || G.getProgramInfoLog(p));
 				for (let i = 0; i < G.getProgramParameter(p, G.ACTIVE_UNIFORMS); i++) {
 					const n = G.getActiveUniform(p, i).name;
 					u[n] = G.getUniformLocation(p, n);
@@ -213,8 +212,8 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float q=side(f);vec3 
 		pp = prog(gl, VP, FP),
 		pl = prog(gl, VL, FL),
 		p2 = prog(g2, VP, FP);
-	const T = (i) => gl.activeTexture(gl.TEXTURE0 + i),
-		par = (m, r) => {
+	const T = (i: number) => gl.activeTexture(gl.TEXTURE0 + i),
+		par = (m: any, r: any) => {
 			for (const [k, v] of [
 				[gl.TEXTURE_MIN_FILTER, m],
 				[gl.TEXTURE_MAG_FILTER, m],
@@ -230,7 +229,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float q=side(f);vec3 
 			par(gl.LINEAR, gl.CLAMP_TO_EDGE);
 			return x;
 		},
-		put = (x, c) => {
+		put = (x: any, c: any) => {
 			T(7);
 			gl.bindTexture(gl.TEXTURE_2D, x);
 			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
@@ -270,12 +269,12 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float q=side(f);vec3 
 	// two worlds are held at once, both alive, so one can take over from the other anywhere on screen
 	const WA = tex(),
 		WH = tex();
-	let wo = null,
-		wsrc = null,
+	let wo: any = null,
+		wsrc: any = null,
 		gz_ = 1,
-		S0 = slot(),
-		S1 = slot(),
-		Q = null,
+		S0: any = slot(),
+		S1: any = slot(),
+		Q: any = null,
 		md = 0,
 		wp = [0, 0, 0, 0],
 		Z = Array.from({ length: 4 }, () => ({
@@ -297,13 +296,13 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float q=side(f);vec3 
 		tx = 0,
 		ty = 0,
 		sky = 5,
-		line = null,
+		line: any = null,
 		bad = 0,
 		n = 0,
 		ev = 1,
 		lost = false,
 		home = box;
-	const mv = (e) => {
+	const mv = (e: any) => {
 		if (e.pointerType === 'touch') return;
 		const r = home.getBoundingClientRect();
 		tx = -((e.clientX - r.left) / r.width - 0.5);
@@ -325,16 +324,16 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float q=side(f);vec3 
 		nm,
 		warm,
 		boot,
-		attach(b) {
+		attach(b: any) {
 			home.removeEventListener('pointermove', mv);
 			home = b;
 			b.addEventListener('pointermove', mv);
 		},
-		zoom(v, v1) {
+		zoom(v: number, v1: number) {
 			S0.z = v;
 			if (v1) S1.z = v1;
 		},
-		wide(q, ahead) {
+		wide(q: any, ahead: any) {
 			if (!q) {
 				wo = null;
 				return;
@@ -350,8 +349,8 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float q=side(f);vec3 
 			}
 			if (!ahead) wo = S0;
 		},
-		load(q) {
-			const o = S1;
+		load(q: any) {
+			const o: any = S1;
 			if (wo === o) wo = null;
 			o.z = 1;
 			if (o.src === q) return;
@@ -368,7 +367,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float q=side(f);vec3 
 			o.mr = null;
 			o.rf = 0;
 		},
-		flip(both) {
+		flip(both: boolean) {
 			[S0, S1] = [S1, S0];
 			const had = Q;
 			Q = S0.q;
@@ -385,10 +384,10 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float q=side(f);vec3 
 			wp = [-1e6, -1e6, 1, 0];
 			if (had) this.frame(0);
 		},
-		wave(a, light) {
+		wave(a: any, light: any) {
 			Object.assign(next_(), { arr: a, cry: false, ag: 0, pr: 0, pl: light ? 1 : 0, drv: true });
 		},
-		ring(x, y, r_, s, world) {
+		ring(x: number, y: number, r_: number, s: number, world: any) {
 			const z = Z[zi];
 			z.pr = r_ / Q.u;
 			z.ag = s;
@@ -399,11 +398,11 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float q=side(f);vec3 
 				wp = [x, y, r_, 0];
 			}
 		},
-		gather(v) {
+		gather(v: number) {
 			ga = v;
 			held = true;
 		},
-		diag(a, b, dir) {
+		diag(a: number, b: number, dir: number) {
 			if (S1.q && S1.q.w === Q.w) {
 				md = 2;
 				wp = [a, b, dir, 0];
@@ -413,7 +412,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float q=side(f);vec3 
 			md = 0;
 			wo = null;
 		},
-		mirror(c, x, y) {
+		mirror(c: any, x: any, y: any) {
 			gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
 			put(S0.M, c);
 			gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -433,7 +432,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float q=side(f);vec3 
 		},
 		lean: () => [lx, ly],
 		// returns false when this computer would be better off with the still picture
-		frame(d) {
+		frame(d: number) {
 			if (lost) return false;
 			if (!Q) return true;
 			const dc = Math.min(d, 60);
@@ -473,11 +472,11 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float q=side(f);vec3 
 			}
 			if (d && ++n % ev && !md && !stir) return true;
 			const O = md ? S1.q : Q,
-				set = (G, P, S = 1) => {
+				set = (G: any, P: any, S = 1) => {
 					G.useProgram(P.p);
 					const u = P.u,
-						f = (k, s, ...v) => u[k] && G['uniform' + s](u[k], ...v),
-						a2 = (k, s, v) => u[k + '[0]'] && G['uniform' + s + 'v'](u[k + '[0]'], v);
+						f = (k: string, s: string, ...v: number[]) => u[k] && G['uniform' + s](u[k], ...v),
+						a2 = (k: string, s: string, v: any[]) => u[k + '[0]'] && G['uniform' + s + 'v'](u[k + '[0]'], v);
 					f('R', '2f', Q.w * S, (G === g2 ? Q.wy : Q.h) * S);
 					f('F', '2f', Q.x * S, Q.sy * S);
 					f('U', '1f', Q.u * S);
@@ -521,7 +520,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float q=side(f);vec3 
 					a2('mr', '4f', [...(S0.mr || [-9, -9, 1, 1]), ...(S1.mr || [-9, -9, 1, 1])]);
 					a2('rf', '1f', [S0.rf, S1.rf]);
 					a2('zm', '1f', [S0.z, S1.z]);
-					a2('zc', '1f', [S0.z * (S0.q.gz || 1), S1.z * (S1.q?.gz || 1)]);
+					a2('zc', '1f', [S0.z * (S0.q!.gz || 1), S1.z * (S1.q?.gz || 1)]);
 					[
 						['A', 0],
 						['B', 1],
@@ -533,7 +532,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float q=side(f);vec3 
 						['V', 8],
 						['HV', 9],
 						['ww', !wo ? -1 : wo === S0 ? 0 : md ? 1 : -1]
-					].forEach(([k, i]) => f(k, '1i', i));
+					].forEach(([k, i]: any) => f(k, '1i', i));
 					f('gw', '1f', gz_);
 					return f;
 				};
@@ -563,7 +562,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float q=side(f);vec3 
 				gl.bindVertexArray(o.va);
 				gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, o.ns);
 			}
-			const part = (G, P, fr, S) => {
+			const part = (G: any, P: any, fr: number, S: any) => {
 				for (const [i, o] of both) {
 					const a = AIRS[o.q.type] || AIRS.normal,
 						f = set(G, P, S);

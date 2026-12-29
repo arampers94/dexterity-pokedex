@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { S, slow } from '#lib/api/art.ts';
 import { CAST } from '#lib/engine/landing/cast.ts';
 import { bakeArt } from '#lib/engine/shared/bake.ts';
@@ -14,28 +13,28 @@ import { motion } from '#lib/motion.ts';
 
 export const S_ = S;
 
-export const landing = (top) => {
+export const landing = (top: HTMLElement) => {
 	let off = () => {};
-	const api = { destroy: () => off(), ready: () => {}, guess: () => false, started: null };
+	const api: any = { destroy: () => off(), ready: () => {}, guess: () => false, started: null };
 	api.started = start();
 	return api;
 	async function start() {
 		let dead = false,
 			raf = 0,
-			ro;
-		const un = [];
+			ro: ResizeObserver;
+		const un: any[] = [];
 		off = () => {
 			dead = true;
 			cancelAnimationFrame(raf);
 			ro?.disconnect();
 			un.forEach((f) => f());
 		};
-		const $ = (q) => top.querySelector(q),
+		const $ = (q: string): any => top.querySelector(q),
 			root = $('#fig'),
 			still = matchMedia('(prefers-reduced-motion: reduce)').matches,
-			url = (i) => [S_ + 'other/home/' + i + '.png', slow(S_ + 'other/home/' + i + '.png')];
+			url = (i: any) => [S_ + 'other/home/' + i + '.png', slow(S_ + 'other/home/' + i + '.png')];
 		let src = '';
-		const load = async (id) => {
+		const load = async (id: number) => {
 			for (const u of [...url(id), ...url(id)]) {
 				try {
 					const i = new Image();
@@ -63,9 +62,9 @@ export const landing = (top) => {
 			(c, i) =>
 				`<button role="radio" aria-checked="${!i}" aria-label="${c.n}" tabindex="${i ? -1 : 0}"><img src="${url(c.id)[0]}" alt=""><i><b></b></i></button>`
 		).join('');
-		const paintUI = (i) => {
+		const paintUI = (i: number) => {
 			const c = CAST[i],
-				css = (v) => `rgb(${v.map((x) => Math.round(Math.sqrt(x) * 255))})`;
+				css = (v: any[]) => `rgb(${v.map((x: number) => Math.round(Math.sqrt(x) * 255))})`;
 			[...cast.children].forEach((b, j) => {
 				b.setAttribute('aria-checked', j === i);
 				b.tabIndex = j === i ? 0 : -1;
@@ -76,20 +75,20 @@ export const landing = (top) => {
 		};
 		paintUI(0);
 		try {
-			const mk = (c) => {
+			const mk = (c: string) => {
 					const q = document.createElement('canvas');
 					q.className = c;
 					return q;
 				},
-				cl = (x) => Math.min(1, Math.max(0, x)),
-				ez = (x) => x * x * (3 - 2 * x),
-				up = (a, b, x) => ez(cl((x - a) / (b - a))),
-				dn = (a, b, x) => 1 - up(a, b, x),
-				mixv = (a, b, m) => a.map((v, i) => v + (b[i] - v) * m),
-				css = (v, a = 1) => `rgba(${v.map((x) => Math.round(Math.sqrt(cl(x)) * 255))},${a})`,
-				wait = (ms) => new Promise((r) => setTimeout(r, ms)),
+				cl = (x: number) => Math.min(1, Math.max(0, x)),
+				ez = (x: number) => x * x * (3 - 2 * x),
+				up = (a: number, b: number, x: number) => ez(cl((x - a) / (b - a))),
+				dn = (a: number, b: number, x: number) => 1 - up(a, b, x),
+				mixv = (a: any[], b: number[], m: number) => a.map((v: number, i: any) => v + (b[i] - v) * m),
+				css = (v: any, a = 1) => `rgba(${v.map((x: any) => Math.round(Math.sqrt(cl(x)) * 255))},${a})`,
+				wait = (ms: any) => new Promise((r) => setTimeout(r, ms)),
 				raf_ = () =>
-					new Promise((r) => {
+					new Promise<void>((r) => {
 						const k = setTimeout(r, 60);
 						requestAnimationFrame(() => {
 							clearTimeout(k);
@@ -105,11 +104,11 @@ export const landing = (top) => {
 				F0 = mk('live'),
 				FT = mk('live');
 			let F = F0,
-				FG = F0.getContext('2d', CP),
-				hw = null;
+				FG: any = F0.getContext('2d', CP),
+				hw: any = null;
 			const FGs = [FG, FT.getContext('2d', { willReadFrequently: true })];
 			FT.hidden = true;
-			let fb = null;
+			let fb: any = null;
 			// the still picture is cut into pieces around the living part, so nothing hidden is ever repainted
 			const bits = [0, 1, 2, 3].map(() => {
 					const q = mk('still');
@@ -120,14 +119,14 @@ export const landing = (top) => {
 			// empty until first drawn, so growing to size does not count as the page moving
 			F0.width = F0.height = FT.width = FT.height = 0;
 			root.replaceChildren(...bits.map((b) => b.q), F0, FT);
-			const paint = (f, all) => {
+			const paint = (f: any, all?: any) => {
 					if (hw) return;
 					for (const b of all ? [...bits, me] : bits)
 						if (!b.q.hidden) {
-							b.g.save();
-							b.g.setTransform(1, 0, 0, 1, -b.x, -b.y);
+							b.g!.save();
+							b.g!.setTransform(1, 0, 0, 1, -b.x, -b.y);
 							f(b.g);
-							b.g.restore();
+							b.g!.restore();
 						}
 				},
 				cutUp = () => {
@@ -175,7 +174,7 @@ export const landing = (top) => {
 				hv = false,
 				rv = 0,
 				full_ = 0,
-				go = null,
+				go: any = null,
 				sc = 0,
 				ver = 0,
 				Z = 1,
@@ -203,7 +202,7 @@ export const landing = (top) => {
 				};
 			};
 			// one figure's own place: as large as the scene allows, but its aura always stops short of the sides. its feet stay on the shore
-			const LF = (i) => {
+			const LF = (i: number) => {
 				const L = lay(),
 					b = figs[i]?.v?.b;
 				if (!b) return L;
@@ -220,8 +219,8 @@ export const landing = (top) => {
 					Y: L.Y + an * (L.Z - Z)
 				};
 			};
-			const blobs = {},
-				blob = async (i, k) =>
+			const blobs: any = {},
+				blob = async (i: number, k: string) =>
 					(blobs[k + i] ??= (async () => {
 						const r = await fetch(file(`landscape-${k === 'w' ? 'wide' : 'tall'}-${i}.webp`));
 						if (!r.ok) throw Error('Landscape did not load');
@@ -231,10 +230,10 @@ export const landing = (top) => {
 				GW = 140,
 				GS = 256,
 				ST = 3;
-			const grids = (D, prog_, pace = 0) =>
+			const grids = (D: any, prog_: any, pace = 0) =>
 				new Promise((ok) => {
-					const out = [];
-					let w;
+					const out: any = [];
+					let w: Worker;
 					const slow_ = () => {
 						const n = out.length;
 						if (dead || n >= FN) return ok(out);
@@ -261,8 +260,8 @@ export const landing = (top) => {
 						slow_();
 					}
 				});
-			const eyesOf = (im, c) =>
-				(c.ey || []).map(({ b: [x0, y0, x1, y1], p, l }) => {
+			const eyesOf = (im: any, c: any) =>
+				(c.ey || []).map(({ b: [x0, y0, x1, y1], p, l }: any) => {
 					const Q = 6,
 						w = x1 - x0,
 						h = y1 - y0,
@@ -274,29 +273,29 @@ export const landing = (top) => {
 					cv.height = H;
 					const g = cv.getContext('2d', { willReadFrequently: true }),
 						k = im.width / 512;
-					g.imageSmoothingQuality = 'high';
-					g.drawImage(im, x0 * k, y0 * k, w * k, h * k, 0, 0, W, H);
-					const d = g.getImageData(0, 0, W, H).data;
+					g!.imageSmoothingQuality = 'high';
+					g!.drawImage(im, x0 * k, y0 * k, w * k, h * k, 0, 0, W, H);
+					const d = g!.getImageData(0, 0, W, H).data;
 					let on = null;
 					if (p) {
-						g.clearRect(0, 0, W, H);
-						g.beginPath();
-						p.forEach(([x, y]) => g.lineTo((x - x0) * Q, (y - y0) * Q));
-						g.fill();
-						on = g.getImageData(0, 0, W, H).data;
+						g!.clearRect(0, 0, W, H);
+						g!.beginPath();
+						p.forEach(([x, y]: any) => g!.lineTo((x - x0) * Q, (y - y0) * Q));
+						g!.fill();
+						on = g!.getImageData(0, 0, W, H).data;
 					}
-					const at = (x, y) => {
+					const at = (x: number, y: number) => {
 							const X = x0 + (x - 1) / Q;
 							return [c.flip ? 512 - X : X, y0 + (y - 1) / Q];
 						},
-						area = (q) =>
+						area = (q: any[]) =>
 							Math.abs(
-								q.reduce((s, a, i) => {
+								q.reduce((s: number, a: number[], i: number) => {
 									const b = q[(i + 1) % q.length];
 									return s + a[0] * b[1] - b[0] * a[1];
 								}, 0) / 2
 							);
-					const L = l.map(([fn, col, rim]) => {
+					const L = l.map(([fn, col, rim]: any) => {
 						let F = new Float32Array(n * (H + 2)).fill(1),
 							s = [0, 0, 0, 0];
 						for (let y = 0; y < H; y++)
@@ -330,8 +329,8 @@ export const landing = (top) => {
 					});
 					return { c: at(W / 2 + 1, H / 2 + 1), L };
 				});
-			const nest = (L) => {
-				const inn = (q, [x, y]) => {
+			const nest = (L: any[]) => {
+				const inn = (q: any, [x, y]: any) => {
 						let o = false;
 						for (let i = 0, j = q.length - 1; i < q.length; j = i++) {
 							const [a, b] = q[i],
@@ -340,13 +339,13 @@ export const landing = (top) => {
 						}
 						return o;
 					},
-					up_ = L.map((l, i) => L.findIndex((q, j) => j !== i && inn(q, l[0])));
-				return L.map((l, i) => ({ l, s: [l, ...L.filter((_, j) => up_[j] === i)] }))
-					.filter((_, i) => up_[i] < 0)
+					up_ = L.map((l: any[], i: any) => L.findIndex((q: any, j: any) => j !== i && inn(q, l[0])));
+				return L.map((l: any, i: any) => ({ l, s: [l, ...L.filter((_: any, j: any) => up_[j] === i)] }))
+					.filter((_: any, i: any) => up_[i] < 0)
 					.map(({ l, s }) => {
 						let u = 0,
 							v = 0;
-						l.forEach((z) => {
+						l.forEach((z: number[]) => {
 							u += z[0];
 							v += z[1];
 						});
@@ -354,8 +353,8 @@ export const landing = (top) => {
 					});
 			};
 
-			const raws = [],
-				raw = (i) =>
+			const raws: any[] = [],
+				raw = (i: number) =>
 					(raws[i] ??= (async () => {
 						const c = CAST[i],
 							im = await load(c.id);
@@ -367,8 +366,8 @@ export const landing = (top) => {
 							}).catch(async () => bakeArt(await createImageBitmap(im), c.flip, c.glow, half))
 						};
 					})());
-			const figs = [],
-				fig = (i) =>
+			const figs: any[] = [],
+				fig = (i: number) =>
 					(figs[i] ??= (async () => {
 						const c = CAST[i],
 							{ im, r } = await raw(i),
@@ -388,7 +387,7 @@ export const landing = (top) => {
 							}
 						}
 						await wait(0);
-						const pt = (x, y) => [x - 2, y - 2],
+						const pt = (x: number, y: number) => [x - 2, y - 2],
 							S = new Float32Array(GS * GS);
 						let x0 = 512,
 							y0 = 512,
@@ -411,7 +410,7 @@ export const landing = (top) => {
 						const art = document.createElement('canvas');
 						art.width = art.height = 1024;
 						art
-							.getContext('2d')
+							.getContext('2d')!
 							.putImageData(new ImageData(new Uint8ClampedArray(r.A.buffer), 1024, 1024), 0, 0);
 						const wide = document.createElement('canvas');
 						wide.width = wide.height = 1024;
@@ -423,19 +422,22 @@ export const landing = (top) => {
 							[0, 5],
 							[0, 0]
 						])
-							wg.drawImage(art, a, b);
+							wg!.drawImage(art, a, b);
 						await wait(0);
-						const thin = (l) => l.filter((_, j) => !(j & 1));
-						const tr_ = async (v) => {
+						const thin = (l: any[]) => l.filter((_: any, j: number) => !(j & 1));
+						const tr_ = async (v: number) => {
 							await wait(0);
 							return trace(fine, M, M, v, pt).map(thin);
 						};
 						const F_ = {
 							in2: await tr_(-4.5),
 							o3: await tr_(3.5),
-							o10: trace(D, 384, 384, 10, (x, y) => [x * 2 - 128, y * 2 - 128]),
+							o10: trace(D, 384, 384, 10, (x: number, y: number) => [x * 2 - 128, y * 2 - 128]),
 							in1: await tr_(-1.2),
-							eyes: eyesOf(im, c).map((e) => ({ ...e, L: e.L.map((l) => ({ ...l, p: smooth(l.q) })) })),
+							eyes: eyesOf(im, c).map((e: any) => ({
+								...e,
+								L: e.L.map((l: any) => ({ ...l, p: smooth(l.q) }))
+							})),
 							body: body.map(thin),
 							marks: c.glow ? nest(trace(gl_, M, M, 0, pt)) : [],
 							D,
@@ -449,17 +451,17 @@ export const landing = (top) => {
 						return F_;
 					})());
 
-			const tint = (f) => {
+			const tint = (f: any) => {
 				const d = f.art.getContext('2d').getImageData(0, 0, 1024, 1024).data;
 				for (const l of f.marks) {
-					const xs = l.s[0].map((p) => p[0]),
-						ys = l.s[0].map((p) => p[1]),
+					const xs = l.s[0].map((p: any[]) => p[0]),
+						ys = l.s[0].map((p: any[]) => p[1]),
 						a = Math.min(...xs),
 						b = Math.max(...xs);
 					l.y0 = Math.min(...ys);
 					l.y1 = Math.max(...ys);
 					const N = l.y1 - l.y0 > 60 ? 6 : 1,
-						inn = (x, y) => {
+						inn = (x: number, y: number) => {
 							let o = false;
 							for (const q of l.s)
 								for (let i = 0, j = q.length - 1; i < q.length; j = i++) {
@@ -492,24 +494,25 @@ export const landing = (top) => {
 					if (!l.t.length) l.t.push([255, 255, 255]);
 				}
 				f.groups = [];
-				f.marks.forEach((l, j) => {
+				f.marks.forEach((l: any, j: any) => {
 					const m =
 						l.t.length === 1 &&
 						f.groups.find(
-							(g) =>
+							(g: any) =>
 								g.l.t.length === 1 &&
-								(f.groups.length > 2 || Math.hypot(...g.l.t[0].map((v, i) => v - l.t[0][i])) < 46)
+								(f.groups.length > 2 ||
+									Math.hypot(...g.l.t[0].map((v: number, i: any) => v - l.t[0][i])) < 46)
 						);
 					m ? m.on.push(j) : f.groups.length < 3 ? f.groups.push({ l, on: [j] }) : f.groups[2].on.push(j);
 				});
 			};
-			const flames = [],
-				flame = (i, prog) =>
-					(flames[i] ??= fig(i).then((f) => {
+			const flames: any[] = [],
+				flame = (i: number, prog?: any) =>
+					(flames[i] ??= fig(i).then((f: any) => {
 						f.g = [];
 						return grids(
 							f.D,
-							(o) => {
+							(o: any) => {
 								f.g = o;
 								prog?.(o);
 							},
@@ -517,7 +520,7 @@ export const landing = (top) => {
 						).then((o) => (f.g = o));
 					}));
 			// the body's own movement: breathing, swaying hair and tail, the odd nod
-			const bend = (x, y, t, pk, br, hd, flo) => {
+			const bend = (x: number, y: number, t: number, pk: number, br: number, hd: number, flo: number) => {
 				const X = x,
 					Y = y,
 					ha = dn(80, 215, x) * dn(150, 178, y) * pk,
@@ -547,9 +550,9 @@ export const landing = (top) => {
 				return [2 * X - x, 2 * Y - y];
 			};
 
-			const SP = [],
+			const SP: any[] = [],
 				mixG = new Float32Array(GW * GW);
-			const eye = (g, c, q, vis, P, bl, sc_ = 0) => {
+			const eye = (g: any, c: any, q: any, vis: number, P: any, bl: number, sc_ = 0) => {
 				const D_ = sc_ || Z * dpr;
 				if (sc_) g.scale(sc_, sc_);
 				if (vis < 0.02) return;
@@ -580,7 +583,7 @@ export const landing = (top) => {
 				}
 			};
 
-			const blendG = (q, i, t, l) => {
+			const blendG = (q: any, i: any, t: number, l: number) => {
 				const u = ((t / 5.4) % 1) * FN,
 					n = Math.floor(u),
 					f = u - n,
@@ -594,7 +597,7 @@ export const landing = (top) => {
 				for (let k = 0; k < q.length; k++) q[k] = a[k] * w[0] + b[k] * w[1] + c[k] * w[2] + d[k] * w[3];
 			};
 
-			const box = (f, L) => {
+			const box = (f: any, L: any) => {
 				const x = Math.max(0, Math.floor((L.X + (f.b[0] - 112 - 256) * L.Z) * dpr)),
 					y = Math.max(0, Math.floor((L.Y + (Math.max(-150, f.b[1] - 160) - 256) * L.Z) * dpr)),
 					X = Math.min(S.width, Math.ceil((L.X + (f.b[2] + 112 - 256) * L.Z) * dpr)),
@@ -602,8 +605,8 @@ export const landing = (top) => {
 				return [x, y, X - x, Y - y];
 			};
 			// the pose at time t, as a function that moves any point of the figure
-			const pose = (c, t) => {
-				const B_ = (v) => {
+			const pose = (c: any, t: number) => {
+				const B_ = (v: number) => {
 						const x = (((v / 4.1) % 1) + 1) % 1;
 						return x < 0.4 ? ez(x / 0.4) : x < 0.92 ? 1 - ez((x - 0.4) / 0.52) : 0;
 					},
@@ -614,7 +617,7 @@ export const landing = (top) => {
 					hh = c.rg && bend(c.rg[4], c.rg[5], t, c.pk, br, hd, c.fl),
 					dx = hh ? hh[0] - c.rg[4] : 0,
 					dy = hh ? hh[1] - c.rg[5] : 0,
-					P = (x, y) => {
+					P = (x: number, y: number) => {
 						if (full_ === 2) return [x, y];
 						const q = bend(x, y, t, c.pk, br, hd, c.fl);
 						if (hh) {
@@ -626,17 +629,17 @@ export const landing = (top) => {
 						}
 						return q;
 					};
-				return { br, bl, P, all: (L) => L.map((l) => l.map((p) => P(p[0], p[1]))) };
+				return { br, bl, P, all: (L: any[]) => L.map((l: any[]) => l.map((p: any[]) => P(p[0], p[1]))) };
 			};
 			// eyes are drawn once, sharp, and then only moved and blinked
-			const eyes = (f, c, k) => {
+			const eyes = (f: any, c: any, k: any) => {
 				if (f.ek === k) return f.es;
 				f.ek = k;
-				return (f.es = f.eyes.map((e) => {
+				return (f.es = f.eyes.map((e: any) => {
 					let a = 0,
 						b = 0;
-					e.L.forEach((l) =>
-						l.q.forEach((q) =>
+					e.L.forEach((l: any) =>
+						l.q.forEach((q: any[]) =>
 							q.forEach(([x, y]) => {
 								a = Math.max(a, Math.abs(x - e.c[0]));
 								b = Math.max(b, Math.abs(y - e.c[1]));
@@ -653,7 +656,7 @@ export const landing = (top) => {
 				}));
 			};
 			// ---- one figure. rise: how much of it has been drawn so far, from the ground up
-			const figure = (g, i, t, L, ox, oy, rise = 1, sh = true) => {
+			const figure = (g: any, i: any, t: number, L: any, ox: number, oy: number, rise = 1, sh = true) => {
 				const f = figs[i]?.v;
 				if (!f) return;
 				const c = CAST[i],
@@ -675,13 +678,15 @@ export const landing = (top) => {
 					for (let l = 0; l < 3; l++) {
 						blendG(mixG, f.g, t, l);
 						g.fillStyle = C_[l];
-						const q = smooth(p.all(trace(mixG, GW, GW, 0, (x, y) => [x * 5 - 94, y * 5 - 124])));
+						const q = smooth(
+							p.all(trace(mixG, GW, GW, 0, (x: number, y: number) => [x * 5 - 94, y * 5 - 124]))
+						);
 						outer ||= q;
 						g.fill(q);
 					}
 					g.beginPath();
 					for (let i = 0; i < 44; i++) {
-						const h = (j) => {
+						const h = (j: number) => {
 								const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453;
 								return v - Math.floor(v);
 							},
@@ -715,12 +720,12 @@ export const landing = (top) => {
 					} catch {}
 				throw Error('no WebAssembly');
 			})();
-			const flat_ = (q, step = 1.6) => {
+			const flat_ = (q: any, step = 1.6) => {
 				const V = [],
 					n = [];
 				for (const l of q) {
 					const N = l.length,
-						m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
+						m = (a: any[], b: any[]) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
 						o = [];
 					for (let i = 0; i < N; i++) {
 						const a = m(l[(i - 1 + N) % N], l[i]),
@@ -741,16 +746,16 @@ export const landing = (top) => {
 				}
 				return { v: new Float32Array(V), n: new Int32Array(n) };
 			};
-			const rgb = (v, h = 1) => v.map((x) => Math.min(255, Math.round(x * h))),
-				u32 = (c) => ((255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0,
-				tone = (v) => v.map((x) => Math.round(Math.sqrt(cl(x)) * 255));
+			const rgb = (v: any[], h = 1) => v.map((x: number) => Math.min(255, Math.round(x * h))),
+				u32 = (c: number[]) => ((255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0,
+				tone = (v: any) => v.map((x: any) => Math.round(Math.sqrt(cl(x)) * 255));
 			const HS = new Float32Array(220);
 			for (let i = 0; i < 44; i++)
 				for (let j = 1; j < 6; j++) {
 					const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453;
 					HS[i * 5 + j - 1] = v - Math.floor(v);
 				}
-			let R = null,
+			let R: any = null,
 				lean = [0, 0];
 			const engine = () => {
 				const L = lay(),
@@ -758,7 +763,7 @@ export const landing = (top) => {
 					y = Math.max(0, Math.floor((L.Y - 408 * L.Z) * dpr)),
 					w = Math.min(S.width, Math.ceil((L.X + 306 * L.Z) * dpr)) - x,
 					h = Math.min(S.height, Math.ceil((L.Y + 292 * L.Z) * dpr)) - y,
-					e = new WebAssembly.Instance(wasm).exports,
+					e: any = new WebAssembly.Instance(wasm).exports,
 					out = e.init(w, h);
 				fb = [x, y, w, h];
 				F.width = w;
@@ -773,15 +778,15 @@ export const landing = (top) => {
 				R = { e, out, w, h, L, id: null, figs: [], slots: [], n: 0, sp: 0, o: e.alloc(16) };
 				R.sp = send(HS);
 			};
-			const send = (a) => {
+			const send = (a: any) => {
 					const p = R.e.alloc(a.byteLength);
 					new a.constructor(R.e.memory.buffer, p, a.length).set(a);
 					return p;
 				},
-				shp = (q) => ({ v: send(q.v), n: send(q.n), k: q.n.length });
+				shp = (q: any) => ({ v: send(q.v), n: send(q.n), k: q.n.length });
 			// artwork data for one figure moves into the renderer's memory once
 			const FS = GW * GW * 3,
-				figR = (i) => {
+				figR = (i: number) => {
 					const f = figs[i].v;
 					let q = R.figs[i];
 					if (!q) {
@@ -791,7 +796,7 @@ export const landing = (top) => {
 							b0: flat_(f.body),
 							b1: flat_(f.in1),
 							b2: flat_(f.in2),
-							m: f.marks.map((l) => flat_(l.s))
+							m: f.marks.map((l: any) => flat_(l.s))
 						};
 						q = R.figs[i] = { have: 0, fire: R.e.alloc(FS * 2 * FN), m: f.fl.m.map(shp) };
 						for (const k of ['o10', 'o3', 'b0', 'b1', 'b2']) q[k] = shp(f.fl[k]);
@@ -811,39 +816,39 @@ export const landing = (top) => {
 					return q;
 				};
 			// a plate's middle, ready to sit behind the figure
-			const slot = (P) => {
+			const slot = (P: any) => {
 					if (P.tex) return 0;
-					let s = R.slots.find((s) => s.P === P);
+					let s = R.slots.find((s: any) => s.P === P);
 					if (!s) {
 						if (R.slots.length < 4) {
 							s = { p: R.e.alloc(R.w * R.h * 4) };
 							R.slots.push(s);
-						} else s = R.slots.reduce((a, b) => (a.u < b.u ? a : b));
+						} else s = R.slots.reduce((a: any, b: any) => (a.u < b.u ? a : b));
 						s.P = P;
 						rows(s, 0, R.h);
 					}
 					s.u = ++R.n;
 					return s.p;
 				},
-				rows = (s, a, b) => {
+				rows = (s: any, a: number, b: number) => {
 					if (b > a)
 						new Uint8ClampedArray(R.e.memory.buffer, s.p + a * R.w * 4, (b - a) * R.w * 4).set(
 							s.P.getContext('2d').getImageData(fb[0], fb[1] + a, R.w, b - a).data
 						);
 				};
-			const lut = (q, a) => {
+			const lut = (q: number, a: any) => {
 				const m = new Uint32Array(R.e.memory.buffer, R.e.lutp(), 64);
 				for (let i = 0; i < 64; i++) m[i] = a(i / 63);
 			};
-			const look = (i) => {
+			const look = (i: any) => {
 				const f = figs[i].v;
 				return (f.lk ??= (() => {
 					const k = CAST[i].k,
 						b = tone(mixv([0, 0, 0], k[0], 0.1)),
-						on = (a, c, m) => a.map((x, i) => x + (c[i] - x) * m),
+						on = (a: any[], c: any, m: number) => a.map((x: number, i: any) => x + (c[i] - x) * m),
 						a2 = tone(k[2]),
 						a3 = tone(k[3]),
-						E = [0, 1].map((w) => (u) => {
+						E = [0, 1].map((w) => (u: number) => {
 							const [c, a] =
 								u < 0.45
 									? [a2, 0.75 - (0.63 * u) / 0.45]
@@ -861,9 +866,9 @@ export const landing = (top) => {
 					};
 				})());
 			};
-			const stand = (i, t, ox, oy, z = 1) => {
+			const stand = (i: any, t: number, ox: number, oy: number, z = 1) => {
 				const c = CAST[i],
-					B_ = (v) => {
+					B_ = (v: number) => {
 						const x = (((v / 4.1) % 1) + 1) % 1;
 						return x < 0.4 ? ez(x / 0.4) : x < 0.92 ? 1 - ez((x - 0.4) / 0.52) : 0;
 					},
@@ -875,9 +880,9 @@ export const landing = (top) => {
 				R.e.view((L.X + ox) * dpr - fb[0], (L.Y + oy) * dpr - fb[1], L.Z * dpr, z);
 				return { br, bl: bk < 1 ? Math.sin(bk * Math.PI) : 0 };
 			};
-			const add = (q, d = 1) => R.e.loops(q.v, q.n, q.k, d);
+			const add = (q: any, d = 1) => R.e.loops(q.v, q.n, q.k, d);
 			// one living figure. rise: how much of it has been drawn so far, from the ground up
-			const live = (i, t, ox, oy, rise = 1) => {
+			const live = (i: number, t: number, ox: number, oy: any, rise = 1) => {
 				const { e } = R,
 					L = LF(i),
 					c = CAST[i],
@@ -888,7 +893,7 @@ export const landing = (top) => {
 					p = stand(i, t, ox, oy),
 					X0 = (L.X + ox) * dpr - fb[0],
 					Y0 = (L.Y + oy) * dpr - fb[1],
-					row = (u) => Math.round(Y0 + (u - 256) * s),
+					row = (u: number) => Math.round(Y0 + (u - 256) * s),
 					hi = rise < 1 ? row(504 - (504 + 150) * rise) : 0,
 					lo = c.fl ? R.h : row(497),
 					u = ((t / 5.4) % 1) * FN;
@@ -918,19 +923,19 @@ export const landing = (top) => {
 				e.fill(5, 0, 1, 1, k0, kx, ky);
 				e.fill(6, K.b, 1, 0, 0, 0, 0);
 				const h = 1.2 + 0.25 * p.br;
-				f.groups.forEach((g, n) => {
+				f.groups.forEach((g: any, n: number) => {
 					e.layer(7 + n);
 					for (const j of g.on) add(q.m[j]);
 					const l = g.l;
 					if (l.t.length === 1) e.fill(7 + n, u32(rgb(l.t[0], h)), 1, 0, 0, 0, 0);
 					else {
 						const n_ = l.t.length - 1;
-						lut(0, (v) => {
+						lut(0, (v: number) => {
 							const x = v * n_,
 								a = Math.min(n_ - 1, Math.floor(x));
 							return u32(
 								rgb(
-									l.t[a].map((z, m) => z + (l.t[a + 1][m] - z) * (x - a)),
+									l.t[a].map((z: number, m: any) => z + (l.t[a + 1][m] - z) * (x - a)),
 									h
 								)
 							);
@@ -958,11 +963,11 @@ export const landing = (top) => {
 				e.clip(0, R.h);
 				return { ...p, hi, s, ox, oy };
 			};
-			const flash = (i, t, a, z, k = 13) => {
+			const flash = (i: number, t: number, a: number, z: number, k = 13) => {
 				if (a <= 0) return;
 				const q = figR(i),
 					K = look(i);
-				stand(i, t, ...lean, z);
+				(stand as any)(i, t, ...lean, z);
 				R.e.layer(k);
 				add(q.o10);
 				R.e.fill(k, K.k3, a * 0.5, 0, 0, 0, 0);
@@ -970,7 +975,7 @@ export const landing = (top) => {
 				add(q.o3);
 				R.e.fill(k + 1, 0xffffffff, a, 0, 0, 0, 0);
 			};
-			const under = (a, b = 0, x = 0, y = 0, r = 0) => {
+			const under = (a: number, b = 0, x = 0, y = 0, r = 0) => {
 				R.e.mode(hw ? 1 : 0);
 				R.e.flush(hw ? 0 : a, b, x, y, r);
 			};
@@ -978,17 +983,17 @@ export const landing = (top) => {
 				const n = R.w * R.h * 4;
 				if (!R.id || !R.id.data.length)
 					R.id = new ImageData(new Uint8ClampedArray(R.e.memory.buffer, R.out, n), R.w, R.h);
-				FG.putImageData(R.id, 0, 0);
+				FG!.putImageData(R.id, 0, 0);
 			};
 			// eyes and the colour peek sit on top as ordinary drawing
-			const face = (i, p) => {
+			const face = (i: number, p: any) => {
 				const f = figs[i].v,
 					L = LF(i);
-				FG.save();
+				FG!.save();
 				if (p.hi) {
-					FG.beginPath();
-					FG.rect(0, p.hi, R.w, R.h);
-					FG.clip();
+					FG!.beginPath();
+					FG!.rect(0, p.hi, R.w, R.h);
+					FG!.clip();
 				}
 				if (full_ === 2) {
 					const n = Math.round(512 * p.s);
@@ -999,7 +1004,7 @@ export const landing = (top) => {
 						g.imageSmoothingQuality = 'high';
 						g.drawImage(f.art0 || f.art, 0, 0, n, n);
 					}
-					FG.drawImage(
+					FG!.drawImage(
 						f.big,
 						Math.round((L.X + p.ox - 256 * L.Z) * dpr) - fb[0],
 						Math.round((L.Y + p.oy - 256 * L.Z) * dpr) - fb[1]
@@ -1010,27 +1015,27 @@ export const landing = (top) => {
 						const [x, y] = new Float32Array(R.e.memory.buffer, R.o, 2),
 							w = e.a * p.s,
 							h = e.b * p.s * Math.max(0.05, 1 - p.bl * 0.96);
-						FG.drawImage(e.q, x - w, y - h, w * 2, h * 2);
+						FG!.drawImage(e.q, x - w, y - h, w * 2, h * 2);
 					}
-				FG.restore();
+				FG!.restore();
 				if (rv > 0.5 && full_ !== 2) {
-					const g = FG,
+					const g: any = FG,
 						c = CAST[i],
 						q = pose(c, T_),
 						X = (px_ - L.X - p.ox) / L.Z + 256,
 						Y = (py_ - L.Y - p.oy) / L.Z + 256,
 						ring = () => {
-							g.beginPath();
+							g!.beginPath();
 							for (let i = 0; i <= 60; i++) {
 								const a = (i / 60) * 6.2832,
 									r = rv + Math.sin(a * 5 + T_ * 3) * rv * 0.035 + Math.sin(a * 8 - T_ * 4) * rv * 0.02;
-								g.lineTo(X + Math.cos(a) * r, Y + Math.sin(a) * r);
+								g!.lineTo(X + Math.cos(a) * r, Y + Math.sin(a) * r);
 							}
-							g.closePath();
+							g!.closePath();
 						},
 						[ax, ay] = q.P(X, Y);
-					g.save();
-					g.setTransform(
+					g!.save();
+					g!.setTransform(
 						p.s,
 						0,
 						0,
@@ -1038,21 +1043,21 @@ export const landing = (top) => {
 						(L.X + p.ox - 256 * L.Z) * dpr - fb[0],
 						(L.Y + p.oy - 256 * L.Z) * dpr - fb[1]
 					);
-					g.clip(smooth(q.all(f.body)));
-					g.save();
+					g!.clip(smooth(q.all(f.body)));
+					g!.save();
 					ring();
-					g.clip();
-					g.drawImage(f.art, ax - X, ay - Y, 512, 512);
-					g.restore();
+					g!.clip();
+					g!.drawImage(f.art, ax - X, ay - Y, 512, 512);
+					g!.restore();
 					ring();
-					g.strokeStyle = css(c.k[3]);
-					g.lineWidth = 3;
-					g.stroke();
-					g.restore();
+					g!.strokeStyle = css(c.k[3]);
+					g!.lineWidth = 3;
+					g!.stroke();
+					g!.restore();
 				}
 			};
 			// ---- plates
-			const blurTo = (w, h, s, draw) => {
+			const blurTo = (w: number, h: number, s: number, draw: any) => {
 				const q = mk('');
 				q.width = Math.max(1, Math.ceil(w * s));
 				q.height = Math.max(1, Math.ceil(h * s));
@@ -1060,24 +1065,24 @@ export const landing = (top) => {
 				draw(g, s, q);
 				return q;
 			};
-			let wm = null;
+			let wm: any = null;
 			const font = () => {
 				const cs = getComputedStyle(h1),
 					fs = parseFloat(cs.fontSize),
 					r = h1.firstElementChild.getBoundingClientRect(),
 					o = root.getBoundingClientRect();
 				wm = { fs, fam: cs.fontFamily, top: r.top - o.top };
-				G.font = `300 ${fs}px ${wm.fam}`;
-				if ('letterSpacing' in G) G.letterSpacing = -0.045 * fs + 'px';
-				const m = G.measureText('Dexterity');
+				G!.font = `300 ${fs}px ${wm.fam}`;
+				if ('letterSpacing' in G!) G.letterSpacing = -0.045 * fs + 'px';
+				const m = G!.measureText('Dexterity');
 				$('#pin').style.setProperty(
 					'--tl',
 					Math.max(20, (cw - m.width - 0.045 * fs) / 2 - m.actualBoundingBoxLeft) + 'px'
 				);
 			};
-			const masks = {};
-			const title = (g, txt, k, fit, slow) => {
-				const set = (c, z, fs) => {
+			const masks: any = {};
+			const title = (g: any, txt: any, k: any[], fit?: any, slow?: any) => {
+				const set = (c: any, z: number, fs: number) => {
 					c.font = `300 ${fs * z}px ${wm.fam}`;
 					if ('letterSpacing' in c) c.letterSpacing = -0.045 * fs * z + 'px';
 					c.textBaseline = 'alphabetic';
@@ -1111,7 +1116,7 @@ export const landing = (top) => {
 								].map(
 									([z, bl]) =>
 										() =>
-											blurTo(w, h, z, (c2, s, q) => {
+											blurTo(w, h, z, (c2: any, s: any, q: any) => {
 												set(c2, z, fs);
 												c2.shadowColor = '#fff';
 												c2.shadowBlur = bl * fs * z;
@@ -1126,10 +1131,10 @@ export const landing = (top) => {
 						q.width = m.width;
 						q.height = m.height;
 						const t = q.getContext('2d');
-						t.drawImage(m, 0, 0);
-						t.globalCompositeOperation = 'source-in';
-						t.fillStyle = css(c);
-						t.fillRect(0, 0, q.width, q.height);
+						t!.drawImage(m, 0, 0);
+						t!.globalCompositeOperation = 'source-in';
+						t!.fillStyle = css(c);
+						t!.fillRect(0, 0, q.width, q.height);
 						g.imageSmoothingQuality = n ? 'medium' : 'low';
 						g.drawImage(q, X, Y, w, h);
 					});
@@ -1152,7 +1157,7 @@ export const landing = (top) => {
 					return end();
 				})();
 			};
-			const halo = (g, i, L) => {
+			const halo = (g: any, i: any, L: any) => {
 				L = LF(i);
 				const f = figs[i].v,
 					k = CAST[i].k,
@@ -1162,8 +1167,8 @@ export const landing = (top) => {
 					[70, 0.9, k[1]],
 					[70, 0.8, k[2]],
 					[26, 0.7, k[2]]
-				].map(([bl, a, c]) => () => {
-					const q = blurTo(b[2], b[3], z, (g2, s, q) => {
+				].map(([bl, a, c]: any) => () => {
+					const q = blurTo(b[2], b[3], z, (g2: any, s: number, q: any) => {
 						const u = L.Z * dpr * s;
 						g2.shadowColor = css(c, a);
 						g2.shadowBlur = bl * u;
@@ -1185,7 +1190,7 @@ export const landing = (top) => {
 				});
 			};
 			// the figure's reflection, broken up by the water
-			const water = (i, L0, slow) => {
+			const water = (i: number, L0: any, slow?: any) => {
 				const c = CAST[i];
 				if (c.gd > 0.1) return null;
 				const L = LF(i),
@@ -1205,10 +1210,10 @@ export const landing = (top) => {
 				const r = R.getContext('2d'),
 					st = Math.max(2, Math.round(2 * dpr)),
 					base = sy - b[1] - 9 * L.Z * dpr,
-					row = (v) => {
+					row = (v: number) => {
 						const u = v / dpr;
-						r.globalAlpha = 0.58 * (1 - v / h);
-						r.drawImage(
+						r!.globalAlpha = 0.58 * (1 - v / h);
+						r!.drawImage(
 							t,
 							0,
 							Math.max(0, base - v * 1.08 - st),
@@ -1234,7 +1239,7 @@ export const landing = (top) => {
 					return out;
 				})();
 			};
-			const base = async (i, L, bare) => {
+			const base = async (i: number, L: any, bare?: any) => {
 				const w = S.width / dpr / L.s,
 					h = S.height / dpr / L.s,
 					x = L.ax - L.X / L.s,
@@ -1243,7 +1248,7 @@ export const landing = (top) => {
 					P = mk('');
 				P.width = S.width;
 				P.height = S.height;
-				const g = P.getContext('2d', CP);
+				const g: any = P.getContext('2d', CP);
 				try {
 					const m = await createImageBitmap(b, Math.round(x), Math.round(y), Math.round(w), Math.round(h), {
 						resizeWidth: P.width,
@@ -1251,37 +1256,37 @@ export const landing = (top) => {
 						resizeQuality: 'high'
 					});
 					await raf_();
-					g.drawImage(m, 0, 0);
+					g!.drawImage(m, 0, 0);
 					m.close();
 				} catch {
 					const im = new Image();
 					im.src = URL.createObjectURL(b);
 					await im.decode();
-					g.drawImage(im, x, y, w, h, 0, 0, P.width, P.height);
+					g!.drawImage(im, x, y, w, h, 0, 0, P.width, P.height);
 				}
 				// the ground settles into the page, which also quiets the picture behind the search bar
-				const q = g.createLinearGradient(0, P.height * 0.72, 0, P.height);
+				const q = g!.createLinearGradient(0, P.height * 0.72, 0, P.height);
 				q.addColorStop(0, 'rgba(3,6,15,0)');
 				q.addColorStop(0.55, 'rgba(3,6,15,.42)');
 				q.addColorStop(1, 'rgba(3,6,15,1)');
-				g.fillStyle = q;
-				g.fillRect(0, P.height * 0.72, P.width, P.height * 0.28 + 1);
+				g!.fillStyle = q;
+				g!.fillRect(0, P.height * 0.72, P.width, P.height * 0.28 + 1);
 				if (!bare) clouds(g, i, L);
 				return P;
 			};
 			// ---- sky: skylines and stars measured from the artwork, clouds from one small looping noise field
 			const SKY = await (await fetch(file('sky.json'))).json(),
-				bin = (s, T) => {
+				bin = (s: string, T: Uint16ArrayConstructor) => {
 					const b = atob(s),
 						a = new Uint8Array(b.length);
 					for (let j = 0; j < a.length; j++) a[j] = b.charCodeAt(j);
 					return new T(a.buffer);
 				};
-			const rim_ = (i, L) => {
+			const rim_ = (i: any, L: any) => {
 					const c = L.k + i;
 					return (SKY['c' + c] ??= Float32Array.from(bin(SKY.h[c], Uint16Array), (v) => v / 16));
 				},
-				pin = (L) => ({ x: L.ax - L.X / L.s, y: L.ay - L.Y / L.s, z: 1 / (L.s * dpr) });
+				pin = (L: any) => ({ x: L.ax - L.X / L.s, y: L.ay - L.Y / L.s, z: 1 / (L.s * dpr) });
 			const NF = 256,
 				fog = (() => {
 					let f;
@@ -1293,13 +1298,14 @@ export const landing = (top) => {
 								s = (s * 16807) % 2147483647;
 								r[i] = s / 2147483647;
 							}
-							const n = (x, y, p, o) => {
+							const n = (x: number, y: number, p: number, o: number) => {
 									const i = Math.floor(x),
 										j = Math.floor(y),
 										a = ez(x - i),
 										b = ez(y - j),
-										v = (u, w) => r[((((u % p) + p) % p) + (((w % p) + p) % p) * p + o) & 4095],
-										m = (p, q, t) => p + (q - p) * t;
+										v = (u: number, w: number) =>
+											r[((((u % p) + p) % p) + (((w % p) + p) % p) * p + o) & 4095],
+										m = (p: number, q: number, t: number) => p + (q - p) * t;
 									return m(m(v(i, j), v(i + 1, j), a), m(v(i, j + 1), v(i + 1, j + 1), a), b);
 								},
 								A = new Float32Array(NF * NF),
@@ -1315,28 +1321,28 @@ export const landing = (top) => {
 							return [A, B];
 						})());
 				})();
-			const clouds = (g, i, L) => {
+			const clouds = (g: any, i: any, L: any) => {
 				const [A, B] = fog(),
 					k = CAST[i].k,
 					U = 512 * L.Z * dpr,
 					z = 8,
 					w = Math.ceil(S.width / z),
 					h = Math.ceil((L.Y * dpr + 0.42 * U) / z),
-					c1 = tone(mixv([0, 0, 0], k[0], 0.8).map((v, j) => v + k[1][j] * 0.56)),
+					c1 = tone(mixv([0, 0, 0], k[0], 0.8).map((v: number, j: any) => v + k[1][j] * 0.56)),
 					c2 = tone(k[2]),
 					q = mk('');
 				q.width = w;
 				q.height = h;
 				const x = q.getContext('2d'),
-					m = x.createImageData(w, h),
-					at = (F, u, v) => {
+					m = x!.createImageData(w, h),
+					at = (F: any[], u: number, v: number) => {
 						u *= NF;
 						v *= NF;
 						const i = Math.floor(u),
 							j = Math.floor(v),
 							a = u - i,
 							b = v - j,
-							o = (p, q) => F[(((q % NF) + NF) % NF) * NF + (((p % NF) + NF) % NF)];
+							o = (p: number, q: number) => F[(((q % NF) + NF) % NF) * NF + (((p % NF) + NF) % NF)];
 						return (
 							(o(i, j) * (1 - a) + o(i + 1, j) * a) * (1 - b) +
 							(o(i, j + 1) * (1 - a) + o(i + 1, j + 1) * a) * b
@@ -1357,7 +1363,7 @@ export const landing = (top) => {
 						for (let j = 0; j < 3; j++) m.data[p + j] = (c1[j] * a * (1 - b) + c2[j] * b) / o;
 						m.data[p + 3] = o * 255;
 					}
-				x.putImageData(m, 0, 0);
+				x!.putImageData(m, 0, 0);
 				const H = rim_(i, L),
 					t = pin(L);
 				g.save();
@@ -1388,10 +1394,10 @@ export const landing = (top) => {
 			const card = () => {
 				const cv = mk('full'),
 					trc = mk('full'),
-					TG = trc.getContext('2d');
-				TG.ox = TG.oy = 0;
+					TG: any = trc.getContext('2d');
+				TG!.ox = TG!.oy = 0;
 				trc.style.display = 'none';
-				const gl = cv.getContext('webgl2', {
+				const gl: any = cv.getContext('webgl2', {
 					alpha: false,
 					antialias: false,
 					depth: false,
@@ -1449,13 +1455,13 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 						HD +
 						CM +
 						`uniform float la,dp;in vec2 v;out vec4 o;void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);if(rr>0.)discard;vec3 b=texture(A,f/R).rgb;o=vec4(mix(sqrt(k3[0]),vec3(1.),.6)*pow(v.x,2.2)*exp(-v.y*v.y*5.)*la*(1.-core(b)),0.);}`;
-				const mkp = (a, b) => {
+				const mkp = (a: string, b: string) => {
 					const p = gl.createProgram();
 					for (const [y, x] of [
 						[gl.VERTEX_SHADER, a],
 						[gl.FRAGMENT_SHADER, b]
 					]) {
-						const q = gl.createShader(y);
+						const q: any = gl.createShader(y);
 						gl.shaderSource(q, x);
 						gl.compileShader(q);
 						if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(q));
@@ -1463,17 +1469,17 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					}
 					gl.linkProgram(p);
 					if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
-					const u = {};
+					const u: any = {};
 					for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
-						const n = gl.getActiveUniform(p, i).name.replace('[0]', '');
+						const n = gl.getActiveUniform(p, i)!.name.replace('[0]', '');
 						u[n] = gl.getUniformLocation(p, n);
 					}
 					return { p, u };
 				};
 				const pw = mkp(VQ, FM),
-					ps = mkp(VS, FS),
-					pl = mkp(VL, FL),
-					tex = (w, h, f, lin, rep) => {
+					ps: any = mkp(VS, FS),
+					pl: any = mkp(VL, FL),
+					tex = (w: number, h: number, f: number, lin: boolean, rep?: any) => {
 						const x = gl.createTexture();
 						gl.activeTexture(gl.TEXTURE7);
 						gl.bindTexture(gl.TEXTURE_2D, x);
@@ -1497,8 +1503,8 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				const TN = tex(NF, NF, gl.RG16F, true, true);
 				gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NF, NF, gl.RG, gl.HALF_FLOAT, n16);
 				const v0 = gl.createVertexArray(),
-					W = {},
-					wd = (i, L) =>
+					W: any = {},
+					wd = (i: any, L: any) =>
 						(W[L.k + i] ??= (() => {
 							const h = rim_(i, L),
 								H = tex(h.length, 1, gl.R32F, false, false);
@@ -1517,10 +1523,10 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				let t = 0,
 					am = 0,
 					z = 0,
-					tz = null,
+					tz: any = null,
 					n = 0,
 					sky_ = 3.5,
-					line = null;
+					line: any = null;
 				const H = {
 					every: 1,
 					TG,
@@ -1529,7 +1535,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					trc,
 					off: false,
 					// pictures travel to the card in slices, a little per frame
-					load: async (P) => {
+					load: async (P: any) => {
 						const w = P.width,
 							h = P.height,
 							x = tex(w, h, gl.RGBA8, true),
@@ -1546,14 +1552,14 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 						}
 						return x;
 					},
-					drop: (x) => gl.deleteTexture(x),
-					from: (x) => {
+					drop: (x: any) => gl.deleteTexture(x),
+					from: (x: any) => {
 						tz = x;
 						z = 1;
 						am = 0;
 						t = 0;
 					},
-					trail: (d) => {
+					trail: (d: any) => {
 						const on = SP.length > 0;
 						if (trc.width !== S.width || trc.height !== S.height) {
 							trc.width = S.width;
@@ -1562,7 +1568,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 						if ((trc.style.display !== 'none') !== on) trc.style.display = on ? '' : 'none';
 						tail(d, [TG]);
 					},
-					draw: (d, a, b, rr = 0, ra = 0) => {
+					draw: (d: number, a: any, b: any, rr = 0, ra = 0) => {
 						t += d / 1000;
 						am = Math.min(1, am + d / 2200);
 						if (z > 0) {
@@ -1585,11 +1591,11 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 							cv.width = S.width;
 							cv.height = S.height;
 						}
-						const cat = (k) => [...CAST[i].k[k], ...CAST[j].k[k]],
-							set = (P) => {
+						const cat = (k: number) => [...CAST[i].k[k], ...CAST[j].k[k]],
+							set = (P: any) => {
 								gl.useProgram(P.p);
 								const u = P.u,
-									f = (n, k, v) => u[n] && gl['uniform' + k](u[n], ...v);
+									f = (n: string, k: string, v: number[]) => u[n] && gl['uniform' + k](u[n], ...v);
 								[
 									['A', 0],
 									['B', 1],
@@ -1597,7 +1603,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 									['N', 3],
 									['HA', 4],
 									['HB', 5]
-								].forEach(([n, k]) => u[n] && gl.uniform1i(u[n], k));
+								].forEach(([n, k]: any) => u[n] && gl.uniform1i(u[n], k));
 								f('R', '2f', [cv.width, cv.height]);
 								f('C', '2f', [L.X * dpr, L.Y * dpr]);
 								f('U', '1f', [512 * L.Z * dpr]);
@@ -1679,7 +1685,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				});
 				return H;
 			};
-			const wear = (H) => {
+			const wear = (H: any) => {
 				const on = !!H;
 				hw = H;
 				F.hidden = true;
@@ -1699,7 +1705,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				root.classList.toggle('hw', on);
 			};
 			// step up: everything is made ready in the background, then swapped in on one frame
-			const lift = async (asked) => {
+			const lift = async (asked?: any) => {
 				if (
 					hw ||
 					lifting ||
@@ -1737,7 +1743,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 						dirty = null;
 						bad = 0;
 						[...plates.keys()].filter((k) => !k.endsWith('*')).forEach(toss);
-						R.slots.forEach((s) => {
+						R.slots.forEach((s: any) => {
 							s.P = null;
 						});
 						prep((cur + 1) % CAST.length);
@@ -1752,7 +1758,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				}
 			};
 			// step down: back to the standard picture, on request or when the card cannot keep the pace
-			const sink = async (lost) => {
+			const sink = async (lost?: any) => {
 				if (!hw) return;
 				const H = hw;
 				H.off = true;
@@ -1768,7 +1774,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					P1 = p;
 					dirty = null;
 					SP.length = 0;
-					paint((g) => g.drawImage(p, 0, 0), true);
+					paint((g: any) => g.drawImage(p, 0, 0), true);
 				} catch {
 				} finally {
 					still_ = false;
@@ -1776,7 +1782,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					prep((cur + 1) % CAST.length);
 				}
 			};
-			const guard = (a) => {
+			const guard = (a: number) => {
 				const lim = Math.max(pace0 * 1.12, pace0 + 1);
 				if (pace0 && a > lim) {
 					if (++bad >= 3) {
@@ -1793,10 +1799,10 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 			};
 
 			const plates = new Map(),
-				kk = (i, t = 'Dexterity', H = hw) => i + t + (H ? '*' : ''),
+				kk = (i: any, t = 'Dexterity', H = hw) => i + t + (H ? '*' : ''),
 				KEEP = (navigator.deviceMemory || 8) >= 8 ? 7 : 4;
-			const nap = (i) => (i === want && i !== cur ? Promise.resolve() : raf_()),
-				plate = (i, txt = 'Dexterity', H = hw) => {
+			const nap = (i: number) => (i === want && i !== cur ? Promise.resolve() : raf_()),
+				plate = (i: number, txt = 'Dexterity', H = hw) => {
 					const v = ver,
 						key = kk(i, txt, H);
 					if (plates.has(key)) {
@@ -1816,8 +1822,8 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 						}
 						await title(g, txt, CAST[i].k, txt !== 'Dexterity', txt === 'Dexterity' && P1);
 						await nap(i);
-						const w = txt === 'Dexterity' && (P1 ? await water(i, L, true) : water(i, L));
-						if (w) g.drawImage(w.R, w.x, w.y);
+						const w: any = txt === 'Dexterity' && (P1 ? await water(i, L, true) : water(i, L));
+						if (w) g!.drawImage(w.R, w.x, w.y);
 						if (v !== ver || dead) throw Error('stale');
 						if (!H) return P;
 						const T = await H.load(P);
@@ -1835,18 +1841,18 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					}
 					return p;
 				};
-			const toss = (k) => {
+			const toss = (k: any) => {
 				const p = plates.get(k);
 				plates.delete(k);
-				p?.then((o) => o.tex && setTimeout(() => o.H.drop(o.tex), 1200)).catch(() => {});
+				p?.then((o: any) => o.tex && setTimeout(() => o.H.drop(o.tex), 1200)).catch(() => {});
 			};
 			let still_ = false,
-				P0 = null,
-				P1 = null,
-				WR = null,
-				TL = null;
+				P0: any = null,
+				P1: any = null,
+				WR: any = null,
+				TL: any = null;
 			// ---- cursor flame, part of the same picture
-			const spark = (x0, y0, x1, y1) => {
+			const spark = (x0: number, y0: number, x1: number, y1: number) => {
 				const d = Math.hypot(x1 - x0, y1 - y0),
 					n = Math.min(26, Math.ceil(d / (chh * 0.007)));
 				for (let i = 0; i < n && SP.length < 190; i++) {
@@ -1864,8 +1870,8 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				}
 			};
 
-			let dirty = null;
-			const tail = (dt, gs) => {
+			let dirty: any = null;
+			const tail = (dt: number, gs: any) => {
 				dirty = null;
 				for (let i = SP.length; i--;) {
 					const p = SP[i];
@@ -1893,7 +1899,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 						g.fillStyle = css(q);
 						g.beginPath();
 						for (const p of SP) {
-							const r = p.r * z * (1 - p.a) * (1 - p.a * 0.3),
+							const r = p.r * (z as number) * (1 - p.a) * (1 - p.a * 0.3),
 								h = r * (2.1 + p.a * 1.6),
 								w = Math.sin(p.a * 9 + p.s) * r * 0.7;
 							if (r < 0.4) continue;
@@ -1921,13 +1927,13 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					];
 				}
 			};
-			const blit = (g, P, b) => {
+			const blit = (g: any, P: any, b: number[]) => {
 				if (b && b[2] > 0 && b[3] > 0) g.drawImage(P, ...b, ...b);
 			};
 			// ---- the two set pieces: changing world, and the right answer
-			let act = null;
+			let act: any = null;
 			const DUR = motion.landing.change,
-				play = (d) => {
+				play = (d: number) => {
 					const L = R.L,
 						A = act,
 						e = R.e;
@@ -1949,7 +1955,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 						a = 1 - u * 0.5;
 					if (hw) hw.draw(d, A.from, A.to, r >= far ? 1e6 : r * dpr, a);
 					else if (mv_ && r > 1 && !A.wide) {
-						paint((G) => {
+						paint((G: any) => {
 							G.save();
 							G.beginPath();
 							if (r < far) {
@@ -1964,7 +1970,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 							G.drawImage(A.to, 0, 0);
 							G.restore();
 							if (r < far)
-								for (const [w, c, o] of bands) {
+								for (const [w, c, o] of bands as any[]) {
 									G.globalAlpha = o * a;
 									G.strokeStyle = css(c);
 									G.lineWidth = w * dpr;
@@ -1981,7 +1987,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 						y = Y - fb[1];
 					const bg = () => (r >= far ? under(slot(A.to)) : under(slot(A.from), slot(A.to), x, y, r * dpr));
 					if (!hw && r > 1 && r < far) {
-						bands.forEach(([w, c, o], j) => {
+						bands.forEach(([w, c, o]: any, j) => {
 							e.layer(10 + j);
 							e.ring(x, y, r * dpr, 1);
 							e.ring(x, y, Math.max(0, r - w) * dpr, -1);
@@ -1996,7 +2002,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 							A.show?.();
 						}
 						T_ += d / 1000;
-						p = live(cur, T_, ...lean);
+						p = (live as any)(cur, T_, ...lean);
 						if (t < 230) flash(cur, T_, ez(cl(t / 210)), 1);
 						else {
 							bg();
@@ -2004,12 +2010,12 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 							face(cur, p);
 							const v = 1 - ez(cl((t - 250) / 480));
 							if (v > 0) {
-								const g = FG;
-								g.save();
+								const g: any = FG;
+								g!.save();
 								const s = p.s * (1 + 0.07 * cl((t - 230) / 500));
 								{
 									const q = LF(cur);
-									g.setTransform(
+									g!.setTransform(
 										s,
 										0,
 										0,
@@ -2018,16 +2024,16 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 										q.Y * dpr - fb[1] + lean[1] * dpr - 256 * s
 									);
 								}
-								g.globalAlpha = v;
-								g.fillStyle = '#fff';
-								g.fill((figs[cur].v.wp ??= smooth(figs[cur].v.o3)));
-								g.restore();
+								g!.globalAlpha = v;
+								g!.fillStyle = '#fff';
+								g!.fill((figs[cur].v.wp ??= smooth(figs[cur].v.o3)));
+								g!.restore();
 							}
 							return t > 1000;
 						}
 					} else if (t < 215) {
 						T_ += d / 1000;
-						p = live(cur, T_, ...lean);
+						p = (live as any)(cur, T_, ...lean);
 						flash(cur, T_, ez(cl(t / 200)), 1 + (0.02 * t) / 200);
 					} else if (t < 470) {
 						const m = cl((t - 215) / 210);
@@ -2036,7 +2042,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					} else {
 						T_ += d / 1000;
 						who = A.i;
-						p = live(who, T_, ...lean);
+						p = (live as any)(who, T_, ...lean);
 						flash(who, T_, 1 - ez(cl((t - 480) / 400)), 1);
 					}
 					bg();
@@ -2067,7 +2073,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				font();
 				const L = lay();
 				engine();
-				if (old && !old.tex) paint((g) => g.drawImage(old, 0, 0, ...s), true);
+				if (old && !old.tex) paint((g: any) => g.drawImage(old, 0, 0, ...s), true);
 				if (figs[cur]?.v?.g && intro >= 1.6) {
 					still_ = true;
 					try {
@@ -2075,20 +2081,20 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					} finally {
 						still_ = v !== ver;
 					}
-					paint((g) => g.drawImage(P1, 0, 0), true);
+					paint((g: any) => g.drawImage(P1, 0, 0), true);
 				} else {
 					P1 = null;
 					const p = await base(cur, L);
 					if (v !== ver || dead) return;
 					P0 = p;
 					TL = null;
-					paint((g) => g.drawImage(P0, 0, 0), true);
+					paint((g: any) => g.drawImage(P0, 0, 0), true);
 				}
 				if (still) paintStill();
 			};
 			const paintStill = () => {
 				if (!P1) return;
-				paint((g) => g.drawImage(P1, 0, 0));
+				paint((g: any) => g.drawImage(P1, 0, 0));
 				T_ = 6;
 				while (figR(cur).have < figs[cur].v.g.length);
 				const p = live(cur, 6, 0, 0);
@@ -2103,7 +2109,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					y = (py_ - L.Y) / L.Z + 384;
 				return x > 1 && y > 1 && x < 766 && y < 766 && figs[cur]?.v?.M[(y >> 1) * 384 + (x >> 1)] > 0;
 			};
-			const mv = (e) => {
+			const mv = (e: any) => {
 				mx = (e.clientX / innerWidth) * 2 - 1;
 				my = (e.clientY / innerHeight) * 2 - 1;
 				const o = root.getBoundingClientRect(),
@@ -2127,7 +2133,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				removeEventListener('pointermove', mv);
 				document.documentElement.removeEventListener('pointerleave', lv);
 			});
-			root.onclick = (e) => {
+			root.onclick = (e: any) => {
 				const o = root.getBoundingClientRect();
 				px_ = e.clientX - o.left;
 				py_ = e.clientY - o.top;
@@ -2149,8 +2155,8 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				hold.setAttribute('aria-pressed', paused);
 				hold.setAttribute('aria-label', paused ? 'Resume rotation' : 'Pause rotation');
 			};
-			const ready = {},
-				prep = (i) =>
+			const ready: any = {},
+				prep = (i: any) =>
 					(ready[kk(i, '|' + ver)] ??= (async () => {
 						const v = ver;
 						making++;
@@ -2175,7 +2181,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 						return false;
 					}));
 			// asked for by hand: go as soon as there is enough to draw, the rest of the aura's frames join while it plays
-			const quick = async (i) => {
+			const quick = async (i: any) => {
 				const v = ver,
 					all = prep(i);
 				return Promise.race([
@@ -2192,7 +2198,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 			// the next two are kept ready, and the one after is already traced
 			const ahead = async () => {
 				const c = cur,
-					n = (k) => (c + k) % CAST.length;
+					n = (k: number) => (c + k) % CAST.length;
 				if ((await prep(n(1))) === false || dead || cur !== c) return;
 				await wait(250);
 				if (dead || cur !== c) return;
@@ -2202,8 +2208,8 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 						raws[n(3)] = undefined;
 					});
 			};
-			const isR = (i) => figs[i]?.v?.g?.length === FN && plates.has(kk(i));
-			const pick = async (i) => {
+			const isR = (i: number) => figs[i]?.v?.g?.length === FN && plates.has(kk(i));
+			const pick = async (i: number) => {
 				i = (i + CAST.length) % CAST.length;
 				if (go) return;
 				want = i;
@@ -2250,12 +2256,12 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 			api.ready = () => {
 				if (P1 && !act && !go) plate(cur, nm()).catch(() => {});
 			};
-			api.guess = (id) => {
+			api.guess = (id: number) => {
 				const c = CAST[cur];
 				if (dead || go || act || !P1 || id !== (c.id === 10059 ? 448 : c.id)) return false;
 				go = 1;
 				const n = nm(),
-					T = (f, ms) => {
+					T = (f: any, ms: any) => {
 						const k = setTimeout(() => dead || f(), ms);
 						un.push(() => clearTimeout(k));
 					},
@@ -2266,7 +2272,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				$('#q').value = n;
 				plate(cur, n)
 					.catch(() => P1)
-					.then((to) => {
+					.then((to: any) => {
 						if (dead) return;
 						if (still) {
 							P1 = to;
@@ -2310,7 +2316,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 			io.observe(root);
 			un.push(() => io.disconnect());
 			const hud = $('#hud');
-			const ky = (e) => {
+			const ky = (e: any) => {
 				if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea,[role=radio]')) return;
 				const k = e.key;
 				if (k.toLowerCase() === 'f') hud.hidden = !hud.hidden;
@@ -2332,7 +2338,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					[0.37, 0.35],
 					[0.5, 1]
 				],
-				flick = (t) => {
+				flick = (t: number) => {
 					let v = 1;
 					for (let i = 1; i < FLICK.length; i++)
 						if (t < FLICK[i][0]) {
@@ -2354,7 +2360,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				pb = null,
 				ry = 0,
 				busy = false;
-			const ask = () => {
+			const ask: any = () => {
 				const f = $('#find');
 				if (!f || document.activeElement === $('#q') || $('#q').value) return;
 				f.classList.remove('ask');
@@ -2363,13 +2369,13 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				clearTimeout(ask.k);
 				ask.k = setTimeout(() => f.classList.remove('ask'), 3700);
 			};
-			const say = (n, f) => {
+			const say: any = (n: string, f: () => void) => {
 				if (!say[n]) {
 					say[n] = 1;
 					f();
 				}
 			};
-			const step = (d, now) => {
+			const step = (d: number, now: any) => {
 				if (still_) return;
 				const e = 1 - Math.exp(-d * 0.005);
 				cx += (mx - cx) * e;
@@ -2394,21 +2400,21 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 						const q = mk('');
 						q.width = S.width;
 						q.height = S.height;
-						const b = title(q.getContext('2d'), 'Dexterity', CAST[cur].k);
+						const b: any = title(q.getContext('2d'), 'Dexterity', CAST[cur].k);
 						const y = Math.max(0, b[1]);
 						TL = { q, b: [0, y, S.width, Math.min(S.height - y, b[3] + b[1] - y)] };
 						lit = Math.max(0, lit);
 					}
 					if (lit < 0.62) {
 						lit += d / 1000;
-						paint((g) => {
+						paint((g: any) => {
 							blit(g, P0, TL.b);
 							g.globalAlpha = flick(lit);
 							blit(g, TL.q, TL.b);
 						}, true);
 						if (lit < 0.62) return;
 						P0.getContext('2d').drawImage(TL.q, 0, 0);
-						paint((g) => blit(g, P0, TL.b), true);
+						paint((g: any) => blit(g, P0, TL.b), true);
 						TL.q = null;
 						say('lit', () => top.classList.add('lit'));
 					}
@@ -2426,7 +2432,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 						setTimeout(
 							() =>
 								plate(cur)
-									.then((p) => {
+									.then((p: any) => {
 										if (v === ver) WR.P = p;
 									})
 									.catch(() => {
@@ -2441,11 +2447,11 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					if (WR.R) {
 						const y = Math.round(WR.h * cl((r - 0.02) / 0.6));
 						if (y > ry) {
-							const w = (g) =>
+							const w = (g: any) =>
 								g.drawImage(WR.R, 0, ry, WR.R.width, y - ry, WR.x, WR.y + ry, WR.R.width, y - ry);
 							w(P0.getContext('2d'));
 							paint(w);
-							const s = R.slots.find((s) => s.P === P0),
+							const s = R.slots.find((s: any) => s.P === P0),
 								a = WR.y + ry - fb[1];
 							if (s && a < R.h) rows(s, Math.max(0, a), Math.min(R.h, a + y - ry));
 							ry = y;
@@ -2468,7 +2474,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					if (intro >= 2.15 && WR.P) {
 						P1 = WR.P;
 						P0 = WR = TL = null;
-						paint((g) => g.drawImage(P1, 0, 0));
+						paint((g: any) => g.drawImage(P1, 0, 0));
 						say('up', () => {
 							top.classList.add('up');
 							ask();
@@ -2495,8 +2501,8 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				if (hw) {
 					hw.draw(d, P1);
 					if (dirty) hw.TG.clearRect(...dirty);
-				} else if (dirty) paint((g) => blit(g, P1, dirty));
-				face_ = live(cur, T_, ...lean);
+				} else if (dirty) paint((g: any) => blit(g, P1, dirty));
+				face_ = (live as any)(cur, T_, ...lean);
 				under(slot(P1));
 				show();
 				face(cur, face_);
@@ -2504,7 +2510,9 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					? hw.trail(d)
 					: tail(
 							d,
-							[...bits, me].filter((b) => !b.q.hidden).map((b) => ((b.g.ox = b.x), (b.g.oy = b.y), b.g))
+							[...bits, me]
+								.filter((b) => !b.q.hidden)
+								.map((b: any) => ((b.g!.ox = b.x), (b.g!.oy = b.y), b.g))
 						);
 				if (!paused && !go && !ins && sc < 0.05 && document.activeElement !== $('#q') && !$('#q').value) {
 					turn += d / motion.landing.hold;
@@ -2512,7 +2520,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					if (turn >= 1 && isR(n)) pick(n);
 				}
 			};
-			const tick = (now) => {
+			const tick = (now: number) => {
 				if (dead || !see) return;
 				raf = requestAnimationFrame(tick);
 				if (last && now - last < 10.5) return;
@@ -2544,7 +2552,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 			};
 			// ---- start: landscape and lettering first, the artwork joins when it arrives
 			figs[0] = fig(0);
-			const f0 = figs[0].then((f) => {
+			const f0 = figs[0].then((f: any) => {
 				figs[0].v = f;
 				setTimeout(
 					() =>
@@ -2588,7 +2596,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				flip: () => CAST[cur].flip,
 				lift: () => lift(true),
 				hw: () => !!hw,
-				at: (t) => {
+				at: (t: number) => {
 					T_ = t;
 				},
 				eye: () => {
@@ -2612,7 +2620,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					plates: plates.size
 				})
 			};
-			await f0.catch(async (e) => {
+			await f0.catch(async (e: any) => {
 				console.warn(e);
 				if (!dead && !P1) {
 					for (let i = 1; i < CAST.length; i++)

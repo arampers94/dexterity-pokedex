@@ -1,17 +1,16 @@
-// @ts-nocheck
 import { S } from '#lib/api/art.ts';
 import { get } from '#lib/api/poke.ts';
 import { hrefOf, visit } from '#lib/nav.ts';
 import { idOf, nice } from '#lib/util/text.ts';
 
 /** The guess box: suggestions, a right guess, a wrong one. */
-export function guess(root, { hero }) {
-	const $ = (q, r = root) => r.querySelector(q);
+export function guess(root: HTMLElement, { hero }: { hero: { guess: (id: number) => boolean } }) {
+	const $ = (q: string, r: any = root): any => r.querySelector(q);
 	const q = $('#q'),
 		h = $('#hits');
-	let L = [];
+	let L: any[] = [];
 	get('pokemon-species?limit=1025')
-		.then((d) => (L = d.results.map((r) => ({ n: r.name, id: idOf(r.url) }))))
+		.then((d) => (L = d.results.map((r: any) => ({ n: r.name, id: idOf(r.url) }))))
 		.catch(() => {});
 	const show = () => {
 		const v = q.value
@@ -31,7 +30,7 @@ export function guess(root, { hero }) {
 					.join('');
 	};
 	q.oninput = show;
-	$('#find').onsubmit = (e) => {
+	$('#find').onsubmit = (e: any) => {
 		e.preventDefault();
 		const a = $('a', h);
 		if (a) {
@@ -44,7 +43,7 @@ export function guess(root, { hero }) {
 			f.classList.add('no');
 		} else q.focus();
 	};
-	h.onclick = (e) => {
+	h.onclick = (e: any) => {
 		const a = e.target.closest('a');
 		if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey && hero.guess(+a.dataset.i)) {
 			e.preventDefault();

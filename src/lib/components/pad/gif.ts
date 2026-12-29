@@ -1,10 +1,9 @@
-// @ts-nocheck
 import { S, slow } from '#lib/api/art.ts';
 import { dlg } from '#lib/components/pad/dialog.ts';
 import { padPx } from '#lib/components/pad/forms.ts';
 import { still } from '#lib/util/dom.ts';
 
-export const padGif = async (u) => {
+export const padGif = async (u: string) => {
 	const B = new Uint8Array(
 			await (await fetch(u).then((r) => (r.ok ? r : Promise.reject(Error('gif'))))).arrayBuffer()
 		),
@@ -17,7 +16,7 @@ export const padGif = async (u) => {
 		tr = -1,
 		ds = 0,
 		d = 100;
-	const tab = (n) => {
+	const tab = (n: number) => {
 			const t = B.subarray(p, p + n * 3);
 			p += n * 3;
 			return t;
@@ -125,9 +124,9 @@ export const padGif = async (u) => {
 			for (let x = 0; x < w; x++, z += 4) {
 				const c = out[q++];
 				if (c !== tr) {
-					px[z] = C[c * 3];
-					px[z + 1] = C[c * 3 + 1];
-					px[z + 2] = C[c * 3 + 2];
+					px[z] = C![c * 3];
+					px[z + 1] = C![c * 3 + 1];
+					px[z + 2] = C![c * 3 + 2];
 					px[z + 3] = 255;
 				}
 			}
@@ -146,7 +145,7 @@ export const padGif = async (u) => {
 
 export const padArts = new Map();
 
-export const padArt = (id, sh) => {
+export const padArt = (id: number, sh?: unknown) => {
 	const k = id + (sh ? 's' : '');
 	if (padArts.has(k)) {
 		const p = padArts.get(k);
@@ -159,7 +158,7 @@ export const padArt = (id, sh) => {
 		U = [padPx(id, sh), S + f + '.png', S + 'other/home/' + f + '.png'].flatMap((u) => [u, slow(u)]),
 		flat = () =>
 			new Promise((ok, no) => {
-				const m = new Image();
+				const m: any = new Image();
 				m.crossOrigin = 'anonymous';
 				m.onload = () => {
 					const w = m.naturalWidth,
@@ -168,8 +167,8 @@ export const padArt = (id, sh) => {
 					c.width = w;
 					c.height = h;
 					const g = c.getContext('2d', { willReadFrequently: true });
-					g.drawImage(m, 0, 0);
-					const d = g.getImageData(0, 0, w, h).data;
+					g!.drawImage(m, 0, 0);
+					const d = g!.getImageData(0, 0, w, h).data;
 					let x0 = w,
 						y0 = h,
 						x1 = 0,
@@ -185,7 +184,7 @@ export const padArt = (id, sh) => {
 					if (x1 <= x0) return next();
 					const a = x1 - x0 + 1,
 						b = y1 - y0 + 1;
-					ok({ width: a, height: b, fr: [g.getImageData(x0, y0, a, b)], dl: [0] });
+					ok({ width: a, height: b, fr: [g!.getImageData(x0, y0, a, b)], dl: [0] });
 				};
 				const next = () => (U.length ? (m.src = U.shift()) : no(Error('art')));
 				m.onerror = next;
@@ -203,24 +202,24 @@ export const padArt = (id, sh) => {
 	return p;
 };
 
-export const padFit = (a, w, h) => {
+export const padFit = (a: { width: number; height: number }, w: number, h: number) => {
 	const r = devicePixelRatio || 1,
 		k = Math.min(h / a.height, w / a.width, h / 58) * r;
 	return (a.height * (k < 1 ? k : Math.floor(k + 0.12))) / r;
 };
 
-export const padHolo = (a, col, z) => {
+export const padHolo = (a: any, col: any[], z: number) => {
 	const w = a.width,
 		h = a.height,
 		P = 14,
 		k = Math.max(1, Math.round((z * (devicePixelRatio || 1)) / h)),
-		mk = (c, t = 'div') => {
+		mk = (c: string, t = 'div') => {
 			const e = document.createElement(t);
 			e.className = c;
 			return e;
 		},
-		cv = (c, x, y) => {
-			const e = mk(c, 'canvas');
+		cv = (c: string, x: number, y: number) => {
+			const e: any = mk(c, 'canvas');
 			e.width = x;
 			e.height = y;
 			return [e, e.getContext('2d')];
@@ -245,7 +244,7 @@ export const padHolo = (a, col, z) => {
 	L[1].fillStyle = 'rgba(0,0,0,.2)';
 	L[1].fillRect(0, 0, 1, Math.max(1, Math.round(q * 0.3)));
 	const lines = m.createPattern(L[0], 'repeat');
-	const draw = (i) => {
+	const draw = (i: number) => {
 		t.putImageData(a.fr[i], 0, 0);
 		const X = w + P * 2;
 		g.clearRect(0, 0, X, h + P * 2);

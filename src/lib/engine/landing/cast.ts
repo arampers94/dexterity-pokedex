@@ -1,9 +1,12 @@
-// @ts-nocheck
-
 export const CAST = [
 	{
 		id: 10059,
-		ey: [{ b: [205, 97, 238, 121], l: [[(r, g, b) => r - 168, '#fff'], [(r, g, b) => r - b - 105]] }],
+		ey: [
+			{
+				b: [205, 97, 238, 121],
+				l: [[(r: number, g: any, b: any) => r - 168, '#fff'], [(r: number, g: any, b: number) => r - b - 105]]
+			}
+		],
 		n: 'Mega Lucario',
 		flip: 1,
 		pk: 1,
@@ -25,7 +28,15 @@ export const CAST = [
 	{
 		id: 6,
 		rg: [242, 150, 55, 95, 262, 185],
-		ey: [{ b: [228, 129, 256, 147], l: [[(r, g, b) => b - 140], [(r, g, b) => b - r - 45, '#2fb4d8']] }],
+		ey: [
+			{
+				b: [228, 129, 256, 147],
+				l: [
+					[(r: any, g: any, b: number) => b - 140],
+					[(r: number, g: any, b: number) => b - r - 45, '#2fb4d8']
+				]
+			}
+		],
 		n: 'Charizard',
 		flip: 0,
 		pk: 0,
@@ -37,7 +48,8 @@ export const CAST = [
 		gr: 0.3,
 		em: [-0.66, 0.005, 0.085, 1],
 		pt: [0.2, 24, 1.15, 0],
-		glow: (x, y, r, g, b) => x > 424 && x < 484 && y > 288 && y < 402 && r > 165,
+		glow: (x: number, y: number, r: number, g: any, b: any) =>
+			x > 424 && x < 484 && y > 288 && y < 402 && r > 165,
 		k: [
 			[0.085, 0.009, 0.003],
 			[0.5, 0.03, 0],
@@ -58,9 +70,18 @@ export const CAST = [
 					[224, 272],
 					[190, 194]
 				],
-				l: [[(r, g, b) => r - b - 70], [(r, g, b) => Math.min(r, g, b) - 150]]
+				l: [
+					[(r: number, g: any, b: number) => r - b - 70],
+					[(r: number, g: number, b: number) => Math.min(r, g, b) - 150]
+				]
 			},
-			{ b: [250, 238, 324, 300], l: [[(r, g, b) => r - b - 70], [(r, g, b) => Math.min(r, g, b) - 178]] }
+			{
+				b: [250, 238, 324, 300],
+				l: [
+					[(r: number, g: any, b: number) => r - b - 70],
+					[(r: number, g: number, b: number) => Math.min(r, g, b) - 178]
+				]
+			}
 		],
 		n: 'Gengar',
 		flip: 0,
@@ -73,7 +94,7 @@ export const CAST = [
 		gr: 0.75,
 		em: [-0.63, 0.24, 0.16, 2],
 		pt: [0.045, 46, 1.5, 0.6],
-		glow: (x, y, r, g, b) =>
+		glow: (x: number, y: number, r: number, g: number, b: number) =>
 			r > 205 &&
 			g > 205 &&
 			b > 205 &&
@@ -103,8 +124,12 @@ export const CAST = [
 					[57, 193]
 				],
 				l: [
-					[(r, g, b) => Math.max(75 - g - Math.max(0, r - 60), Math.min(r, g) - 120), 0, 1],
-					[(r, g, b) => Math.min(r, g) - 120]
+					[
+						(r: number, g: number, b: any) => Math.max(75 - g - Math.max(0, r - 60), Math.min(r, g) - 120),
+						0,
+						1
+					],
+					[(r: number, g: number, b: any) => Math.min(r, g) - 120]
 				]
 			}
 		],
@@ -119,7 +144,8 @@ export const CAST = [
 		gr: 0,
 		em: [0, 0, 0.1, 0],
 		pt: [0.05, 70, 0.8, 0.2],
-		glow: (x, y, r, g, b) => r > 195 && g > 195 && b < 140 && !(x > 55 && x < 100 && y > 163 && y < 195),
+		glow: (x: number, y: number, r: number, g: number, b: number) =>
+			r > 195 && g > 195 && b < 140 && !(x > 55 && x < 100 && y > 163 && y < 195),
 		k: [
 			[0, 0.034, 0.024],
 			[0, 0.19, 0.1],
@@ -142,8 +168,8 @@ export const CAST = [
 					[292, 130]
 				],
 				l: [
-					[(r, g, b) => g - 198, '#fff'],
-					[(r, g, b) => b - g - 32, '#a86fe0']
+					[(r: any, g: number, b: any) => g - 198, '#fff'],
+					[(r: any, g: number, b: number) => b - g - 32, '#a86fe0']
 				]
 			}
 		],
@@ -171,9 +197,12 @@ export const CAST = [
 		ey: [
 			{
 				b: [367, 205, 420, 236],
-				l: [[(r, g, b) => r - g - 100], [(r, g, b) => Math.min(r, g, b) - 140, '#fff']]
+				l: [
+					[(r: number, g: number, b: any) => r - g - 100],
+					[(r: number, g: number, b: number) => Math.min(r, g, b) - 140, '#fff']
+				]
 			},
-			{ b: [426, 176, 446, 210], l: [[(r, g, b) => r - g - 85]] }
+			{ b: [426, 176, 446, 210], l: [[(r: number, g: number, b: any) => r - g - 85]] }
 		],
 		n: 'Umbreon',
 		flip: 1,
@@ -186,7 +215,7 @@ export const CAST = [
 		gr: 1.15,
 		em: [0, 0, 0.1, 0],
 		pt: [0.02, 60, 1.25, 1],
-		glow: (x, y, r, g, b) => r > 195 && g > 170 && b < 120,
+		glow: (x: any, y: any, r: number, g: number, b: number) => r > 195 && g > 170 && b < 120,
 		k: [
 			[0.014, 0.018, 0.05],
 			[0.09, 0.115, 0.28],

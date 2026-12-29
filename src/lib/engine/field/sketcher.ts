@@ -1,6 +1,4 @@
-// @ts-nocheck
-
-export function sketcher(buf) {
+export function sketcher(buf: ArrayBuffer) {
 	'use strict';
 	var u8 = new Uint8Array(buf),
 		i,
@@ -21,7 +19,7 @@ export function sketcher(buf) {
 	function pad() {
 		o = (o + 3) & ~3;
 	}
-	function layer(inn, out) {
+	function layer(inn: number, out: any) {
 		var s = new Float32Array(buf, o, out);
 		o += 4 * out;
 		var b = new Float32Array(buf, o, out);
@@ -58,7 +56,7 @@ export function sketcher(buf) {
 	var CT = new Float32Array(S * 10);
 	for (i = 0; i < S * 10; i++) CT[i] = Math.pow(Math.min(1, u8[o + i] / 255 / 0.35), 0.7);
 	// work memory, reused by every call
-	var act = [];
+	var act: any[] = [];
 	for (i = 0; i < 6; i++) act.push(new Float32Array(side[i] * side[i] * ch[i]));
 	var d2 = new Float32Array(NN),
 		f2 = new Float32Array(NN),
@@ -73,7 +71,7 @@ export function sketcher(buf) {
 		emb = [new Float32Array(D), new Float32Array(D)],
 		acc = new Float32Array(Math.max(ch[1], ch[2], ch[3], ch[4], ch[5], D));
 
-	function seg(d, ax, ay, bx, by, r) {
+	function seg(d: any, ax: number, ay: number, bx: number, by: number, r: number) {
 		var x0 = Math.max(0, Math.floor(Math.min(ax, bx) - r)),
 			x1 = Math.min(N - 1, Math.ceil(Math.max(ax, bx) + r)),
 			y0 = Math.max(0, Math.floor(Math.min(ay, by) - r)),
@@ -130,7 +128,7 @@ export function sketcher(buf) {
 		return NN - t;
 	}
 	// strokes -> act[0]: channel 0 soft ink, channel 1 filled silhouette. false when there is too little ink
-	function raster(ss) {
+	function raster(ss: any) {
 		var x0 = 1e9,
 			y0 = 1e9,
 			x1 = -1e9,
@@ -249,7 +247,7 @@ export function sketcher(buf) {
 		return true;
 	}
 	// sparse friendly convolution: skips zero inputs, accumulates over output channels
-	function conv(l, a, b, sa, sb, ci, k) {
+	function conv(l: any, a: any[], b: number[], sa: number, sb: number, ci: number, k: number) {
 		var w = l.w,
 			bi = l.b,
 			co = l.n,
@@ -285,7 +283,7 @@ export function sketcher(buf) {
 				}
 			}
 	}
-	function embed(e) {
+	function embed(e: any) {
 		for (var n = 0; n < 5; n++) conv(lay[n], act[n], act[n + 1], side[n], side[n + 1], ch[n], n < 4 ? 3 : 1);
 		var l = lay[5],
 			w = l.w,
@@ -318,7 +316,7 @@ export function sketcher(buf) {
 			}
 	}
 	var ink = new Float32Array(10);
-	function match(ss) {
+	function match(ss: any) {
 		if (!ss || !ss.length || !raster(ss)) return null;
 		embed(emb[0]);
 		mirror();

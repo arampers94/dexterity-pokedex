@@ -1,11 +1,10 @@
-// @ts-nocheck
 import { S, slow } from '#lib/api/art.ts';
 import { dex } from '#lib/engine/shared/job.ts';
 import { outline, unhalf } from '#lib/engine/shared/shape.ts';
 
 export const FIGS = new Map();
 
-export const make = (id, flip, sh) => {
+export const make = (id: string, flip: number, sh: any) => {
 	const key = id + (sh ? 's' : ''),
 		had = FIGS.get(key);
 	if (had) {
@@ -58,7 +57,7 @@ export const make = (id, flip, sh) => {
 				fine[y * M + x] = unhalf(r.F[(Math.min(1535, (y - 2) * 2 + 256) * 1536 + (x - 2) * 2 + 256) * 2]);
 		const art = document.createElement('canvas');
 		art.width = art.height = 1024;
-		art.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(r.A.buffer), 1024, 1024), 0, 0);
+		art.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(r.A.buffer), 1024, 1024), 0, 0);
 		// strongest colour in the artwork, as a hue
 		const bins = new Float32Array(36);
 		for (let i = 0; i < r.A.length; i += 64) {
@@ -85,7 +84,7 @@ export const make = (id, flip, sh) => {
 			y1,
 			art,
 			hue: bi * 10 + 5,
-			path: outline(fine, M, M, 0, (x, y) => [x - 2, y - 2])
+			path: outline(fine, M, M, 0, (x: number, y: number) => [x - 2, y - 2])
 		};
 	})();
 	FIGS.set(key, p);
@@ -96,7 +95,7 @@ export const make = (id, flip, sh) => {
 	return p;
 };
 
-export const trimArt = (id) =>
+export const trimArt = (id: string) =>
 	new Promise((ok, no) => {
 		const m = new Image();
 		m.crossOrigin = 'anonymous';
@@ -106,8 +105,8 @@ export const trimArt = (id) =>
 				z = m.naturalWidth;
 			c.width = c.height = z;
 			const g = c.getContext('2d', { willReadFrequently: true });
-			g.drawImage(m, 0, 0);
-			const d = g.getImageData(0, 0, z, z).data;
+			g!.drawImage(m, 0, 0);
+			const d = g!.getImageData(0, 0, z, z).data;
 			let x0 = z,
 				y0 = z,
 				x1 = 0,
@@ -123,7 +122,7 @@ export const trimArt = (id) =>
 			const o = document.createElement('canvas');
 			o.width = x1 - x0 + 2;
 			o.height = y1 - y0 + 2;
-			o.getContext('2d').drawImage(m, -x0, -y0);
+			o.getContext('2d')!.drawImage(m, -x0, -y0);
 			ok(o);
 		};
 		m.onerror = () => (n++ ? no() : (m.src = slow(m.src)));

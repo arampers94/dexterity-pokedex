@@ -1,28 +1,26 @@
-// @ts-nocheck
-
-export function bakeArt(im, flip, glow, half) {
+export function bakeArt(im: ImageBitmap, flip: number, glow: any, half: any) {
 	const N = 1536,
 		O = 256,
-		mk = (w, h) =>
+		mk = (w: number, h: number) =>
 			typeof OffscreenCanvas > 'u'
 				? Object.assign(document.createElement('canvas'), { width: w, height: h })
 				: new OffscreenCanvas(w, h),
 		cv = mk(N, N),
-		g = cv.getContext('2d', { willReadFrequently: true });
-	g.imageSmoothingQuality = 'high';
+		g: any = cv.getContext('2d', { willReadFrequently: true });
+	g!.imageSmoothingQuality = 'high';
 	if (flip) {
-		g.translate(N, 0);
-		g.scale(-1, 1);
+		g!.translate(N, 0);
+		g!.scale(-1, 1);
 	}
-	g.drawImage(im, O, O, 1024, 1024);
-	const id = g.getImageData(0, 0, N, N),
+	g!.drawImage(im, O, O, 1024, 1024);
+	const id = g!.getImageData(0, 0, N, N),
 		px = id.data,
 		INF = 1e7;
 	const f = new Float32Array(N),
 		v = new Int32Array(N),
 		z = new Float32Array(N + 1),
-		edt = (a) => {
-			const run = (o, s) => {
+		edt = (a: Float32Array<ArrayBuffer>) => {
+			const run = (o: number, s: number) => {
 				let k = 0;
 				for (let q = 0; q < N; q++) f[q] = a[o + q * s];
 				v[0] = 0;
@@ -77,7 +75,7 @@ export function bakeArt(im, flip, glow, half) {
 					: 0;
 		}
 	let T = new Float32Array(N * N);
-	const blur = (A, n) => {
+	const blur = (A: any, n: number) => {
 		for (let p = 0; p < n; p++)
 			for (const s of [1, N]) {
 				for (let i = s; i < N * N - s; i++) T[i] = (A[i - s] + A[i] * 2 + A[i + s]) * 0.25;
@@ -103,7 +101,7 @@ export function bakeArt(im, flip, glow, half) {
 		for (let x = 0; x < 384; x++) M[y * 384 + x] = D[y * 4 * N + x * 4] < 14 ? 1 : 0;
 	// colour art: cropped, sharpened after the enlargement
 	const A = new Uint8Array(1024 * 1024 * 4),
-		c = (x, y, k) => px[((y + O) * N + x + O) * 4 + k];
+		c = (x: number, y: number, k: number) => px[((y + O) * N + x + O) * 4 + k];
 	for (let y = 0; y < 1024; y++)
 		for (let x = 0; x < 1024; x++) {
 			const o = (y * 1024 + x) * 4,
@@ -118,15 +116,15 @@ export function bakeArt(im, flip, glow, half) {
 	return { F, A, M };
 }
 
-export function bakeLand(W, half, only) {
+export function bakeLand(W: number, half: any, only: any) {
 	const D = 4,
 		H = new Float32Array(W),
 		out = only === undefined ? new Uint16Array(W * 30 * 2) : new Float32Array(W * 10),
-		R = (s) => {
+		R = (s: number) => {
 			s = Math.sin(s * 12.9898 + 4.1) * 43758.5453;
 			return s - Math.floor(s);
 		},
-		vn = (x, f, s) => {
+		vn = (x: number, f: number, s: number) => {
 			const P = D * f,
 				X = x * f,
 				i = Math.floor(X),
@@ -136,7 +134,7 @@ export function bakeLand(W, half, only) {
 				b = R(((i + 1) % P) + s * 57.3);
 			return a + (b - a) * u;
 		};
-	const mt = (x, f, s) => {
+	const mt = (x: any, f: number, s: number) => {
 			let v = 0,
 				a = 0.56,
 				w = 1,
@@ -150,8 +148,8 @@ export function bakeLand(W, half, only) {
 			}
 			return v;
 		},
-		hill = (x, f, s) => vn(x, f, s) * 0.7 + vn(x, f * 2, s + 4) * 0.3;
-	const cells = (x, d, s, fn) => {
+		hill = (x: any, f: number, s: number) => vn(x, f, s) * 0.7 + vn(x, f * 2, s + 4) * 0.3;
+	const cells = (x: number, d: number, s: number, fn: any) => {
 		const n = D * d,
 			c = Math.floor(x * d);
 		let v = -1;
@@ -164,8 +162,8 @@ export function bakeLand(W, half, only) {
 		}
 		return Math.max(0, v);
 	};
-	const pine = (x, d, s, h, p = 1) =>
-		cells(x, d, s, (u, a, b) => {
+	const pine = (x: any, d: number, s: number, h: number, p = 1) =>
+		cells(x, d, s, (u: number, a: number, b: number) => {
 			if (b > p) return 0;
 			const w = 0.3 + 0.17 * a,
 				k = Math.abs(u) / w,
@@ -175,20 +173,20 @@ export function bakeLand(W, half, only) {
 				i = Math.floor(t);
 			return h * (0.45 + 0.55 * a) * Math.pow(1 - (i + 0.42 * (t - i)) / n, 1.12);
 		});
-	const puff = (x, d, s, r) =>
-			cells(x, d, s, (u, a) => {
+	const puff = (x: any, d: number, s: number, r: number) =>
+			cells(x, d, s, (u: number, a: number) => {
 				const q = 0.6 + 0.75 * a,
 					e = q * q - u * u;
 				return e > 0 ? Math.sqrt(e) * r : 0;
 			}),
-		shard = (x, d, s, h) =>
-			cells(x, d, s, (u, a, b) => {
+		shard = (x: any, d: number, s: number, h: number) =>
+			cells(x, d, s, (u: number, a: number, b: number) => {
 				const l = 0.5 + 0.7 * b,
 					r = 1.4 - l,
 					k = u < 0 ? 1 + u / (l * 0.62) : 1 - u / (r * 0.62);
 				return k > 0 ? h * (0.25 + 0.75 * a * a) * k : 0;
 			});
-	const bld = (x, L) => {
+	const bld = (x: number, L: number[][]) => {
 		let v = 0;
 		for (const [c, w, h, r] of L) {
 			const d = Math.abs(x - c);
@@ -207,27 +205,27 @@ export function bakeLand(W, half, only) {
 	];
 	const Q = [
 		[
-			(x) => mt(x, 1, 1) * 0.4,
-			(x) => mt(x, 1.5, 2) * 0.29,
-			(x) => mt(x, 2, 9) * 0.2,
-			(x) => hill(x, 2, 4) * 0.07 + pine(x, 64, 5, 0.04),
-			(x) => hill(x, 1.5, 6) * 0.045 + pine(x, 38, 7, 0.092, 0.8)
+			(x: any) => mt(x, 1, 1) * 0.4,
+			(x: any) => mt(x, 1.5, 2) * 0.29,
+			(x: any) => mt(x, 2, 9) * 0.2,
+			(x: any) => hill(x, 2, 4) * 0.07 + pine(x, 64, 5, 0.04),
+			(x: any) => hill(x, 1.5, 6) * 0.045 + pine(x, 38, 7, 0.092, 0.8)
 		],
 		[
-			(x) => mt(x, 1.5, 11) * 0.27,
-			(x) => {
+			(x: any) => mt(x, 1.5, 11) * 0.27,
+			(x: number) => {
 				const d = Math.abs(x - 1.34),
 					h = 0.4 * Math.exp(-d * 2.9) + 0.012 * mt(x, 8, 3);
 				return Math.max(Math.min(h, 0.327 + 0.01 * vn(x, 30, 2)), mt(x, 2, 13) * 0.12);
 			},
-			(x) => mt(x, 2.5, 14) * 0.17,
-			(x) => shard(x, 7, 15, 0.12) + hill(x, 2, 2) * 0.03,
-			(x) => mt(x, 4, 16) * 0.075
+			(x: any) => mt(x, 2.5, 14) * 0.17,
+			(x: any) => shard(x, 7, 15, 0.12) + hill(x, 2, 2) * 0.03,
+			(x: any) => mt(x, 4, 16) * 0.075
 		],
 		[
-			(x) => hill(x, 1.5, 21) * 0.2 + pine(x, 40, 20, 0.05, 0.6),
-			(x) => hill(x, 2, 22) * 0.09 + pine(x, 24, 23, 0.11, 0.75),
-			(x) => {
+			(x: any) => hill(x, 1.5, 21) * 0.2 + pine(x, 40, 20, 0.05, 0.6),
+			(x: any) => hill(x, 2, 22) * 0.09 + pine(x, 24, 23, 0.11, 0.75),
+			(x: number) => {
 				const d = x - 1.2;
 				return (
 					0.07 * Math.exp(-(d - 0.17) * (d - 0.17) * 9) +
@@ -235,11 +233,11 @@ export function bakeLand(W, half, only) {
 					hill(x, 3, 24) * 0.02
 				);
 			},
-			(x) => hill(x, 2, 25) * 0.05 + pine(x, 20, 26, 0.13, 0.3),
-			(x) =>
+			(x: any) => hill(x, 2, 25) * 0.05 + pine(x, 20, 26, 0.13, 0.3),
+			(x: number) =>
 				0.012 +
 				Math.max(
-					cells(x, 17, 27, (u, a, b) => {
+					cells(x, 17, 27, (u: number, a: number, b: number) => {
 						const w = 0.2 + 0.12 * a;
 						if (b > 0.5 || Math.abs(u) > w) return 0;
 						const k = u / w;
@@ -252,7 +250,7 @@ export function bakeLand(W, half, only) {
 				)
 		],
 		[
-			(x) =>
+			(x: any) =>
 				Math.max(
 					puff(x, 6, 31, 0.1) - 0.05 + puff(x, 17, 41, 0.022),
 					bld(x, [
@@ -261,24 +259,24 @@ export function bakeLand(W, half, only) {
 						[1.28, 0.013, 0.35, 0.09]
 					])
 				),
-			(x) => -0.055 + puff(x, 5, 32, 0.13) + puff(x, 15, 42, 0.026),
-			(x) => -0.075 + puff(x, 4, 33, 0.17) + puff(x, 12, 43, 0.034),
-			(x) => -0.12 + puff(x, 3.25, 34, 0.2) + puff(x, 10, 38, 0.04),
-			(x) => -0.19 + puff(x, 2.75, 35, 0.24) + puff(x, 8, 36, 0.05)
+			(x: any) => -0.055 + puff(x, 5, 32, 0.13) + puff(x, 15, 42, 0.026),
+			(x: any) => -0.075 + puff(x, 4, 33, 0.17) + puff(x, 12, 43, 0.034),
+			(x: any) => -0.12 + puff(x, 3.25, 34, 0.2) + puff(x, 10, 38, 0.04),
+			(x: any) => -0.19 + puff(x, 2.75, 35, 0.24) + puff(x, 8, 36, 0.05)
 		],
 		[
-			(x) => shard(x, 3, 41, 0.4) + 0.03,
-			(x) => shard(x, 4, 42, 0.31) + 0.02,
-			(x) => shard(x, 5, 43, 0.22),
-			(x) => shard(x, 7, 44, 0.15),
-			(x) => shard(x, 12, 45, 0.075)
+			(x: any) => shard(x, 3, 41, 0.4) + 0.03,
+			(x: any) => shard(x, 4, 42, 0.31) + 0.02,
+			(x: any) => shard(x, 5, 43, 0.22),
+			(x: any) => shard(x, 7, 44, 0.15),
+			(x: any) => shard(x, 12, 45, 0.075)
 		],
 		[
-			(x) => hill(x, 1.5, 51) * 0.18 + pine(x, 56, 52, 0.055),
-			(x) => hill(x, 1.5, 53) * 0.09 + pine(x, 38, 54, 0.1),
-			(x) => hill(x, 2, 55) * 0.05 + pine(x, 24, 56, 0.17),
-			(x) => pine(x, 14, 57, 0.27, 0.8),
-			(x) => pine(x, 40, 58, 0.07, 0.8)
+			(x: any) => hill(x, 1.5, 51) * 0.18 + pine(x, 56, 52, 0.055),
+			(x: any) => hill(x, 1.5, 53) * 0.09 + pine(x, 38, 54, 0.1),
+			(x: any) => hill(x, 2, 55) * 0.05 + pine(x, 24, 56, 0.17),
+			(x: any) => pine(x, 14, 57, 0.27, 0.8),
+			(x: any) => pine(x, 40, 58, 0.07, 0.8)
 		]
 	];
 	Q.forEach(

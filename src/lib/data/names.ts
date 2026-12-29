@@ -1,6 +1,4 @@
-// @ts-nocheck
-
-export const GEN = [
+export const GEN: [name: string, first: number, last: number][] = [
 	['Kanto', 1, 151],
 	['Johto', 152, 251],
 	['Hoenn', 252, 386],
@@ -12,7 +10,7 @@ export const GEN = [
 	['Paldea', 906, 1025]
 ];
 
-export const ODD = {
+export const ODD: Record<string, string> = {
 	'ho-oh': 'Ho-Oh',
 	'porygon-z': 'Porygon-Z',
 	'mr-mime': 'Mr. Mime',

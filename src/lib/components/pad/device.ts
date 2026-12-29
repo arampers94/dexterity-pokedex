@@ -1,4 +1,4 @@
-// @ts-nocheck
+import type { Pokemon, Species } from '#lib/api/types.ts';
 import { CDN, PIN, fast } from '#lib/api/art.ts';
 import { get } from '#lib/api/poke.ts';
 import { PAD2, PADT, PADV } from '#lib/components/pad/data.ts';
@@ -18,15 +18,15 @@ import { motion } from '#lib/motion.ts';
 
 export let padFlat = false;
 
-export async function device(P, sp) {
+export async function device(P: Pokemon, sp: Species) {
 	if (dlg.open) return;
 	const D = padStore(),
 		me = padMake(P, sp),
 		mini = $('.mini'),
 		root = document.documentElement,
 		tms = new Set(),
-		nf = (n) => n.toLocaleString('en-US'),
-		clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+		nf = (n: any) => n.toLocaleString('en-US'),
+		clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)),
 		R = Math.random;
 	let seq = 0,
 		app = '',
@@ -35,14 +35,14 @@ export async function device(P, sp) {
 		closing = false,
 		away = false,
 		fs = 16,
-		au = null,
+		au: any = null,
 		list = null,
-		wild = null,
-		foe = null,
-		names = null;
+		wild: any = null,
+		foe: any = null,
+		names: any = null;
 	// a wait that simply never ends once the pad moves on
-	const T = (ms) =>
-			new Promise((f) => {
+	const T = (ms: number) =>
+			new Promise<void>((f) => {
 				const i = setTimeout(() => {
 					tms.delete(i);
 					f();
@@ -51,7 +51,7 @@ export async function device(P, sp) {
 			}),
 		halt = () => {
 			seq++;
-			tms.forEach(clearTimeout);
+			tms.forEach((t: any) => clearTimeout(t));
 			tms.clear();
 			parts.length = 0;
 			au?.pause();
@@ -60,7 +60,7 @@ export async function device(P, sp) {
 		(list ??= get('pokemon-species?limit=1025')
 			.then(
 				(d) =>
-					(names = d.results.map((r, i) => ({
+					(names = d.results.map((r: any, i: number) => ({
 						id: i + 1,
 						s: r.name,
 						n: ODD[r.name] || nice(r.name).replace(/(^| )\w/g, (c) => c.toUpperCase())
@@ -70,7 +70,7 @@ export async function device(P, sp) {
 				list = null;
 				return [];
 			}));
-	const I = (d, w = 2) =>
+	const I = (d: string, w = 2) =>
 		`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 	dlg.setAttribute('aria-label', 'Data pad');
 	dlg.classList.remove('out');
@@ -97,11 +97,11 @@ export async function device(P, sp) {
 		A = $('.p9app', dlg),
 		go = $('.p9go', dlg),
 		live = $('.sr', dlg),
-		say = (t) => {
+		say = (t: string) => {
 			live.textContent = '';
 			setTimeout(() => (live.textContent = t), 60);
 		};
-	const tint = (o) => {
+	const tint = (o?: any) => {
 		const c = o ? padCol(o) : null;
 		['--neon', '--neon-soft', '--ground', '--mid'].forEach((k, i) =>
 			c
@@ -112,15 +112,15 @@ export async function device(P, sp) {
 				: pad.style.removeProperty(k)
 		);
 	};
-	const label = (t, o = {}) => {
+	const label = (t: string, o: any = {}) => {
 		const k = t.replace(/<[^>]+>/g, ''),
-			n = Math.max(...k.split(/[\s-]/).map((w) => w.length));
+			n = Math.max(...k.split(/[\s-]/).map((w: any) => w.length));
 		go.innerHTML =
 			(o.ball ? `<img src="${CDN}${PIN}/sprites/items/poke-ball.png" alt="">` : '') +
 			`<b style="font-size:${Math.min(1.06, 9.6 / n).toFixed(2)}em">${t}</b>`;
 		go.setAttribute('aria-disabled', !!o.off);
 	};
-	const cry = (u, v = 0.2) => {
+	const cry = (u: string | null, v = 0.2) => {
 		if (!u) return;
 		au?.pause();
 		au = new Audio(fast(u));
@@ -129,12 +129,12 @@ export async function device(P, sp) {
 	};
 
 	// ---- light: one canvas over the app, awake only while something moves
-	let fx,
-		g,
+	let fx: any,
+		g: any,
 		raf = 0,
-		draw = null,
+		draw: any = null,
 		k = 1;
-	const parts = [],
+	const parts: any[] = [],
 		size = () => {
 			fs = parseFloat(getComputedStyle(dlg).fontSize) || 16;
 			if (!fx) return;
@@ -151,7 +151,7 @@ export async function device(P, sp) {
 			}
 			kick();
 		};
-	const star = (x, y, r, a) => {
+	const star = (x: number, y: number, r: number, a: number) => {
 		g.beginPath();
 		for (let i = 0; i < 8; i++) {
 			const q = i % 2 ? r * 0.24 : r,
@@ -160,7 +160,7 @@ export async function device(P, sp) {
 		}
 		g.fill();
 	};
-	const loop = (t) => {
+	const loop = (t: number) => {
 			raf = 0;
 			if (!fx || closing) return;
 			g.setTransform(1, 0, 0, 1, 0, 0);
@@ -237,7 +237,7 @@ export async function device(P, sp) {
 		kick = () => {
 			if (!raf && fx && !closing) raf = requestAnimationFrame(loop);
 		};
-	const spray = (x, y, n, cs, o = {}) => {
+	const spray = (x: number, y: number, n: any, cs: any, o: any = {}) => {
 			if (still.matches) return;
 			for (let i = 0; i < n; i++) {
 				const a = R() * 6.283,
@@ -257,14 +257,14 @@ export async function device(P, sp) {
 			}
 			kick();
 		},
-		pulse = (x, y, r, c, d = 700, q) => {
+		pulse = (x: number, y: number, r: any, c: any, d = 700, q?: any) => {
 			if (!still.matches) {
 				parts.push({ k: 'ring', x, y, r, c, d, q });
 				kick();
 			}
 		};
 	// where an element's own origin sits, in em, whatever the tilt
-	const at = (e) => {
+	const at = (e: any) => {
 		let x = 0,
 			y = 0,
 			z = e;
@@ -276,8 +276,8 @@ export async function device(P, sp) {
 		return [x / fs, y / fs];
 	};
 	// ---- a Pokémon made of light. h and w in em
-	const fig = async (o, h, mw, shiny) => {
-		const e = document.createElement('span');
+	const fig = async (o: any, h: number, mw: number, shiny: boolean) => {
+		const e: any = document.createElement('span');
 		e.className = 'p9m';
 		e.innerHTML = '<span class="p9k"><span class="p9b"></span></span>';
 		const a = await padArt(o.id, shiny),
@@ -292,7 +292,7 @@ export async function device(P, sp) {
 	};
 	const proj = `<span class="p9disc"><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="98"/><circle r="84" stroke-dasharray="3 5.795" stroke-width="7"/><circle r="66" stroke-dasharray="70 33.670"/><circle r="40"/></svg></span><span class="p9cone"></span>`;
 
-	const apps = {
+	const apps: any = {
 		// ================= Catch
 		catch() {
 			const my = seq;
@@ -308,21 +308,21 @@ export async function device(P, sp) {
 				mx = $('.p9mx canvas', A),
 				new_ = $('.p9mx i', A);
 			let W = wild,
-				mon = null,
+				mon: any = null,
 				t0 = 0,
 				tR = 0,
-				hop = { x0: 0, x1: 0, y0: 0, y1: 0, t: 0, d: 1 },
+				hop: any = { x0: 0, x1: 0, y0: 0, y1: 0, t: 0, d: 1 },
 				next = 0,
 				mxy = [0, 0],
 				pc = -1,
 				C = padCol(me),
 				org = [21, 31];
-			const odd = (t) => {
+			const odd = (t: number) => {
 				const f = 1.15 ** W.fails,
 					p = throwOdds(W.o.r, t);
 				return clamp(Math.max(p, 0.045 + 0.075 * t) * f, 0, 1);
 			};
-			const hint = (h, s) => {
+			const hint = (h: string, s: string) => {
 					$('h2', tt).innerHTML = h;
 					$('p', tt).textContent = s;
 				},
@@ -338,7 +338,7 @@ export async function device(P, sp) {
 				const c = mx.getContext('2d'),
 					cw = mx.width / 41.3,
 					ch = mx.height / 25,
-					has = new Set(D.got.map((q) => q[0]));
+					has = new Set(D.got.map((q: any[]) => q[0]));
 				for (let i = 0; i < 1025; i++) {
 					const x = ((i % 41) + 0.3) * cw,
 						y = ((i / 41) | 0) * ch,
@@ -370,7 +370,7 @@ export async function device(P, sp) {
 				}
 				mx.setAttribute('aria-label', D.got.length + ' of 1,025 Pokémon caught');
 			};
-			const cell = (i) => [
+			const cell = (i: number) => [
 					(((i % 41) + 0.6) * mx.clientWidth) / 41.3,
 					((((i / 41) | 0) + 0.35) * mx.clientHeight) / 25
 				],
@@ -394,13 +394,13 @@ export async function device(P, sp) {
 								.slice(-8)
 								.reverse()
 								.map(
-									([i, , s]) =>
+									([i, , s]: any) =>
 										`<a href="${hrefOf(i)}" aria-label="${esc(names?.[i - 1]?.n || 'No. ' + i)}" title="${esc(names?.[i - 1]?.n || '')}"><img src="${padPx(i, s)}" alt=""></a>`
 								)
 								.join('')
 						: '<p>Your catches land here</p>';
 				};
-			mx.onpointermove = (e) => {
+			mx.onpointermove = (e: any) => {
 				const b = mx.getBoundingClientRect(),
 					i =
 						Math.floor(((e.clientY - b.top) / b.height) * 25) * 41 +
@@ -421,13 +421,13 @@ export async function device(P, sp) {
 			const CL = motion.pad.ring,
 				HO = 330,
 				GAP = 260,
-				ringT = (t) => {
+				ringT = (t: number) => {
 					const q = (t - t0) % (CL + HO + GAP);
 					if (still.matches) return clamp(Math.floor(((t - t0) % 4200) / 600) / 5, 0, 1);
 					return q < 0 ? -1 : q < CL ? (q / CL) ** 1.12 : q < CL + HO ? 1 : -1;
 				};
 			const middle = () => [org[0] + mxy[0], org[1] - (mon?.h || 14) * 0.5 + mxy[1]];
-			draw = (t) => {
+			draw = (t: number) => {
 				if (!W || W.s !== 'wild' || !mon) return false;
 				if (!still.matches) {
 					if (t > next) {
@@ -497,9 +497,9 @@ export async function device(P, sp) {
 				}
 				return true;
 			};
-			const rise = (m, ms = motion.pad.rise) => {
+			const rise = (m: any, ms = motion.pad.rise) => {
 				if (!still.matches)
-					m.firstChild.animate(
+					m.firstChild!.animate(
 						[
 							{ transform: 'scale(.9,0)', opacity: 0 },
 							{ transform: 'scale(.97,1.05)', opacity: 1, offset: 0.7 },
@@ -529,7 +529,7 @@ export async function device(P, sp) {
 				hop.t = 0;
 				kick();
 			};
-			const show = async (first) => {
+			const show = async (first?: any) => {
 				const z = seq;
 				C = padCol(W.o);
 				W.o.col = C;
@@ -549,7 +549,8 @@ export async function device(P, sp) {
 				sp_.insertBefore(mon, ball);
 				org = at(sp_);
 				rise(mon, first ? motion.pad.riseFirst : motion.pad.rise);
-				if (W.shiny) setTimeout(() => spray(...middle(), 16, ['#fff', C[1]], { v: 9, g: 0, d: 1300 }), 300);
+				if (W.shiny)
+					setTimeout(() => (spray as any)(...middle(), 16, ['#fff', C[1]], { v: 9, g: 0, d: 1300 }), 300);
 				cells();
 				if ((padHas(W.o.sid) && W.s !== 'wild') || W.s === 'won') return rest();
 				hint(
@@ -590,12 +591,12 @@ export async function device(P, sp) {
 				}
 			};
 			// ---- the throw
-			const anim = (e, f, d, n = 26) =>
+			const anim = (e: any, f: any, d: number, n = 26) =>
 					e.animate(
 						Array.from({ length: n + 1 }, (_, i) => f(i / n)),
 						{ duration: d, fill: 'forwards' }
 					),
-				bt = (x, y, r = 0, s = 1) =>
+				bt = (x: number, y: number, r = 0, s = 1) =>
 					`translate(${x.toFixed(2)}em,${y.toFixed(2)}em) rotate(${r.toFixed(0)}deg) scale(${s.toFixed(3)})`;
 			const toss = async () => {
 				if (W.s !== 'wild' || !mon) return;
@@ -631,7 +632,7 @@ export async function device(P, sp) {
 						sy = small() ? 7 : 5;
 					anim(
 						ball,
-						(u) => ({
+						(u: number) => ({
 							transform: bt(
 								sx + (cx - sx) * u,
 								sy + (cy - sy) * u - (small() ? 26 : 34) * u * (1 - u),
@@ -659,7 +660,7 @@ export async function device(P, sp) {
 					const up = cy - mon.h * 0.3 - 1.2;
 					anim(
 						ball,
-						(u) => ({
+						(u: number) => ({
 							transform: bt(
 								cx - 1.6 * Math.sin((u * Math.PI) / 2),
 								cy + (up - cy) * Math.sin((u * Math.PI) / 2),
@@ -695,7 +696,7 @@ export async function device(P, sp) {
 					pulse(org[0] + bx, org[1] + up, 2.4, '#fff', 300, 1);
 					anim(
 						ball,
-						(u) => {
+						(u: number) => {
 							const a = u < 0.5 ? u / 0.5 : u < 0.78 ? (u - 0.5) / 0.28 : (u - 0.78) / 0.22,
 								h = u < 0.5 ? 1 - a * a : u < 0.78 ? 0.26 * 4 * a * (1 - a) : 0.07 * 4 * a * (1 - a);
 							return { transform: bt(bx, up * h - 1.7 * (1 - h), -1020 - 60 * Math.min(1, u * 1.3)) };
@@ -722,9 +723,9 @@ export async function device(P, sp) {
 				if (!won) {
 					W.fails++;
 					W.s = 'wild';
-					ball.getAnimations().forEach((a) => a.cancel());
+					ball.getAnimations().forEach((a: any) => a.cancel());
 					ball.style.opacity = 0;
-					k_.getAnimations().forEach((a) => a.cancel());
+					k_.getAnimations().forEach((a: any) => a.cancel());
 					mon.style.visibility = '';
 					k_.style.transformOrigin = '';
 					mon.classList.remove('lit');
@@ -791,19 +792,19 @@ export async function device(P, sp) {
 						c: C[0].length === 7 ? C[0] : '#ffffff',
 						d: 800
 					});
-					spray(...b0, 48, [C[0], C[1], '#fff'], { v: 27, d: 1300, up: 8, g: 9 });
+					(spray as any)(...b0, 48, [C[0], C[1], '#fff'], { v: 27, d: 1300, up: 8, g: 9 });
 					pulse(b0[0], org[1] - 0.2, 17, C[0], 900);
 					pulse(b0[0], org[1] - 0.2, 11, '#fff', 700);
 					ball.animate([{ opacity: 1 }, { opacity: 0 }], { duration: motion.pad.ballFade, fill: 'forwards' });
 				}
 				if (still_) ball.style.opacity = 0;
 				setTimeout(() => {
-					ball.getAnimations().forEach((a) => a.cancel());
+					ball.getAnimations().forEach((a: any) => a.cancel());
 					ball.style.opacity = 0;
 				}, 280);
 				mon.style.visibility = '';
 				mon.classList.remove('lit');
-				k_.getAnimations().forEach((a) => a.cancel());
+				k_.getAnimations().forEach((a: any) => a.cancel());
 				k_.style.transformOrigin = '';
 				mon.style.transform = '';
 				mxy = [0, 0];
@@ -838,8 +839,8 @@ export async function device(P, sp) {
 					d: 800,
 					end: () => {
 						const e = [m0[0] + u / fs, m0[1] + v_ / fs];
-						pulse(...e, 2.4, '#fff', 500, 1);
-						spray(...e, 8, ['#fff', C[1]], { v: 6, d: 500 });
+						(pulse as any)(...e, 2.4, '#fff', 500, 1);
+						(spray as any)(...e, 8, ['#fff', C[1]], { v: 6, d: 500 });
 					}
 				});
 				kick();
@@ -887,19 +888,19 @@ export async function device(P, sp) {
 				ul = $('ul', A),
 				mid = $('.p9mid', A),
 				vt = $('.p9say', A);
-			let ma,
-				mb,
+			let ma: any,
+				mb: any,
 				run_ = 0,
-				opts = [],
+				opts: any[] = [],
 				sel = -1;
-			const L50 = (o) =>
-					o.s.map((b, i) =>
+			const L50 = (o: any) =>
+					o.s.map((b: number, i: any) =>
 						i ? Math.floor((2 * b + 31) / 2) + 5 : o.sid === 292 ? 1 : Math.floor((2 * b + 31) / 2) + 60
 					),
-				best = (a, b) => {
+				best = (a: any, b: any) => {
 					const x = L50(a),
 						y = L50(b);
-					let m = { d: 0, t: a.t[0], e: 0 };
+					let m: any = { d: 0, t: a.t[0], e: 0 };
 					for (const t of a.t) {
 						const e = padEff(t, b.t);
 						for (const [i, j] of [
@@ -914,7 +915,7 @@ export async function device(P, sp) {
 					m.n = m.d ? Math.ceil(y[0] / m.d) : Infinity;
 					return m;
 				};
-			const why = (m, o) =>
+			const why = (m: any, o: any) =>
 				m.e === 0
 					? `${cap(m.t)} cannot touch ${o.n}`
 					: m.e > 1
@@ -922,21 +923,22 @@ export async function device(P, sp) {
 						: m.e < 1
 							? `${cap(m.t)} does ${m.e === 0.5 ? 'half' : 'a quarter of the'} damage to ${o.n}`
 							: '';
-			const meta = (el, o) => {
+			const meta = (el: any, o: any) => {
 				$('p', el).innerHTML =
-					o.t.map((t) => `<span style="color:${NEO[t][0]}" title="${cap(t)}">${sym(t)}</span>`).join('') +
-					`<em>${(o.h / 10).toFixed(1)} m</em>`;
+					o.t
+						.map((t: string) => `<span style="color:${NEO[t][0]}" title="${cap(t)}">${sym(t)}</span>`)
+						.join('') + `<em>${(o.h / 10).toFixed(1)} m</em>`;
 				$('p', el).setAttribute(
 					'aria-label',
 					o.t.map(cap).join(' and ') + ', ' + (o.h / 10).toFixed(1) + ' meters'
 				);
 			};
-			const hp = (el, v) => {
+			const hp = (el: any, v: number) => {
 				const u = $('.p9hp u', el);
 				u.style.transform = `scaleX(${v})`;
 				u.dataset.l = v < 0.22 ? 'low' : v < 0.5 ? 'mid' : '';
 			};
-			const match = async (o) => {
+			const match = async (o: any) => {
 				const z = seq,
 					rn = ++run_;
 				foe = o;
@@ -968,22 +970,22 @@ export async function device(P, sp) {
 				mid.setAttribute('aria-label', row.map((t, i) => `${t}: ${S0[i]} against ${S1[i]}`).join('. '));
 				const top = Math.max(me.h, o.h),
 					F = small() ? 11 : 17.5,
-					hh = (h) => Math.max(F * 0.24, F * (h / top) ** 0.5),
+					hh = (h: number) => Math.max(F * 0.24, F * (h / top) ** 0.5),
 					old = mb;
 				old?.firstChild.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.9,0)' }], {
 					duration: still.matches ? 1 : motion.pad.swap,
 					fill: 'forwards'
 				});
 				const ln = ma,
-					[a, b] = await Promise.all([
+					[a, b]: any = await Promise.all([
 						fig({ ...me, col: c0 }, hh(me.h), small() ? 11 : 18, false).catch(() => null),
 						fig({ ...o, col: c }, hh(o.h), small() ? 11 : 18, false).catch(() => null)
 					]);
 				if (z !== seq || rn !== run_) return;
-				const up = (m, el, go_) => {
+				const up = (m: any, el: any, go_: boolean) => {
 					if (!m) return;
 					const s = $('.p9sp', el);
-					s.querySelectorAll('.p9m').forEach((q) => q.remove());
+					s.querySelectorAll('.p9m').forEach((q: any) => q.remove());
 					s.append(m);
 					if (go_ && !still.matches)
 						m.firstChild.animate(
@@ -995,12 +997,12 @@ export async function device(P, sp) {
 							{ duration: motion.pad.foe, easing: motion.ease.out }
 						);
 				};
-				up(a, sa, !ln || Math.abs(ln.h - a.h) > 0.2);
+				up(a, sa, !ln || Math.abs(ln.h - a!.h) > 0.2);
 				up(b, sb, true);
 				ma = a;
 				mb = b;
-				const x = best(me, o),
-					y = best(o, me),
+				const x: any = best(me, o),
+					y: any = best(o, me),
 					fa = me.s[5] > o.s[5],
 					tie = me.s[5] === o.s[5],
 					w =
@@ -1009,8 +1011,8 @@ export async function device(P, sp) {
 							: y.n < x.n || (x.n === y.n && !tie && x.n < 1 / 0)
 								? 1
 								: -1,
-					[Wn, Lo, wx, lx] = w === 1 ? [o, me, y, x] : [me, o, x, y];
-				const N = (n) => n + (n === 1 ? ' turn' : ' turns'),
+					[Wn, Lo, wx, lx]: any = w === 1 ? [o, me, y, x] : [me, o, x, y];
+				const N = (n: number) => n + (n === 1 ? ' turn' : ' turns'),
 					big =
 						w < 0
 							? x.n === 1 / 0
@@ -1097,8 +1099,8 @@ export async function device(P, sp) {
 					inp.removeAttribute('aria-activedescendant');
 					sel = -1;
 				},
-				near = (a, b) => {
-					let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+				near = (a: any, b: any) => {
+					let p: any = Array.from({ length: b.length + 1 }, (_, i) => i);
 					for (let i = 1; i <= a.length; i++) {
 						const c = [i];
 						for (let j = 1; j <= b.length; j++)
@@ -1107,7 +1109,7 @@ export async function device(P, sp) {
 					}
 					return p[b.length];
 				};
-			const find = (v) => {
+			const find = (v: string) => {
 				v = v
 					.toLowerCase()
 					.normalize('NFD')
@@ -1115,9 +1117,9 @@ export async function device(P, sp) {
 					.trim()
 					.replace(/\s+/g, '-');
 				if (!v) return [];
-				if (/^\d+$/.test(v)) return names.filter((q) => String(q.id).startsWith(v)).slice(0, 6);
+				if (/^\d+$/.test(v)) return names.filter((q: any) => String(q.id).startsWith(v)).slice(0, 6);
 				const h = names
-					.map((q) => [
+					.map((q: any) => [
 						q.s === v
 							? 0
 							: q.s.startsWith(v)
@@ -1131,20 +1133,20 @@ export async function device(P, sp) {
 											: 99,
 						q
 					])
-					.filter((q) => q[0] < (v.length > 6 ? 6.6 : 5.6));
+					.filter((q: number[]) => q[0] < (v.length > 6 ? 6.6 : 5.6));
 				return h
-					.sort((a, b) => a[0] - b[0] || a[1].id - b[1].id)
+					.sort((a: any[], b: any[]) => a[0] - b[0] || a[1].id - b[1].id)
 					.slice(0, 6)
-					.map((q) => q[1]);
+					.map((q: any[]) => q[1]);
 			};
-			const opt = (i) => {
+			const opt = (i: any) => {
 					sel = i;
 					[...ul.children].forEach((l, j) => l.setAttribute('aria-selected', j === i));
 					i >= 0
 						? inp.setAttribute('aria-activedescendant', 'p9o' + i)
 						: inp.removeAttribute('aria-activedescendant');
 				},
-				choose = async (i) => {
+				choose = async (i: number) => {
 					const z = seq;
 					hide();
 					inp.blur();
@@ -1167,7 +1169,7 @@ export async function device(P, sp) {
 				ul.innerHTML =
 					opts
 						.map(
-							(q, i) =>
+							(q: any, i: any) =>
 								`<li role="option" id="p9o${i}" data-i="${q.id}"><img src="${padPx(q.id)}" alt="">${esc(q.n)}</li>`
 						)
 						.join('') || (v.trim() ? '<li class="no9">No Pokémon by that name</li>' : '');
@@ -1175,7 +1177,7 @@ export async function device(P, sp) {
 				inp.setAttribute('aria-expanded', !ul.hidden);
 				opt(opts.length ? 0 : -1);
 			};
-			inp.onkeydown = (e) => {
+			inp.onkeydown = (e: any) => {
 				if (ul.hidden) {
 					if (e.key === 'Escape' && inp.value !== foe?.n) {
 						e.preventDefault();
@@ -1205,53 +1207,57 @@ export async function device(P, sp) {
 						inp.value = foe?.n || '';
 					}
 				}, 120);
-			ul.onpointerdown = (e) => {
+			ul.onpointerdown = (e: any) => {
 				e.preventDefault();
 				const l = e.target.closest('[data-i]');
 				l && choose(+l.dataset.i);
 			};
-			const tot = me.s.reduce((a, b) => a + b),
-				near_ = (L, f) =>
-					L.filter((i) => i !== me.sid && i !== foe?.sid && Math.abs(PADT[i - 1] - tot) <= tot * f),
-				rate = (i) => {
+			const tot = me.s.reduce((a: any, b: any) => a + b),
+				near_ = (L: any[], f: number) =>
+					L.filter((i: number) => i !== me.sid && i !== foe?.sid && Math.abs(PADT[i - 1] - tot) <= tot * f),
+				rate = (i: number) => {
 					const t = [TY[DX.t[i - 1]]];
 					return (
-						(Math.max(...me.t.map((a) => padEff(a, t))) > 1 ? 1 : 0) +
+						(Math.max(...me.t.map((a: any) => padEff(a, t))) > 1 ? 1 : 0) +
 						(Math.max(...t.map((a) => padEff(a, me.t))) > 1 ? 1 : 0) +
 						(t[0] === me.t[0] ? -2 : 0)
 					);
 				};
 			const start = () => {
-				const r = {
-					6: 9,
-					9: 6,
-					3: 6,
-					25: 26,
-					26: 25,
-					150: 384,
-					384: 150,
-					94: 65,
-					65: 94,
-					448: 445,
-					445: 448,
-					133: 25,
-					1: 4,
-					4: 7,
-					7: 1,
-					129: 19,
-					249: 250,
-					250: 249,
-					382: 383,
-					383: 382,
-					149: 248,
-					143: 68,
-					130: 145
-				}[me.sid];
+				const r = (
+					{
+						6: 9,
+						9: 6,
+						3: 6,
+						25: 26,
+						26: 25,
+						150: 384,
+						384: 150,
+						94: 65,
+						65: 94,
+						448: 445,
+						445: 448,
+						133: 25,
+						1: 4,
+						4: 7,
+						7: 1,
+						129: 19,
+						249: 250,
+						250: 249,
+						382: 383,
+						383: 382,
+						149: 248,
+						143: 68,
+						130: 145
+					} as any
+				)[me.sid];
 				if (r) return r;
 				let L = [];
 				for (let f = 0.06; L.length < 4 && f < 1; f += 0.06) L = near_(PADV, f);
 				return (
-					L.sort((a, b) => rate(b) - rate(a) || ((a * 7 + me.sid) % 31) - ((b * 7 + me.sid) % 31))[0] || 9
+					L.sort(
+						(a: number, b: number) => rate(b) - rate(a) || ((a * 7 + me.sid) % 31) - ((b * 7 + me.sid) % 31)
+					)[0] || 9
 				);
 			};
 			act = async () => {
@@ -1293,7 +1299,7 @@ export async function device(P, sp) {
 		// ================= Team
 		async team() {
 			const my = seq;
-			let M = [],
+			let M: any[] = [],
 				busy = false;
 			A.innerHTML = `<div class="p9bays"></div><div class="p9cov"><div class="p9ax" aria-hidden="true"><span>Resist</span><span>Weak</span></div><div class="p9ty" role="img">${TY.slice(
 				1
@@ -1308,8 +1314,8 @@ export async function device(P, sp) {
 			draw = null;
 			const bays = $('.p9bays', A),
 				gap = $('.p9gap', A),
-				eff = (o, t) => padEff(t, o.t);
-			const bay = async (o, i, rise, ghost) => {
+				eff = (o: any, t: string) => padEff(t, o.t);
+			const bay = async (o: any, i: number, rise: number, ghost?: any) => {
 				const b = bays.children[i];
 				b.className = ghost ? 'gh9' : 'on';
 				b.style.setProperty('--neon', padCol(o)[0]);
@@ -1320,7 +1326,7 @@ export async function device(P, sp) {
 						? ''
 						: `<a href="${hrefOf(o.id)}">${esc(o.n)}</a><button aria-label="Remove ${esc(o.n)}" data-rm="${o.id}">${I('<path d="M6 6l12 12M18 6 6 18"/>', 2.4)}</button>`);
 				const F = small() ? 6.6 : 14,
-					m = await fig(
+					m: any = await fig(
 						o,
 						clamp(F * 0.5 + F * 0.5 * Math.sqrt(o.h / 20), F * 0.5, F),
 						small() ? 6.4 : 9.2,
@@ -1329,7 +1335,7 @@ export async function device(P, sp) {
 				if (m && b.isConnected && my === seq) {
 					$('.p9sp', b).append(m);
 					if (rise && !still.matches)
-						m.firstChild.animate(
+						m.firstChild!.animate(
 							[
 								{ transform: 'scale(.9,0)', opacity: 0 },
 								{ transform: 'scale(.97,1.05)', opacity: 1, offset: 0.7 },
@@ -1345,7 +1351,7 @@ export async function device(P, sp) {
 				}
 			};
 			const inTeam = () => D.team.includes(me.id),
-				lay = (mode) => {
+				lay = (mode?: any) => {
 					bays.innerHTML = '<div></div>'.repeat(6);
 					[...bays.children].forEach((b, i) => {
 						b.innerHTML = `<div class="p9sp">${proj}</div>`;
@@ -1397,7 +1403,7 @@ export async function device(P, sp) {
 				}
 				const ids = new Set(M.map((o) => o.sid)),
 					tys = new Set(M.flatMap((o) => o.t)),
-					avg = M.reduce((a, o) => a + o.s.reduce((x, y) => x + y), 0) / n,
+					avg = M.reduce((a, o) => a + o.s.reduce((x: any, y: any) => x + y), 0) / n,
 					C = PADV.filter(
 						(i) =>
 							!ids.has(i) &&
@@ -1419,7 +1425,7 @@ export async function device(P, sp) {
 							return { i, t, v: v + ((i * 13) % 17) / 60 };
 						})
 						.sort((a, b) => b.v - a.v),
-					pick = [];
+					pick: any[] = [];
 				for (const c of C) {
 					if (pick.length > 2) break;
 					if (!pick.some((q) => q.t[0] === c.t[0] || q.t.join() === c.t.join())) pick.push(c);
@@ -1432,7 +1438,7 @@ export async function device(P, sp) {
 					})
 					.join('');
 			};
-			const add = async (i) => {
+			const add = async (i: number) => {
 					if (busy || D.team.includes(i) || D.team.length > 5) return;
 					busy = true;
 					try {
@@ -1447,9 +1453,9 @@ export async function device(P, sp) {
 					} catch {}
 					busy = false;
 				},
-				rm = (i) => {
+				rm = (i: number) => {
 					const o = M.find((q) => q.id === i);
-					D.team = D.team.filter((q) => q !== i);
+					D.team = D.team.filter((q: any) => q !== i);
 					M = M.filter((q) => q.id !== i);
 					padSave();
 					lay();
@@ -1457,7 +1463,7 @@ export async function device(P, sp) {
 					say(`${o?.n || 'Pokémon'} left your team`);
 				};
 			act = () => (inTeam() ? rm(me.id) : add(me.id));
-			A.onclick = (e) => {
+			A.onclick = (e: any) => {
 				const b = e.target.closest('[data-rm],[data-add]');
 				if (!b) return;
 				if (b.dataset.rm) {
@@ -1470,7 +1476,7 @@ export async function device(P, sp) {
 			};
 			await Promise.all([
 				nameList(),
-				...D.team.map((i) => (i === me.id ? me : padInfo(i).catch(() => null)))
+				...D.team.map((i: any) => (i === me.id ? me : padInfo(i).catch(() => null)))
 			]).then(([, ...L]) => {
 				if (my !== seq) return;
 				M = L.filter(Boolean);
@@ -1483,10 +1489,12 @@ export async function device(P, sp) {
 	const small = () =>
 			pad.offsetWidth < 940 && matchMedia('(max-width:940px) and (max-aspect-ratio:13/10)').matches,
 		lamp = () => {
-			document.querySelectorAll('.mini').forEach((m) => m.classList.toggle('got', !!padHas(+m.dataset.sid)));
+			document
+				.querySelectorAll('.mini')
+				.forEach((m: any) => m.classList.toggle('got', !!padHas(+m.dataset.sid)));
 		};
-	let api = null;
-	const pickApp = async (n, first) => {
+	let api: any = null;
+	const pickApp = async (n: any, first?: any) => {
 		if (app === n && !first) return;
 		halt();
 		const z = seq;
@@ -1503,7 +1511,9 @@ export async function device(P, sp) {
 		pad.dataset.app = n;
 		$('.p9glass', dlg).scrollTop = 0;
 		if (n !== 'catch') tint();
-		dlg.querySelectorAll('[data-app]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.app === n));
+		dlg
+			.querySelectorAll('[data-app]')
+			.forEach((b: any) => b.setAttribute('aria-pressed', b.dataset.app === n));
 		if (!first && !still.matches)
 			A.animate(
 				[
@@ -1537,7 +1547,7 @@ export async function device(P, sp) {
 			if (still.matches) return dlg.close();
 			dlg.classList.add('out');
 			pad.style.pointerEvents = 'none';
-			pad.getAnimations().forEach((a) => a.cancel());
+			pad.getAnimations().forEach((a: any) => a.cancel());
 			tilt.style.transform = '';
 			const a = pad.animate(
 				[
@@ -1549,7 +1559,7 @@ export async function device(P, sp) {
 			a.onfinish = () => dlg.close();
 			setTimeout(() => dlg.open && closing && dlg.close(), 400);
 		},
-		leave = (h) => {
+		leave = (h: string) => {
 			away = closing = true;
 			dlg.close();
 			visitPath(h);
@@ -1560,9 +1570,9 @@ export async function device(P, sp) {
 				dlg.close();
 			}
 		};
-	dlg.onclick = (e) => {
+	dlg.onclick = (e: any) => {
 		if (e.target === dlg || e.target === pad) return shut();
-		const b = e.target.closest('button,a');
+		const b = e.target!.closest('button,a');
 		if (!b) return;
 		if (b.dataset.app) pickApp(b.dataset.app);
 		else if (b === go) {
@@ -1577,13 +1587,13 @@ export async function device(P, sp) {
 		e.preventDefault();
 		shut();
 	};
-	const key = (e) => {
+	const key = (e: any) => {
 			if (e.key === ' ' && app === 'catch' && !e.target.closest?.('button,a,input')) {
 				e.preventDefault();
 				if (!e.repeat) act();
 			}
 		},
-		wheel = (e) => {
+		wheel = (e: any) => {
 			const s = $('.p9glass', dlg);
 			if (!s || s.scrollHeight <= s.clientHeight + 1 || !s.contains(e.target)) e.preventDefault();
 		};
@@ -1598,7 +1608,7 @@ export async function device(P, sp) {
 		tr = 0,
 		pn = 0,
 		pt = 0;
-	const probe = (n) => {
+	const probe = (n: number) => {
 		if (closing || padFlat || document.hidden) {
 			pt = 0;
 			return;
@@ -1627,7 +1637,7 @@ export async function device(P, sp) {
 			tilt.style.transform = `perspective(110em) rotateX(${(-cy * 2.2).toFixed(3)}deg) rotateY(${(cx * 2.8).toFixed(3)}deg)`;
 			if (d > 0.004 && !closing) tr = requestAnimationFrame(lean);
 		},
-		move = (e) => {
+		move = (e: any) => {
 			if (e.pointerType !== 'mouse' || still.matches || small() || closing || padFlat) return;
 			if (!pt) requestAnimationFrame(probe);
 			tx = clamp((e.clientX / innerWidth) * 2 - 1, -1, 1);

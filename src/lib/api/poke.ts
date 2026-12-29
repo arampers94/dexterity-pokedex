@@ -1,3 +1,4 @@
+import type { Page as List, Pokemon, Species, TypeInfo } from './types.ts';
 // src/lib/api/poke.ts
 const API = 'https://pokeapi.co/api/v2/';
 const STORE = 'dexterity-poke-1';
@@ -36,7 +37,13 @@ async function load(url: string): Promise<unknown> {
 	return hit.json();
 }
 /** One answer per address and visit. Stored for the next visit, and refreshed in the background after 7 days. */
-export function get<T = any>(what: string): Promise<T> {
+export function get<T = any>(what: `http${string}`): Promise<T>;
+export function get(what: `pokemon-species?${string}` | `pokemon?${string}`): Promise<List>;
+export function get(what: `pokemon-species/${string}`): Promise<Species>;
+export function get(what: `pokemon/${string}` | `pokemon/${number}`): Promise<Pokemon>;
+export function get(what: `type/${string}`): Promise<TypeInfo>;
+export function get<T = any>(what: string): Promise<T>;
+export function get(what: string): Promise<unknown> {
 	const url = (what.startsWith('http') ? what : API + what).replace(/\/$/, '');
 	let p = asked.get(url);
 	if (!p) {
@@ -44,7 +51,7 @@ export function get<T = any>(what: string): Promise<T> {
 		asked.set(url, p);
 		p.catch(() => asked.delete(url));
 	}
-	return p as Promise<T>;
+	return p;
 }
 /** Both answers a Pokémon page needs before it can draw. Never rejects: the page reports its own trouble. */
 export const warm = (id: number) =>

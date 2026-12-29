@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { S } from '#lib/api/art.ts';
 import { get } from '#lib/api/poke.ts';
 import { DX, TY } from '#lib/data/dx.ts';
@@ -32,19 +31,27 @@ export const INK = [
 ];
 
 /** The field of all 1,025 Pokémon. `edge` gives the page margin in px, `failed` runs when the names cannot be loaded. */
-export function search(root, { mode: k, edge: margin, failed }) {
-	const $ = (q, r = root) => r.querySelector(q);
+type Options = {
+	/** Which of the three searches opens first. */
+	mode: string;
+	/** Space kept clear at the sides, in pixels. */
+	edge: () => number;
+	/** Called when the list cannot be loaded. */
+	failed: () => void;
+};
+export function search(root: HTMLElement, { mode: k, edge: margin, failed }: Options) {
+	const $ = (q: string, r: any = root): any => r.querySelector(q);
 	const FD = FLD(),
 		{ n, AC, at, have, born, hue, R } = FD,
 		mem_ = (kept ??= { mode: '', q: '', ink: 0, strokes: null, form: 0, shown: false }),
 		MODES = ['name', 'draw', 'sort'];
 	let mode = MODES.includes(k) ? k : mem_.mode || 'name';
-	const ic = {
+	const ic: any = {
 			name: '<circle cx="10" cy="10" r="6.500"/><path d="M15 15l5.500 5.500"/>',
 			draw: '<path d="M4 20l1.200-5L16.500 3.700a1.800 1.800 0 0 1 2.600 0l1.200 1.200a1.800 1.800 0 0 1 0 2.600L9 18.800z"/><path d="M14 6.200 17.800 10"/>',
 			sort: '<path d="M4 20v-5M9.300 20V10M14.700 20v-7M20 20V4"/>'
 		},
-		svg = (d, c = '') =>
+		svg = (d: string, c = '') =>
 			`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 	root.innerHTML = `<section id="sx"><h1 class="sr">Search all 1,025 Pokémon</h1><canvas class="fd" aria-hidden="true"></canvas><div class="ws"><div class="wsi"></div><div class="lk"></div></div><div class="wt" aria-hidden="true"></div><div class="wb" aria-hidden="true" hidden><i></i><b></b></div>
  <div class="md" role="group" aria-label="Ways to search">${[
@@ -100,11 +107,11 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		all = [...OR];
 	let rgbs = '#b8f7ff',
 		ST = mem_.strokes || [],
-		cur = null,
+		cur: any = null,
 		PW = 0,
 		PH = 0,
 		pk = 1,
-		base = null,
+		base: any = null,
 		W = 0,
 		H = 0,
 		k0 = 1,
@@ -116,25 +123,25 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		twe = false,
 		t0 = -1e9,
 		last = 0,
-		names = null,
+		names: any = null,
 		two = new Uint8Array(n),
-		labs = [],
+		labs: any = [],
 		lab0 = 0,
 		top_ = new Set(),
 		mx = -1,
 		my = -1,
 		hot = -1,
 		peek = -1,
-		mask = null,
+		mask: any = null,
 		lh = 20,
 		slowf = 0,
 		walled = false,
-		HD = [],
+		HD: any[] = [],
 		burst = false,
 		fd = 1400,
 		SY = 0,
 		SH = 0,
-		secs = [],
+		secs: any[] = [],
 		pre_ = -1;
 	const YS = f32(),
 		GI = f32(),
@@ -145,15 +152,15 @@ export function search(root, { mode: k, edge: margin, failed }) {
 	};
 	FD.fresh = kick;
 	// ---- the room: a dark floor lit by the current neon, painted once per colour
-	let bg = null,
-		bg0 = null,
+	let bg: any = null,
+		bg0: any = null,
 		bgt = 0,
 		neon = '',
-		old = null,
-		rm = null,
-		nat = null,
+		old: any = null,
+		rm: any = null,
+		nat: any = null,
 		ask_ = false;
-	const tint = (c) => {
+	const tint = (c: string[]) => {
 			const key = c[0];
 			if (key === neon && bg) return;
 			old = neon ? mix3(performance.now()) : null;
@@ -175,7 +182,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 				w = (s.width = Math.ceil((W * k0) / 3)),
 				h = (s.height = Math.ceil((H * k0) / 3)),
 				g = s.getContext('2d'),
-				m = g.createImageData(w, h),
+				m = g!.createImageData(w, h),
 				c = rgb(neon),
 				v = [3, 6, 15];
 			if (!rm || rm.w !== w || rm.h !== h) {
@@ -200,29 +207,29 @@ export function search(root, { mode: k, edge: margin, failed }) {
 					(255 << 24);
 			}
 			for (let i = 0; i < px.length; i++) px[i] = lu[rm.m[i]];
-			g.putImageData(m, 0, 0);
+			g!.putImageData(m, 0, 0);
 			const f = document.createElement('canvas');
 			f.width = Math.round(W * k0);
 			f.height = Math.round(H * k0);
 			const z = f.getContext('2d', { alpha: false });
-			z.imageSmoothingQuality = 'high';
-			z.drawImage(s, 0, 0, f.width, f.height);
+			z!.imageSmoothingQuality = 'high';
+			z!.drawImage(s, 0, 0, f.width, f.height);
 			bg0 = bg && !still.matches && bg.width === f.width ? bg : null;
 			bg = f;
 			bgt = performance.now();
 			kick();
 		};
 	const el_ = () => performance.now() - lab0;
-	const mix3 = (t) => {
+	const mix3 = (t: number) => {
 		const c = rgb(neon);
 		if (!old) return c;
 		const f = Math.min(1, (t - bgt) / motion.search.ground);
-		return f >= 1 ? c : old.map((v, i) => Math.round((v + (c[i] - v) * f) / 6) * 6);
+		return f >= 1 ? c : old.map((v: number, i: any) => Math.round((v + (c[i] - v) * f) / 6) * 6);
 	};
 	const DEF = ['#39adff', '#b8f7ff'],
-		hueOf = (i) => OWN[i + 1] || NEO[TY[DX.t[i]]];
+		hueOf = (i: number): any => OWN[i + 1] || NEO[TY[DX.t[i]]];
 	// ---- where things go
-	const rc = (e) => {
+	const rc = (e: any) => {
 			const a = e.getBoundingClientRect(),
 				b = sx.getBoundingClientRect();
 			return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
@@ -232,14 +239,14 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		edge = () => (rc($('.md')).x && parseFloat(getComputedStyle(sx).getPropertyValue('--e'))) || 24;
 	let E_ = 24;
 	const floorH = () => (small() ? H * 0.07 : H * 0.115);
-	const grid = (L, a, z = 1.04) => {
+	const grid = (L: any[], a: any, z = 1.04) => {
 		const m = L.length;
 		let c = Math.max(1, Math.ceil(Math.sqrt((m * a.w) / a.h)));
 		while (Math.ceil(m / c) * (a.w / c) > a.h) c++;
 		const s = a.w / c,
 			rows = Math.ceil(m / c),
 			y0 = a.y + (a.h - rows * s) / 2;
-		L.forEach((i, j) => {
+		L.forEach((i: any, j: number) => {
 			X1[i] = a.x + ((j % c) + 0.5) * s;
 			Y1[i] = y0 + (Math.floor(j / c) + 0.5) * s;
 			Z1[i] = s * z;
@@ -252,7 +259,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		A1.fill(0.42);
 	};
 	// results: rows centred, as large as the space allows, room under each for its name
-	const rows = (L, a, cap, named = true) => {
+	const rows = (L: any[], a: any, cap: number, named = true) => {
 		const m = L.length;
 		let b = 0,
 			c = 1,
@@ -272,7 +279,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		const r = Math.ceil(m / c),
 			st = b + lb,
 			y0 = a.y + Math.max(0, (a.h - r * st) * 0.42);
-		L.forEach((i, j) => {
+		L.forEach((i: any, j: number) => {
 			const w = Math.floor(j / c),
 				inrow = w === r - 1 ? m - w * c : c;
 			X1[i] = a.x + a.w / 2 + ((j % c) - (inrow - 1) / 2) * Math.min(a.w / c, b * 1.16);
@@ -282,18 +289,18 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		});
 		return lb > 0;
 	};
-	const cols = (G, a) => {
+	const cols = (G: any[], a: any) => {
 		const g = G.length,
 			gap = (a.w / g) * 0.12,
 			w = a.w / g - gap,
-			mxn = Math.max(...G.map((z) => z.L.length));
+			mxn = Math.max(...G.map((z: any) => z.L.length));
 		let c = 1;
 		while (Math.ceil(mxn / c) * (w / c) > a.h - 34) c++;
 		const s = w / c;
 		labs = [];
-		G.forEach((z, j) => {
+		G.forEach((z: any, j: number) => {
 			const u = a.x + j * (w + gap) + gap / 2;
-			z.L.forEach((i, m) => {
+			z.L.forEach((i: any, m: number) => {
 				X1[i] = u + ((m % c) + 0.5) * s;
 				Y1[i] = a.y + a.h - 34 - (Math.floor(m / c) + 0.5) * s;
 				Z1[i] = s * 1.08;
@@ -302,10 +309,10 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			labs.push({ t: z.t, s: z.s, c: z.c, x: u + w / 2, y: a.y + a.h - 6, w });
 		});
 	};
-	const go = (tw) => {
+	const go = (tw: any) => {
 		let s = 0;
-		const T = [],
-			fl = [];
+		const T: any[] = [],
+			fl: any[] = [];
 		for (let i = 0; i < n; i++) (top_.has?.(i) ? T : fl).push(i);
 		if (tw && !still.matches) {
 			X0.set(X);
@@ -341,17 +348,17 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		kick();
 	};
 	// draw order: the crowd first, then results from last to best
-	const order = (L) => {
+	const order = (L: any) => {
 		const s = new Set(L);
 		top_ = s;
 		let o = 0;
 		for (let i = 0; i < n; i++) if (!s.has(i)) OR[o++] = i;
 		for (let j = L.length - 1; j >= 0; j--) OR[o++] = L[j];
 	};
-	const links = (L, on) => {
+	const links = (L: number[], on: boolean) => {
 		const want = on ? L : [],
 			by = new Map([...lk.children].map((a) => [+a.dataset.i, a]));
-		want.forEach((i, j) => {
+		want.forEach((i: number, j: any) => {
 			let a = by.get(i);
 			if (!a) {
 				a = document.createElement('a');
@@ -372,7 +379,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		by.forEach((a) => a.remove());
 	};
 	// ---- on phones the field is taller than the screen: finger sized, scrolled by the browser itself, with the canvas following
-	const tallTo = (h, top) => {
+	const tallTo = (h: any, top?: any) => {
 			walled = !!h;
 			{
 				const y = ws.getBoundingClientRect().top;
@@ -407,13 +414,14 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		// group headers are real buttons. they stay pinned while their group is on screen, so it can be closed from anywhere inside it
 		HH = 54,
 		opened = () => ((mem_.open ??= {})[mem_.form] ??= new Set()),
-		paintH = (h) => {
+		paintH = (h: any) => {
 			const g = h.pv.getContext('2d'),
 				{ a, c } = at[0];
 			g.clearRect(0, 0, h.pv.width, h.pv.height);
 			g.imageSmoothingQuality = 'high';
 			h.L.slice(0, h.k).forEach(
-				(i, j) => have[i] && g.drawImage(a, (i % AC) * c, Math.floor(i / AC) * c, c, c, j * 80, 0, 80, 80)
+				(i: number, j: number) =>
+					have[i] && g.drawImage(a, (i % AC) * c, Math.floor(i / AC) * c, c, c, j * 80, 0, 80, 80)
 			);
 		},
 		// a group's Pokémon fly into its header, which fills with light as they land. on the way out the header wipes off and they burst from where it was
@@ -422,10 +430,10 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			'polygon(0 0,calc(100% + 30px) 0,100% 100%,-30px 100%)',
 			'polygon(calc(100% + 30px) 0,calc(100% + 30px) 0,100% 100%,100% 100%)'
 		],
-		slot = (j) => Math.min(j, 12) / 12,
-		heads = (G) => {
+		slot = (j: number) => Math.min(j, 12) / 12,
+		heads = (G: any[]) => {
 			const by = new Map(HD.map((h) => [h.key, h]));
-			HD = G.map((g) => {
+			HD = G.map((g: any) => {
 				const key = mem_.form + g.t;
 				let h = by.get(key);
 				by.delete(key);
@@ -481,7 +489,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 					h.sy === undefined ||
 					h.sy > H ||
 					h.sy < -HH ||
-					h.b.getAnimations().some((a) => a.currentTime < a.effect.getTiming().delay)
+					h.b.getAnimations().some((a: any) => a.currentTime < a.effect.getTiming().delay)
 				) {
 					h.el.remove();
 					return;
@@ -489,7 +497,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 				Object.assign(h.el.style, { top: h.sy + 'px', height: HH + 'px', pointerEvents: 'none' });
 				h.b.style.pointerEvents = 'none';
 				h.b.style.top = 0;
-				h.b.getAnimations().forEach((a) => a.cancel());
+				h.b.getAnimations().forEach((a: any) => a.cancel());
 				sx.insertBefore(h.el, wt);
 				h.el.classList.add('out');
 				h.b
@@ -505,7 +513,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 					);
 			});
 		},
-		flip_ = (h) => {
+		flip_ = (h: any) => {
 			const o = opened(),
 				y = h.b.getBoundingClientRect().top - ws.getBoundingClientRect().top,
 				s0 = SY;
@@ -530,7 +538,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 						);
 				}
 		},
-		wall = (G, top, c = W < 350 ? 4 : Math.max(5, Math.round(W / 104))) => {
+		wall = (G: any, top: number, c = W < 350 ? 4 : Math.max(5, Math.round(W / 104))) => {
 			const s = (W - 34) / c,
 				hs = [],
 				k = Math.min(10, Math.max(2, Math.floor((W - 264) / 40)));
@@ -544,7 +552,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 					secs.push([y, g.t]);
 					y += HH + (op ? 8 : 0);
 				}
-				g.L.forEach((i, j) => {
+				g.L.forEach((i: any, j: number) => {
 					if (g.t) GI[i] = slot(hs.length);
 					if (op) {
 						X1[i] = 12 + ((j % c) + 0.5) * s;
@@ -567,14 +575,14 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			wt.classList.toggle('full', !!hs.length);
 			if (hs.length) wt.style.height = top + 4 + 'px';
 		},
-		many = (L, top) => {
+		many = (L: any[], top: number) => {
 			heads([]);
 			const c = Math.max(3, Math.round(W / 170)),
 				s = (W - 34) / c,
 				st = s * 0.86 + lh;
 			A1.fill(0);
 			secs = [];
-			L.forEach((i, j) => {
+			L.forEach((i: any, j: number) => {
 				X1[i] = 12 + ((j % c) + 0.5) * s;
 				Y1[i] = top + 12 + Math.floor(j / c) * st + s * 0.43;
 				Z1[i] = s * 0.8;
@@ -611,15 +619,15 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			wb.lastChild.textContent = t;
 			wb.lastChild.style.display = t ? '' : 'none';
 		};
-		let g = null;
-		wb.onpointerdown = (e) => {
+		let g: any = null;
+		wb.onpointerdown = (e: any) => {
 			g = e.pointerId;
 			wb.setPointerCapture(g);
 			wb.classList.add('on');
 			wb.onpointermove(e);
 			e.preventDefault();
 		};
-		wb.onpointermove = (e) => {
+		wb.onpointermove = (e: any) => {
 			if (e.pointerId !== g) return;
 			const b = wb.getBoundingClientRect();
 			ws.scrollTop = Math.min(1, Math.max(0, (e.clientY - b.top - 26) / (b.height - 52))) * (SH - H);
@@ -637,10 +645,11 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		best = -1;
 	// ---- type a name
 	const words = (() => {
-		const o = {};
-		TY.forEach((t, i) => t && (o[t] = (j) => DX.t[j] === i || two[j] === i));
-		GEN.forEach((g) => (o[g[0].toLowerCase()] = (j) => j + 1 >= g[1] && j + 1 <= g[2]));
-		const c = (a, b) => (j) => hue[j] < 24 && (a < b ? hue[j] >= a && hue[j] < b : hue[j] >= a || hue[j] < b);
+		const o: any = {};
+		TY.forEach((t, i) => t && (o[t] = (j: any) => DX.t[j] === i || two[j] === i));
+		GEN.forEach((g) => (o[g[0].toLowerCase()] = (j: number) => j + 1 >= g[1] && j + 1 <= g[2]));
+		const c = (a: number, b: number) => (j: any) =>
+			hue[j] < 24 && (a < b ? hue[j] >= a && hue[j] < b : hue[j] >= a || hue[j] < b);
 		Object.assign(o, {
 			red: c(23, 1),
 			orange: c(1, 2.8),
@@ -650,19 +659,19 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			purple: c(17, 20),
 			pink: c(20, 23)
 		});
-		const g = (a, b) => (j) => hue[j] >= 24 + a && hue[j] < 24 + b;
+		const g = (a: number, b: number) => (j: any) => hue[j] >= 24 + a && hue[j] < 24 + b;
 		o.black = g(0, 0.42);
 		o.grey = o.gray = g(0.42, 0.72);
 		o.white = g(0.72, 1.01);
 		return o;
 	})();
 	let find = matcher(null, words);
-	const under = (e) => {
+	const under = (e: any) => {
 			const r = rc(e);
 			return r.y + r.h;
 		},
-		area = (y0, b) => ({ x: E_, y: y0, w: W - E_ * 2, h: H - b - y0 });
-	const byName = (tw) => {
+		area = (y0: number, b: number) => ({ x: E_, y: y0, w: W - E_ * 2, h: H - b - y0 });
+	const byName = (tw?: any) => {
 		labs = [];
 		FL.fill(1);
 		VW.fill(0);
@@ -702,26 +711,26 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		go(tw);
 	};
 	sq.oninput = () => byName(false);
-	$('.sf').onsubmit = (e) => {
+	$('.sf').onsubmit = (e: any) => {
 		e.preventDefault();
 		if (best >= 0) visit(best + 1);
 	};
 	$('button', no).onclick = () => set('draw');
 	// ---- draw it
-	let ink = mem_.ink,
+	let ink: any = mem_.ink,
 		res = mem_.res || null,
 		demo = 0,
 		asked = 0,
-		ptm = 0,
+		ptm: any = 0,
 		praf = 0;
-	const inkc = (c) => (c < 0 ? rgbs : INK[c + 1][1]);
+	const inkc = (c: number) => (c < 0 ? rgbs : INK[c + 1][1]);
 	// points are kept relative to the pad's height, so a drawing survives a resize
-	const line = (g, s) => {
+	const line = (g: any, s: any) => {
 		const p = s.p,
 			m = p.length;
 		if (m < 2) return;
 		const P = new Path2D(),
-			a = (i) => p[i] * PH;
+			a = (i: number) => p[i] * PH;
 		P.moveTo(a(0), a(1));
 		if (m <= 4) P.lineTo(a(m - 2) + 0.01, a(m - 1));
 		else {
@@ -749,7 +758,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			base.height = pc.height;
 			const g = base.getContext('2d');
 			g.setTransform(pk, 0, 0, pk, 0, 0);
-			ST.forEach((s) => line(g, s));
+			ST.forEach((s: any) => line(g, s));
 			pd();
 		},
 		pd = () => {
@@ -766,8 +775,8 @@ export function search(root, { mode: k, edge: margin, failed }) {
 							b = 9,
 							c = 0,
 							d = 0;
-						ST.forEach((s) =>
-							s.p.forEach((v, i) => {
+						ST.forEach((s: any) =>
+							s.p.forEach((v: number, i: number) => {
 								if (i % 2) {
 									b = Math.min(b, v);
 									d = Math.max(d, v);
@@ -813,7 +822,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			return;
 		}
 		EYE(
-			s.map((z) => ({ p: z.p.map((v) => v * 100), c: z.c })),
+			s.map((z: any) => ({ p: z.p.map((v: number) => v * 100), c: z.c })),
 			(r) => {
 				if (dead || mode !== 'draw') return;
 				if (!ST.length && !cur) return;
@@ -823,7 +832,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			}
 		);
 	};
-	const byDraw = (tw) => {
+	const byDraw = (tw?: any) => {
 		labs = [];
 		no.hidden = true;
 		out.textContent = '';
@@ -838,8 +847,8 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			go(tw);
 			return;
 		}
-		const L = res.map((r) => r.id - 1);
-		res.forEach((r) => {
+		const L = res.map((r: any) => r.id - 1);
+		res.forEach((r: any) => {
 			FL[r.id - 1] = r.flip ? -1 : 1;
 			VW[r.id - 1] = r.view;
 		});
@@ -876,7 +885,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			const r = Math.ceil(12 / c),
 				sw = g.w / c,
 				sh = g.h / r;
-			rest.forEach((i, j) => {
+			rest.forEach((i: any, j: number) => {
 				X1[i] = g.x + ((j % c) + 0.5) * sw;
 				Y1[i] = g.y + Math.floor(j / c) * sh + (sh - lh) / 2;
 				Z1[i] = Math.min(sw, sh - lh) * 0.92;
@@ -892,8 +901,8 @@ export function search(root, { mode: k, edge: margin, failed }) {
 	const bt = () => {
 		document
 			.querySelectorAll('.ik [data-c]')
-			.forEach((b) => b.setAttribute('aria-pressed', +b.dataset.c === ink));
-		root.querySelectorAll('.ik [data-a]').forEach((b) => (b.disabled = !ST.length || !!demo));
+			.forEach((b: any) => b.setAttribute('aria-pressed', +b.dataset.c === ink));
+		root.querySelectorAll('.ik [data-a]').forEach((b: any) => (b.disabled = !ST.length || !!demo));
 	};
 	const own = () => {
 		if (!demo) return false;
@@ -907,14 +916,14 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		bake();
 		return true;
 	};
-	const at_ = (e) => {
+	const at_ = (e: any) => {
 		const r = pc.getBoundingClientRect();
 		return [
 			Math.min(PW / PH, Math.max(0, (e.clientX - r.left) / PH)),
 			Math.min(1, Math.max(0, (e.clientY - r.top) / PH))
 		];
 	};
-	pc.onpointerdown = (e) => {
+	pc.onpointerdown = (e: any) => {
 		if (e.button || (cur && !demo)) return;
 		own();
 		say.textContent = '';
@@ -924,7 +933,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		pd();
 		e.preventDefault();
 	};
-	pc.onpointermove = (e) => {
+	pc.onpointermove = (e: any) => {
 		if (!cur || cur.id !== e.pointerId) return;
 		for (const v of e.getCoalescedEvents?.() || [e]) {
 			const [a, b] = at_(v),
@@ -934,7 +943,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		pd();
 		if (!nat && q === 1 && performance.now() - asked > 260 && cur.p.length > 24) ask();
 	};
-	const lift_ = (e) => {
+	const lift_ = (e: any) => {
 		if (!cur || cur.id !== e.pointerId) return;
 		const s = cur;
 		cur = null;
@@ -954,7 +963,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		idle = () => {
 			say.textContent = 'Draw a rough shape';
 		};
-	const act = {
+	const act: any = {
 		undo() {
 			ST.pop();
 			keep();
@@ -972,7 +981,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			idle();
 		}
 	};
-	$('.ik').onclick = (e) => {
+	$('.ik').onclick = (e: any) => {
 		const b = e.target.closest('button');
 		if (!b) return;
 		if (b.dataset.c) {
@@ -1062,8 +1071,8 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			const c = document.createElement('canvas');
 			c.width = c.height = 256;
 			const g = c.getContext('2d');
-			g.drawImage(m, 0, 0, 256, 256);
-			const d = g.getImageData(0, 0, 256, 256).data,
+			g!.drawImage(m, 0, 0, 256, 256);
+			const d = g!.getImageData(0, 0, 256, 256).data,
 				a = new Uint8Array(65536);
 			let b = [256, 256, 0, 0],
 				s = 0;
@@ -1080,7 +1089,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			return null;
 		}
 	};
-	const bySort = (tw, after) => {
+	const bySort = (tw: boolean, after?: any) => {
 		const m = mem_.form,
 			y = under(gp) + E_ * 0.6,
 			a = area(y, E_ * 0.7);
@@ -1091,7 +1100,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		FL.fill(1);
 		VW.fill(0);
 		links([], false);
-		let oo = [];
+		let oo: any[] = [];
 		const sm = wl(),
 			top = sm && under(gp);
 		if (!sm || m === 4 || m === 6) tallTo(0);
@@ -1117,7 +1126,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 					[15, 20, '1.5 to 2 m'],
 					[20, 40, '2 to 4 m'],
 					[40, 1e4, '4 m and over']
-				].map(([p, q_, t]) => ({
+				].map(([p, q_, t]: any) => ({
 					t,
 					L: all.filter((i) => DX.h[i] >= p && DX.h[i] < q_).sort((u, v) => DX.h[u] - DX.h[v] || u - v)
 				})),
@@ -1161,7 +1170,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			];
 		} else if (m === 4) {
 			const s = Math.min(a.w, a.h * 1.6) * 0.042,
-				q95 = (V, v) => Math.min(1, (V[v] - 5) / 155);
+				q95 = (V: number[], v: number) => Math.min(1, (V[v] - 5) / 155);
 			all.forEach((i) => {
 				X1[i] = a.x + s + (a.w - s * 2) * q95(DX.v, i) + (R(i) - 0.5) * s * 0.8;
 				Y1[i] = a.y + a.h - 24 - s / 2 - (a.h - 24 - s) * q95(DX.p, i) + (R(i + 9) - 0.5) * s * 0.8;
@@ -1178,7 +1187,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 				bw = b[2] - b[0],
 				bh = b[3] - b[1],
 				sc = Math.min(a.h / bh, a.w / bw),
-				L = [];
+				L: any[] = [];
 			let st = Math.sqrt(s / n) * 1.02;
 			for (let tr = 0; tr < 30; tr++) {
 				L.length = 0;
@@ -1215,18 +1224,20 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			})
 	);
 	// ---- switching
-	const lay = (tw) => {
+	const lay = (tw: boolean) => {
 		if (!W) return;
 		mode === 'name' ? byName(tw) : mode === 'draw' ? byDraw(tw) : bySort(tw);
 	};
-	const set = (m, first) => {
+	const set = (m: string, first?: any) => {
 		if (demo && m !== 'draw') {
 			own();
 		}
 		mode = mem_.mode = m;
 		sx.dataset.mode = m;
-		root.querySelectorAll('.md button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === m));
-		root.querySelectorAll('[data-p]').forEach((e) => (e.hidden = e.dataset.p !== m));
+		root
+			.querySelectorAll('.md button')
+			.forEach((b: any) => b.setAttribute('aria-pressed', b.dataset.m === m));
+		root.querySelectorAll('[data-p]').forEach((e: any) => (e.hidden = e.dataset.p !== m));
 		if (!first) swapPath(m === 'name' ? '/search' : '/search/' + m);
 		hot = -1;
 		peek = -1;
@@ -1244,7 +1255,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		if (m === 'name' && matchMedia('(hover:hover)').matches) sq.focus({ preventScroll: true });
 		lay(true);
 	};
-	$('.md').onclick = (e) => {
+	$('.md').onclick = (e: any) => {
 		const b = e.target.closest('button');
 		if (b && b.dataset.m !== mode) set(b.dataset.m);
 	};
@@ -1284,17 +1295,17 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			c.width = c.height = 32;
 			const g = c.getContext('2d'),
 				h = i ? NEO[t][0] : '#ffffff',
-				r = g.createRadialGradient(16, 16, 2, 16, 16, 14);
+				r = g!.createRadialGradient(16, 16, 2, 16, 16, 14);
 			r.addColorStop(0, h);
 			r.addColorStop(0.42, h);
 			r.addColorStop(0.5, h + '55');
 			r.addColorStop(1, h + '00');
-			g.fillStyle = r;
-			g.fillRect(0, 0, 32, 32);
+			g!.fillStyle = r;
+			g!.fillRect(0, 0, 32, 32);
 			return c;
 		}),
 		wid = new Map(),
-		fitT = (t, f, w) => {
+		fitT = (t: any, f: string, w: number) => {
 			const k = t + f + '|' + Math.round(w);
 			let v = wid.get(k);
 			if (!v) {
@@ -1310,7 +1321,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		};
 	let rest = 0;
 	const ms_ = [0, 0],
-		draw = (now) => {
+		draw = (now: number) => {
 			raf = 0;
 			if (dead) return;
 			const m0 = performance.now();
@@ -1340,7 +1351,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 				for (let i = 0; i < n; i++) {
 					const o = top_.has(i) ? 13 : 9 + R(i + 4) * 5,
 						e = Math.exp(-o * dt),
-						s = (P, P1, V) => {
+						s = (P: any, P1: any, V: any) => {
 							const d = P[i] - P1[i],
 								v = (V[i] + o * d) * dt;
 							P[i] = P1[i] + (d + v) * e;
@@ -1373,7 +1384,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 					slowf = 0;
 					if (!nat && !ask_ && FD.done()) {
 						ask_ = true;
-						FD.native().then((b) => {
+						FD.native().then((b: any) => {
 							if (b && !dead) {
 								nat = b;
 								q = 1;
@@ -1415,7 +1426,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			x.setTransform(1, 0, 0, 1, 0, 0);
 			x.globalAlpha = 1;
 			const B = nat?.ready && nat.size(cw, ch) ? nat : null,
-				late = [];
+				late: any[] = [];
 			let put = false;
 			if (B) {
 				const c = mix3(now);
@@ -1435,9 +1446,9 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			const lens = h >= 0 && Z[h] < 84,
 				rad = Math.max(90, H * 0.13),
 				big = [];
-			const big_ = (i, z) =>
+			const big_ = (i: any, z: number) =>
 				z * kk > 118 && (top_.has(i) ? !moving || top_.size < 17 : !moving && Z1[i] > H * 0.2);
-			const one = (i, X_, V_, z) => {
+			const one = (i: number, X_: number, V_: number, z: number) => {
 					if (B && !put) {
 						if (have[i] && !big_(i, z) && now - born[i] > motion.search.appear)
 							B.add(i, X_ * kk, V_ * kk, z * kk, A[i], FL[i]);
@@ -1483,7 +1494,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 						x.drawImage(dot[DX.t[i]], X_ - z * 0.3, V_ - z * 0.3, z * 0.6, z * 0.6);
 					}
 				},
-				blit = (i, X_, V_, z, s) => {
+				blit = (i: number, X_: number, V_: number, z: number, s: number) => {
 					const m = at[s <= 26 ? 2 : s <= 54 ? 1 : 0],
 						c = m.c;
 					x.imageSmoothingEnabled = s <= 125;
@@ -1556,7 +1567,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			if (named && names) {
 				x.textAlign = 'center';
 				x.textBaseline = 'middle';
-				for (const i of top_) {
+				for (const i of top_ as Iterable<number>) {
 					if (A[i] < 0.5 || Y_[i] < -90 || Y_[i] > H + 90) continue;
 					const b = mode === 'draw' && i === best && !small(),
 						fs = b ? Math.min(lh * 2, Z1[i] * 0.13) : lh * 0.68;
@@ -1628,7 +1639,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		};
 
 	// ---- input shared by all three
-	sx.onpointermove = (e) => {
+	sx.onpointermove = (e: any) => {
 		if (e.pointerType === 'touch' && !e.isPrimary) return;
 		const r = cv.getBoundingClientRect(),
 			on = e.target === cv || e.target === ws || e.target === wsi || e.target.closest('.lk');
@@ -1636,18 +1647,18 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		my = on ? e.clientY - r.top : -1;
 		if (on || hot >= 0) kick();
 	};
-	sx.onpointerleave = (e) => {
+	sx.onpointerleave = (e: any) => {
 		if (e.pointerType === 'touch') return;
 		mx = -1;
 		kick();
 	};
-	sx.onpointerdown = (e) => {
+	sx.onpointerdown = (e: any) => {
 		if (e.pointerType === 'touch' && !walled) {
 			pre_ = hot;
 			sx.onpointermove(e);
 		}
 	};
-	const hit = (e) => {
+	const hit = (e: any) => {
 		const r = cv.getBoundingClientRect(),
 			u = e.clientX - r.left,
 			v = e.clientY - r.top + SY;
@@ -1664,7 +1675,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		return b < (walled ? 1.45 : 2) ? h : -1;
 	};
 	// a scrolling wall opens on the first tap. where Pokémon are packed too tightly to aim, the first tap enlarges and the second opens
-	cv.onclick = ws.onclick = (e) => {
+	cv.onclick = ws.onclick = (e: any) => {
 		if (e.target.closest('a,button')) return;
 		const h = hit(e);
 		if (h < 0) return;
@@ -1672,13 +1683,13 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		mem_.sy = SY;
 		visit(h + 1);
 	};
-	lk.onfocusin = (e) => {
+	lk.onfocusin = (e: any) => {
 		const i = +e.target.dataset.i;
 		mx = X1[i];
 		my = Y1[i];
 		kick();
 	};
-	const key = (e) => {
+	const key = (e: any) => {
 		if (e.key === '/' && !e.target.closest?.('input') && !e.ctrlKey && !e.metaKey) {
 			e.preventDefault();
 			if (mode !== 'name') set('name');
@@ -1714,13 +1725,15 @@ export function search(root, { mode: k, edge: margin, failed }) {
 	};
 	get('pokemon-species?limit=1025')
 		.then((d) => {
-			names = d.results.map((r) => ODD[r.name] || nice(r.name).replace(/(^| )\w/g, (c) => c.toUpperCase()));
+			names = d.results.map(
+				(r: any) => ODD[r.name] || nice(r.name).replace(/(^| )\w/g, (c) => c.toUpperCase())
+			);
 			got();
 			Object.keys(NEO).forEach((t) =>
 				get('type/' + t)
 					.then((d) => {
 						const v = TY.indexOf(t);
-						d.pokemon.forEach((p) => {
+						d.pokemon.forEach((p: any) => {
 							const i = idOf(p.pokemon.url);
 							if (i < 1026 && p.slot === 2) two[i - 1] = v;
 						});
@@ -1728,7 +1741,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 					.catch(() => {})
 			);
 		})
-		.catch(() => failed?.());
+		.catch(failed);
 	// colours are only known once every sprite is in, so that order settles at the end
 	const iv = setInterval(() => {
 		HD.forEach(paintH);
@@ -1758,7 +1771,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		Y1,
 		top: () => [...top_],
 		moving: () => moving,
-		ready: () => have.reduce((a, b) => a + b, 0),
+		ready: () => have.reduce((a: any, b: any) => a + b, 0),
 		q: () => q,
 		native: () => !!nat?.ready,
 		ms: () => ms_.map((v) => +v.toFixed(1)),
@@ -1771,7 +1784,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			}
 		},
 		set,
-		find: (v) => find(v),
+		find: (v: string) => find(v),
 		names: () => names,
 		res: () => res
 	};

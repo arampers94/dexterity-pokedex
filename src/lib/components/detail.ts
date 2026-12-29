@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { CDN, PIN, S, art, fast, slow } from '#lib/api/art.ts';
 import { get } from '#lib/api/poke.ts';
 import { evo9Label, evo9Tip } from '#lib/components/evolution.ts';
@@ -34,23 +33,33 @@ import { still } from '#lib/util/dom.ts';
 import { cap, en, esc, idOf, nice } from '#lib/util/text.ts';
 import { wildOdds } from '#lib/data/odds.ts';
 import { motion } from '#lib/motion.ts';
-const live_ = { was: 0, st: null };
+const live_: any = { was: 0, st: null };
 
-export function detail(app, k, opts = {}) {
-	const $ = (q, r = app) => r.querySelector(q);
+type Options = {
+	/** Arrived close to the stage, so the figure steps on instead of rising. */
+	near?: boolean;
+	/** The first page of the visit. */
+	entering?: boolean;
+	taken?: () => void;
+	form?: (id: number) => void;
+	go?: (id: number) => void;
+};
+/** Draws one Pokémon's whole page into `app`. `k` is its number or its name in PokeAPI. */
+export function detail(app: HTMLElement, k: string | number, opts: Options = {}) {
+	const $ = (q: string, r: any = app): any => r.querySelector(q);
 	let dead = false,
 		stop = () => {};
 	const ok = () => !dead;
 	const ready = (async () => {
 		const P0 = await get('pokemon/' + encodeURIComponent(k)),
 			sp = await get(P0.species.url),
-			isM = (n) => /-(mega|primal)(-[xyz])?$|-(gmax|eternamax)$/.test(n),
-			home = isM(P0.name) ? await get(sp.varieties.find((v) => v.is_default).pokemon.url) : P0;
+			isM = (n: string) => /-(mega|primal)(-[xyz])?$|-(gmax|eternamax)$/.test(n),
+			home = isM(P0.name) ? await get(sp.varieties.find((v: any) => v.is_default).pokemon.url) : P0;
 		const megas = (
 			await Promise.all(
 				(home.is_default ? sp.varieties : [])
-					.filter((v) => isM(v.pokemon.name))
-					.map((v) => get(v.pokemon.url).catch(() => null))
+					.filter((v: any) => isM(v.pokemon.name))
+					.map((v: any) => get(v.pokemon.url).catch(() => null))
 			)
 		).filter(Boolean);
 		let chain = null;
@@ -59,26 +68,28 @@ export function detail(app, k, opts = {}) {
 		} catch {}
 		if (!ok()) return;
 		// aura level: how far this Pokémon has evolved; legendaries, mythicals, Mega, Primal and Gigantamax sit above that
-		const lvl = (c, d) => (!d ? 0 : d > 1 || !c.evolves_to.length ? 2 : 1),
-			deep = (c, d) =>
+		const lvl = (c: any, d: number) => (!d ? 0 : d > 1 || !c.evolves_to.length ? 2 : 1),
+			deep = (c: any, d: number) =>
 				c.species.name === sp.name
 					? lvl(c, d)
-					: c.evolves_to.reduce((m, z) => Math.max(m, deep(z, d + 1)), 0),
+					: c.evolves_to.reduce((m: number, z: any) => Math.max(m, deep(z, d + 1)), 0),
 			step = chain ? deep(chain, 0) : 0,
 			rare = sp.is_legendary || sp.is_mythical,
-			tierOf = (q) => (q.dyn || isM(q.name) || rare ? 3 : step);
+			tierOf = (q: any) => (q.dyn || isM(q.name) || rare ? 3 : step);
 		const dyna =
 			home.is_default &&
 			![888, 889, 890].includes(sp.id) &&
 			!megas.some((q) => q.name.endsWith('gmax')) &&
-			home.moves.some((v) => v.version_group_details.some((d) => d.version_group.name === 'sword-shield'))
+			home.moves.some((v: any) =>
+				v.version_group_details.some((d: any) => d.version_group.name === 'sword-shield')
+			)
 				? { ...home, dyn: true }
 				: null;
 		let P = P0,
 			shiny = false,
-			hue0 = null;
+			hue0: any = null;
 		const base = en(sp),
-			nameOf = (q) => {
+			nameOf = (q: any) => {
 				if (q.dyn) return 'Dynamax ' + base;
 				if (q.name.endsWith('gmax')) return 'Gigantamax ' + base;
 				if (q.name.endsWith('eternamax')) return 'Eternamax ' + base;
@@ -88,29 +99,29 @@ export function detail(app, k, opts = {}) {
 				const rg = x.match(/^(alola|galar|hisui|paldea)(-.+)?$/);
 				if (rg)
 					return (
-						{ alola: 'Alolan', galar: 'Galarian', hisui: 'Hisuian', paldea: 'Paldean' }[rg[1]] +
+						({ alola: 'Alolan', galar: 'Galarian', hisui: 'Hisuian', paldea: 'Paldean' } as any)[rg[1]] +
 						' ' +
 						base +
 						(rg[2] ? ' ' + cap(nice(rg[2].slice(1).replace(/-breed$/, ''))) : '')
 					);
 				return x === 'gmax' ? 'Gigantamax ' + base : base + (x ? ' ' + cap(nice(x)) : '');
 			};
-		const types = (q) => q.types.map((t) => t.type.name),
-			pal = (q) =>
+		const types = (q: any) => q.types.map((t: any) => t.type.name),
+			pal = (q: any) =>
 				q.dyn
 					? ['#ff3f74', '#ffd3de', '#36061a', (OWN[sp.id] || NEO[types(q)[0]])[3], '#86173a']
 					: q.is_default !== false || (isM(q.name) && sp.id === 448)
 						? OWN[sp.id] || NEO[types(q)[0]]
 						: NEO[types(q)[0]] || NEO.normal,
-			css = (c) => {
+			css = (c: string[]) => {
 				theme(c[0], c[1], c[2], c[4] || 'color-mix(in srgb,' + c[2] + ' 58%,' + c[0] + ')');
 			};
-		const fl = (sp.flavor_text_entries.filter((f) => f.language.name === 'en').pop()?.flavor_text || '')
+		const fl = (sp.flavor_text_entries.filter((f: any) => f.language.name === 'en').pop()?.flavor_text || '')
 				.replace(/\u00ad\s*/g, '')
 				.replace(/[\f\n\s]+/g, ' '),
-			genus = sp.genera?.find((g) => g.language.name === 'en')?.genus || '',
+			genus = sp.genera?.find((g: any) => g.language.name === 'en')?.genus || '',
 			nb = [((sp.id + 1023) % 1025) + 1, (sp.id % 1025) + 1],
-			spx = (q) =>
+			spx = (q: any) =>
 				fast(
 					q.sprites.versions?.['generation-v']?.['black-white']?.animated?.front_default ||
 						q.sprites.front_default
@@ -125,9 +136,9 @@ export function detail(app, k, opts = {}) {
 		document.documentElement.dataset.way = back ? 'back' : 'on';
 		live_.was = sp.id;
 		const put = () => {
-			css(pal(P));
+			css(pal(P) as string[]);
 			app.innerHTML = `<section class="stage${from?.wipe ? ' pre' : ''}"><canvas class="bgc" aria-hidden="true"></canvas><div class="storm" aria-hidden="true"></div><canvas class="rfc" aria-hidden="true"></canvas><canvas class="flc" aria-hidden="true"></canvas><canvas class="flm" aria-hidden="true"></canvas><canvas class="figc" role="img"></canvas><canvas class="mfc" aria-hidden="true"></canvas><div class="spk" aria-hidden="true"></div>
- <div class="who"><h1></h1><div class="tyrow"><div class="types"></div><button class="fmb" aria-label="Forms and cry" aria-expanded="false" aria-controls="fm9"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20.500 9A9 9 0 0 0 5.600 5.600M3.500 15a9 9 0 0 0 14.900 3.400"/><path fill="currentColor" d="M12 6l1.700 4.300L18 12l-4.300 1.700L12 18l-1.700-4.300L6 12l4.300-1.700z"/></svg></button></div><div class="meta"></div><p>${esc(fl)}</p><div class="forms" id="fm9"><button class="tog cry" data-cry>${ico('cry')}Cry</button><button class="tog" data-s aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3l1.600 6.400L17 11l-6.400 1.600L9 19l-1.600-6.400L1 11l6.400-1.600zM18.500 13l.9 3.600 3.600.9-3.600.9-.9 3.600-.9-3.600-3.600-.9 3.600-.9z"/></svg>Shiny</button>${megas.map((q) => `<button class="tog" data-m="${q.id}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1l9 9h-5l-4-4-4 4H3zM12 9l9 9h-5l-4-4-4 4H3zM12 17l6 6H6z"/></svg>${q.name.endsWith('gmax') ? 'Gigantamax' : cap(q.name.slice(q.name.search(/(mega|primal|eternamax)/)).replace(/-(\w)$/, (_, c) => ' ' + c.toUpperCase()))}</button>`).join('')}${dyna ? `<button class="tog" data-d aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 10V2h8L7.200 4.800l3.500 3.500-2.400 2.400-3.500-3.500zM22 10V2h-8l2.800 2.800-3.500 3.500 2.400 2.400 3.500-3.500zM2 14v8h8l-2.800-2.800 3.500-3.500-2.400-2.400-3.500 3.500zM22 14v8h-8l2.800-2.800-3.500-3.500 2.400-2.400 3.500 3.500z"/></svg>Dynamax</button>` : ''}</div>
+ <div class="who"><h1></h1><div class="tyrow"><div class="types"></div><button class="fmb" aria-label="Forms and cry" aria-expanded="false" aria-controls="fm9"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20.500 9A9 9 0 0 0 5.600 5.600M3.500 15a9 9 0 0 0 14.900 3.400"/><path fill="currentColor" d="M12 6l1.700 4.300L18 12l-4.300 1.700L12 18l-1.700-4.300L6 12l4.300-1.700z"/></svg></button></div><div class="meta"></div><p>${esc(fl)}</p><div class="forms" id="fm9"><button class="tog cry" data-cry>${ico('cry')}Cry</button><button class="tog" data-s aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3l1.600 6.400L17 11l-6.400 1.600L9 19l-1.600-6.400L1 11l6.400-1.600zM18.500 13l.9 3.600 3.600.9-3.600.9-.9 3.600-.9-3.600-3.600-.9 3.600-.9z"/></svg>Shiny</button>${megas.map((q) => `<button class="tog" data-m="${q.id}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1l9 9h-5l-4-4-4 4H3zM12 9l9 9h-5l-4-4-4 4H3zM12 17l6 6H6z"/></svg>${q.name.endsWith('gmax') ? 'Gigantamax' : cap(q.name.slice(q.name.search(/(mega|primal|eternamax)/)).replace(/-(\w)$/, (_: any, c: string) => ' ' + c.toUpperCase()))}</button>`).join('')}${dyna ? `<button class="tog" data-d aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 10V2h8L7.200 4.800l3.500 3.500-2.400 2.400-3.500-3.500zM22 10V2h-8l2.800 2.800-3.500 3.500 2.400 2.400 3.500-3.500zM2 14v8h8l-2.800-2.800 3.500-3.500-2.400-2.400-3.500 3.500zM22 14v8h-8l2.800-2.800-3.500-3.500 2.400-2.400 3.500 3.500z"/></svg>Dynamax</button>` : ''}</div>
  <nav class="near" aria-label="Nearby Pokémon">${nb.map((i, j) => `<a href="${hrefOf(i)}" rel="${j ? 'next' : 'prev'}"><img src="${S + i}.png" alt=""><span></span><i></i></a>`).join('')}</nav></div>
  <button class="mini shell" aria-label="Open data pad"></button></section>
  <nav class="jump" aria-label="On this page"><div><img src="${S + sp.id}.png" alt=""><b></b>${[
@@ -149,10 +160,10 @@ export function detail(app, k, opts = {}) {
  <section class="sec7 games7"><h2>Through the games</h2><div class="g7"><div class="scr7"><img alt=""><canvas aria-hidden="true"></canvas><button class="cry7" aria-label="Play the cry from this game">${ico('cry')}</button></div><div class="ent7"><h3></h3><div class="txt7"></div><div class="loc7"></div></div></div><div class="eras" role="group" aria-label="Game"></div></section>
  <section class="sec7 wild7"><h2>In the wild</h2><div class="wgrid"><div class="size7"><h3>Size</h3><div class="ruler"></div></div>
  <div class="catch7"><h3>Catching</h3><p><b></b><span></span></p><div class="turf" aria-hidden="true"></div><div class="balls" role="group" aria-label="Ball">${BALL.map(([f, t], i) => `<button data-b="${i}" aria-pressed="${!i}" aria-label="${t}" title="${t}"><img src="${CDN}${PIN}/sprites/items/${f}.png" alt=""></button>`).join('')}</div><div class="seg" role="group" aria-label="Conditions"><button data-h aria-pressed="false">Low health</button><button data-z aria-pressed="false">Asleep</button></div></div>
- <div class="fact7"><h3>Breeding</h3><div class="herd" aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<i class="${fem < 0 ? 'n' : i < fem ? 'f' : 'm'}" style="--u:url('${S + sp.id}.png')"></i>`).join('')}</div><dl><div><dt>Gender</dt><dd>${fem < 0 ? 'None' : fem === 0 ? 'Always male' : fem === 8 ? 'Always female' : `${fem * 12.5}% female, ${100 - fem * 12.5}% male`}</dd></div><div><dt>Egg groups</dt><dd>${sp.egg_groups.map((g) => ({ 'no-eggs': 'Cannot breed', ground: 'Field', plant: 'Grass', humanshape: 'Human-Like', indeterminate: 'Amorphous' })[g.name] || cap(nice(g.name)).replace(/(\d)/, ' $1')).join(', ')}</dd></div><div><dt>Hatches after</dt><dd>${sp.egg_groups[0]?.name === 'no-eggs' && !sp.is_baby ? 'No egg' : 'About ' + (sp.hatch_counter * 128).toLocaleString('en-US') + ' steps'}</dd></div></dl></div>
+ <div class="fact7"><h3>Breeding</h3><div class="herd" aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<i class="${fem < 0 ? 'n' : i < fem ? 'f' : 'm'}" style="--u:url('${S + sp.id}.png')"></i>`).join('')}</div><dl><div><dt>Gender</dt><dd>${fem < 0 ? 'None' : fem === 0 ? 'Always male' : fem === 8 ? 'Always female' : `${fem * 12.5}% female, ${100 - fem * 12.5}% male`}</dd></div><div><dt>Egg groups</dt><dd>${sp.egg_groups.map((g: any) => (({ 'no-eggs': 'Cannot breed', ground: 'Field', plant: 'Grass', humanshape: 'Human-Like', indeterminate: 'Amorphous' }) as any)[g.name] || cap(nice(g.name)).replace(/(\d)/, ' $1')).join(', ')}</dd></div><div><dt>Hatches after</dt><dd>${sp.egg_groups[0]?.name === 'no-eggs' && !sp.is_baby ? 'No egg' : 'About ' + (sp.hatch_counter * 128).toLocaleString('en-US') + ' steps'}</dd></div></dl></div>
  <div class="fact7"><h3>Training</h3><dl><div><dt>Effort points when beaten</dt><dd>${
 		home.stats
-			.map((z, i) => (z.effort ? '+' + z.effort + ' ' + SR[i] : ''))
+			.map((z: any, i: any) => (z.effort ? '+' + z.effort + ' ' + SR[i] : ''))
 			.filter(Boolean)
 			.join(', ') || 'None'
  }</dd></div><div><dt>Experience when beaten</dt><dd>${home.base_experience ?? 'Unknown'}</dd></div><div><dt>Growth</dt><dd>${(EXP[sp.growth_rate?.name] || ['Unknown'])[0]}</dd></div><div><dt>Experience to level 100</dt><dd>${(EXP[sp.growth_rate?.name] || [, 'Unknown'])[1]}</dd></div><div><dt>Starting friendship</dt><dd>${sp.base_happiness ?? 0} of 255</dd></div>${
@@ -160,12 +171,13 @@ export function detail(app, k, opts = {}) {
 			? `<div><dt>May be holding</dt><dd>${home.held_items
 					.slice(0, 3)
 					.map(
-						(h) => `<img src="${CDN}${PIN}/sprites/items/${h.item.name}.png" alt="">` + cap(nice(h.item.name))
+						(h: any) =>
+							`<img src="${CDN}${PIN}/sprites/items/${h.item.name}.png" alt="">` + cap(nice(h.item.name))
 					)
 					.join(' ')}</dd></div>`
 			: ''
  }</dl></div>
- <div class="fact7"><h3>Profile</h3><dl><div><dt>First seen in</dt><dd>${{ i: 'Kanto', ii: 'Johto', iii: 'Hoenn', iv: 'Sinnoh', v: 'Unova', vi: 'Kalos', vii: 'Alola', viii: 'Galar', ix: 'Paldea' }[sp.generation.name.split('-')[1]] || ''}</dd></div>${sp.habitat && sp.habitat.name !== 'rare' ? `<div><dt>Lives in</dt><dd>${cap(nice(sp.habitat.name))}</dd></div>` : ''}${sp.is_legendary || sp.is_mythical || sp.is_baby ? `<div><dt>Status</dt><dd>${sp.is_mythical ? 'Mythical' : sp.is_legendary ? 'Legendary' : 'Baby'}</dd></div>` : ''}${((
+ <div class="fact7"><h3>Profile</h3><dl><div><dt>First seen in</dt><dd>${({ i: 'Kanto', ii: 'Johto', iii: 'Hoenn', iv: 'Sinnoh', v: 'Unova', vi: 'Kalos', vii: 'Alola', viii: 'Galar', ix: 'Paldea' } as any)[sp.generation.name.split('-')[1]] || ''}</dd></div>${sp.habitat && sp.habitat.name !== 'rare' ? `<div><dt>Lives in</dt><dd>${cap(nice(sp.habitat.name))}</dd></div>` : ''}${sp.is_legendary || sp.is_mythical || sp.is_baby ? `<div><dt>Status</dt><dd>${sp.is_mythical ? 'Mythical' : sp.is_legendary ? 'Legendary' : 'Baby'}</dd></div>` : ''}${((
 		L
  ) =>
 		[
@@ -176,9 +188,10 @@ export function detail(app, k, opts = {}) {
 			['zh-hans', 'Chinese']
 		]
 			.map(([l, t]) => {
-				const z = L.find((q) => q.language.name === l) || L.find((q) => q.language.name === l + '-hrkt');
+				const z =
+					L.find((q: any) => q.language.name === l) || L.find((q: any) => q.language.name === l + '-hrkt');
 				return z && z.name !== base
-					? `<div><dt>${t} name</dt><dd lang="${l}">${esc(z.name)}${l === 'ja' ? ` <small>${esc(L.find((q) => q.language.name === 'ja-roma')?.name || '')}</small>` : ''}</dd></div>`
+					? `<div><dt>${t} name</dt><dd lang="${l}">${esc(z.name)}${l === 'ja' ? ` <small>${esc(L.find((q: any) => q.language.name === 'ja-roma')?.name || '')}</small>` : ''}</dd></div>`
 					: '';
 			})
 			.join(''))(sp.names || [])}</dl></div></div></section>
@@ -194,19 +207,19 @@ export function detail(app, k, opts = {}) {
 			tw = 0,
 			seen = false;
 		const hex = $('.hex'),
-			pt = (i, r) => {
+			pt = (i: number, r: number) => {
 				const a = (i * Math.PI) / 3;
 				return [Math.sin(a) * r, -Math.cos(a) * r];
 			},
-			poly = (v) =>
+			poly = (v: number[]) =>
 				HX.map((q, i) =>
 					pt(i, 14 + Math.min(1, v[q] / 200) * 136)
 						.map((n) => n.toFixed(1))
 						.join()
 				).join(' '),
-			bs = home.stats.map((s) => s.base_stat);
+			bs = home.stats.map((s: any) => s.base_stat);
 		let lv = 0;
-		const at = (b, i, hi) => {
+		const at = (b: number, i: number, hi: number) => {
 				const n = hi ? 31 + 63 : 0;
 				return i
 					? Math.floor((Math.floor(((2 * b + n) * lv) / 100) + 5) * (hi ? 1.1 : 0.9))
@@ -233,13 +246,13 @@ export function detail(app, k, opts = {}) {
 				return `<text x="${x}" y="${y + (i === 0 ? -4 : i === 3 ? 16 : 5)}" text-anchor="${an}" class="l">${SN[q]}</text>`;
 			}).join('');
 		const stats = () => {
-			const to = P.stats.map((s) => s.base_stat),
+			const to = P.stats.map((s: any) => s.base_stat),
 				from = vals.slice(),
 				t0 = performance.now(),
-				T = to.reduce((a, b) => a + b);
+				T = to.reduce((a: any, b: any) => a + b);
 			cancelAnimationFrame(tw);
 			$('.was', hex).setAttribute('points', P === home ? '' : poly(bs));
-			hex.setAttribute('aria-label', to.map((v, i) => SR[i] + ' ' + v).join(', '));
+			hex.setAttribute('aria-label', to.map((v: string, i: any) => SR[i] + ' ' + v).join(', '));
 			$('.rows7').classList.add('in');
 			rows.forEach((w, i) => {
 				if (i < 6) {
@@ -261,12 +274,12 @@ export function detail(app, k, opts = {}) {
 					$('em', w).textContent = lv ? '' : `Higher than ${aboveT(T)}% of Pokémon`;
 				}
 			});
-			const f = (n) => {
+			const f = (n: number) => {
 				const t = still.matches ? 1 : Math.min(1, Math.max(0, (n - t0) / motion.stats.count)),
 					e = 1 - (1 - t) ** 4;
 				vals = from.map((v, i) => v + (to[i] - v) * e);
 				$('.now', hex).setAttribute('points', poly(vals));
-				hex.querySelectorAll('.nd').forEach((c, i) => {
+				hex.querySelectorAll('.nd').forEach((c: any, i: any) => {
 					const [x, y] = pt(i, 14 + Math.min(1, vals[HX[i]] / 200) * 136);
 					c.setAttribute('cx', x);
 					c.setAttribute('cy', y);
@@ -281,7 +294,7 @@ export function detail(app, k, opts = {}) {
 			};
 			tw = requestAnimationFrame(f);
 		};
-		$('.tab7 .seg').onclick = (e) => {
+		$('.tab7 .seg').onclick = (e: any) => {
 			const b = e.target.closest('button');
 			if (!b) return;
 			lv = +b.dataset.l;
@@ -289,31 +302,31 @@ export function detail(app, k, opts = {}) {
 			$('.rows7').classList.toggle('lv', !!lv);
 			stats();
 		};
-		const rel = {},
-			relate = (t) => (rel[t] ??= get('type/' + t).then((d) => d.damage_relations)),
-			eff = async (t, L) => {
+		const rel: any = {},
+			relate = (t: string) => (rel[t] ??= get('type/' + t).then((d) => d.damage_relations)),
+			eff = async (t: string, L: any[]) => {
 				const r = await relate(t);
 				return L.reduce(
-					(m, d) =>
+					(m: number, d: any) =>
 						m *
-						(r.double_damage_to.some((x) => x.name === d)
+						(r.double_damage_to.some((x: any) => x.name === d)
 							? 2
-							: r.half_damage_to.some((x) => x.name === d)
+							: r.half_damage_to.some((x: any) => x.name === d)
 								? 0.5
-								: r.no_damage_to.some((x) => x.name === d)
+								: r.no_damage_to.some((x: any) => x.name === d)
 									? 0
 									: 1),
 					1
 				);
 			};
-		const fill = async (first) => {
+		const fill = async (first?: any) => {
 			const ts = types(P),
 				n = nameOf(P);
 			{
 				const h = $('.who h1');
 				{
 					const m = n.match(/^(Mega|Primal|Gigantamax|Dynamax|Eternamax) (.+)$/),
-						L = (q) => Math.max(...q.split(' ').map((w) => w.length)),
+						L = (q: string) => Math.max(...q.split(' ').map((w: any) => w.length)),
 						b = m ? m[2] : n;
 					h.replaceChildren(
 						...(m ? [Object.assign(document.createElement('small'), { textContent: m[1] + ' ' }), b] : [b])
@@ -334,7 +347,7 @@ export function detail(app, k, opts = {}) {
 			$('.mark').innerHTML = sym(ts[0]);
 			document
 				.querySelectorAll('.tog:not(.cry)')
-				.forEach((b) =>
+				.forEach((b: any) =>
 					b.setAttribute(
 						'aria-pressed',
 						'd' in b.dataset ? !!P.dyn : b.dataset.m ? +b.dataset.m === P.id : shiny
@@ -342,27 +355,27 @@ export function detail(app, k, opts = {}) {
 				);
 			$('.fmb').classList.toggle('act', P !== home || shiny);
 			if (seen) stats();
-			Promise.all(P.abilities.map((a) => get(a.ability.url).catch(() => null))).then((A) => {
+			Promise.all(P.abilities.map((a: any) => get(a.ability.url).catch(() => null))).then((A) => {
 				if (ok())
 					$('.abil div').innerHTML = A.map(
 						(a, i) =>
-							`<div class="ab"><b>${esc(a ? en(a) : cap(nice(P.abilities[i].ability.name)))}</b>${P.abilities[i].is_hidden ? '<em>Hidden</em>' : ''}<p>${esc((a?.flavor_text_entries.filter((f) => f.language.name === 'en').pop()?.flavor_text || a?.effect_entries.find((f) => f.language.name === 'en')?.short_effect || '').replace(/[\f\n\s]+/g, ' '))}</p></div>`
+							`<div class="ab"><b>${esc(a ? en(a) : cap(nice(P.abilities[i].ability.name)))}</b>${P.abilities[i].is_hidden ? '<em>Hidden</em>' : ''}<p>${esc((a?.flavor_text_entries.filter((f: any) => f.language.name === 'en').pop()?.flavor_text || a?.effect_entries.find((f: any) => f.language.name === 'en')?.short_effect || '').replace(/[\f\n\s]+/g, ' '))}</p></div>`
 					).join('');
 			});
 			const all = await Promise.all(Object.keys(NEO).map(async (t) => [t, await eff(t, ts)]));
 			if (!ok()) return;
-			const srt = all.sort((a, b) => b[1] - a[1]);
+			const srt = all.sort((a: any, b: any) => b[1] - a[1]);
 			$('[data-w]').innerHTML = srt
-				.filter((e) => e[1] > 1)
-				.map(([t, v]) => plate(t, pow(v), v > 2 ? 'xl' : 'lg'))
+				.filter((e: any) => e[1] > 1)
+				.map(([t, v]: any) => plate(t, pow(v), v > 2 ? 'xl' : 'lg'))
 				.join('');
 			$('[data-r]').innerHTML = srt
-				.filter((e) => e[1] < 1 && e[1])
-				.map(([t, v]) => plate(t, pow(v), 'sm'))
+				.filter((e: any) => e[1] < 1 && e[1])
+				.map(([t, v]: any) => plate(t, pow(v), 'sm'))
 				.join('');
 			$('[data-i]').innerHTML = srt
 				.filter((e) => !e[1])
-				.map(([t]) => plate(t, '', 'sm'))
+				.map(([t]: any) => plate(t, '', 'sm'))
 				.join('');
 			for (const q of ['w', 'r', 'i']) {
 				const z = $(`[data-${q}]`);
@@ -381,22 +394,22 @@ export function detail(app, k, opts = {}) {
 			from
 		});
 		live_.st = st;
-		const mark = (q, sh) =>
+		const mark = (q: any, sh: any) =>
 				document
 					.querySelectorAll('.tog:not(.cry)')
-					.forEach((b) =>
+					.forEach((b: any) =>
 						b.setAttribute(
 							'aria-pressed',
 							'd' in b.dataset ? !!q.dyn : b.dataset.m ? +b.dataset.m === q.id : sh
 						)
 					),
-			args = (nx, sh) => {
+			args = (nx: any, sh: any) => {
 				const c0 = pal(nx);
 				return [
 					nx.id,
-					(h) => {
-						if (nx.dyn);
-						else if (!sh && nx === home) hue0 = h;
+					(h: number) => {
+						if (nx.dyn) return c0;
+						if (!sh && nx === home) hue0 = h;
 						else if (hue0 !== null && Math.min(Math.abs(h - hue0), 360 - Math.abs(h - hue0)) >= 25)
 							return [
 								hsl(h, 0.95, 0.62),
@@ -415,9 +428,9 @@ export function detail(app, k, opts = {}) {
 					nx.dyn ? 1 : /(gmax|eternamax)$/.test(nx.name) ? 2 : 0
 				];
 			},
-			go = async (nx, sh) => {
+			go = async (nx: any, sh: boolean) => {
 				mark(nx, sh);
-				const done = await st.change(...args(nx, sh), (cl) => {
+				const done = await (st.change as any)(...args(nx, sh), (cl: any) => {
 					if (!ok()) return;
 					css(cl);
 					P = nx;
@@ -430,18 +443,18 @@ export function detail(app, k, opts = {}) {
 				ahead();
 			};
 		// what a button would lead to, and making it ready before it is pressed
-		const next = (b) =>
+		const next = (b: any) =>
 				's' in b.dataset
 					? [P, !shiny]
 					: 'd' in b.dataset
 						? [P === dyna ? home : dyna, shiny]
 						: ((q) => [P === q ? home : q, shiny])(megas.find((m) => m.id === +b.dataset.m)),
-			pre = async (e) => {
+			pre = async (e: any) => {
 				const b = e.target.closest?.('.tog:not(.cry)');
 				if (!b || st.busy()) return;
 				if (hue0 === null && P === home && !shiny) hue0 = await st.hue();
 				const n = ok() && next(b);
-				if (n && n[0]) st.prep(...args(...n));
+				if (n && n[0]) (st.prep as any)(...(args as any)(...n));
 			},
 			ahead = () => {
 				const id = setInterval(() => {
@@ -463,19 +476,19 @@ export function detail(app, k, opts = {}) {
 			const fm = $('.forms'),
 				mb = $('.fmb'),
 				row = $('.tyrow'),
-				set = (o) => {
+				set = (o: boolean) => {
 					fm.style.setProperty('--ft', row.offsetTop + row.offsetHeight + 10 + 'px');
 					fm.classList.toggle('open', o);
 					mb.setAttribute('aria-expanded', o);
 				};
 			[...fm.children].forEach((b, i) => b.style.setProperty('--n', i));
 			mb.onclick = () => set(!fm.classList.contains('open'));
-			const off = (e) => {
+			const off = (e: any) => {
 					if (!fm.isConnected)
 						return (removeEventListener('pointerdown', off), removeEventListener('keydown', esc_));
 					if (fm.classList.contains('open') && !fm.contains(e.target) && !mb.contains(e.target)) set(false);
 				},
-				esc_ = (e) => {
+				esc_ = (e: any) => {
 					if (e.key === 'Escape' && fm.classList.contains('open')) {
 						set(false);
 						mb.focus();
@@ -485,8 +498,8 @@ export function detail(app, k, opts = {}) {
 			addEventListener('keydown', esc_);
 			mb.addEventListener('pointerdown', () => pre({ target: $('.tog[data-s]') }));
 		}
-		let au;
-		const cry = (old, b) => {
+		let au: HTMLAudioElement;
+		const cry = (old: boolean, b: any) => {
 			const u = (old && P.cries?.legacy) || P.cries?.latest || home.cries?.latest;
 			if (!u) return;
 			au?.pause();
@@ -510,7 +523,7 @@ export function detail(app, k, opts = {}) {
 				c.classList.add('roar');
 			}
 		};
-		$('.forms').onclick = async (e) => {
+		$('.forms').onclick = async (e: any) => {
 			const b = e.target.closest('.tog');
 			if (!b) return;
 			if ('cry' in b.dataset) return cry(false, b);
@@ -530,8 +543,8 @@ export function detail(app, k, opts = {}) {
 			ok,
 			() => device(home, sp)
 		);
-		const io = [];
-		const when = (q, f, m = '0px') => {
+		const io: IntersectionObserver[] = [];
+		const when = (q: string, f: any, m = '0px') => {
 			const o = new IntersectionObserver(
 				(e) => {
 					if (e[0].isIntersecting) {
@@ -557,12 +570,12 @@ export function detail(app, k, opts = {}) {
 		['.match7', '.evo7', '.games7', '.wild7', '.next7', '.abil'].forEach((q) =>
 			when(q, () => $(q)?.classList.add('in'), '-16% 0px')
 		);
-		const jb = [...app.querySelectorAll('[data-j]')],
+		const jb = [...app.querySelectorAll<HTMLElement>('[data-j]')],
 			spy = () => {
 				const y = innerHeight * 0.42;
-				let c = null;
+				let c: any = null;
 				jb.forEach((b) => {
-					const e = $(b.dataset.j);
+					const e = $(b.dataset.j!);
 					b.hidden = !e;
 					if (e && e.getBoundingClientRect().top < y) c = b;
 				});
@@ -583,33 +596,33 @@ export function detail(app, k, opts = {}) {
 				});
 		};
 		addEventListener('scroll', onS, { passive: true });
-		$('.jump').onclick = (e) => {
+		$('.jump').onclick = (e: any) => {
 			const b = e.target.closest('[data-j]');
 			if (b) $(b.dataset.j).scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
 		};
 		// ---- battle
-		let battle = null;
+		let battle: any = null;
 		when(
 			'.battle7',
 			async () => {
 				const A = $('.arena'),
 					cv = $('canvas', A),
 					c = cv.getContext('2d'),
-					say = (t) => ($('p', A).textContent = t),
+					say = (t: string) => ($('p', A).textContent = t),
 					mi = $('img.mine', A),
 					fo = $('img.foe', A);
-				let foe,
+				let foe: any,
 					fhp = 1,
 					fmax = 1,
 					lock = false;
-				const L50 = (b) => Math.floor((2 * b + 31) / 2) + 5,
-					hpOf = (q) => Math.floor((2 * q.stats[0].base_stat + 31) / 2) + 60,
-					bar = (s, v) => {
+				const L50 = (b: number) => Math.floor((2 * b + 31) / 2) + 5,
+					hpOf = (q: any) => Math.floor((2 * q.stats[0].base_stat + 31) / 2) + 60,
+					bar = (s: string, v: number) => {
 						const u = $('.hpb.' + s + ' u', A);
 						u.style.transform = `scaleX(${v})`;
 						u.dataset.l = v > 0.5 ? '' : v > 0.2 ? 'mid' : 'low';
 					};
-				const back = (q) =>
+				const back = (q: any) =>
 					fast(
 						shiny
 							? q.sprites.versions?.['generation-v']?.['black-white']?.animated?.back_shiny ||
@@ -639,15 +652,15 @@ export function detail(app, k, opts = {}) {
 					fo.src = spx(foe);
 					$('.hpb.foe b', A).textContent = cap(nice(foe.species.name));
 					$('.ft', A).innerHTML = types(foe)
-						.map((t) => `<span style="--c:${NEO[t][0]}">${sym(t)}${cap(t)}</span>`)
+						.map((t: any) => `<span style="--c:${NEO[t][0]}">${sym(t)}${cap(t)}</span>`)
 						.join('');
 					fmax = fhp = hpOf(foe);
 					bar('foe', 1);
 					say(cap(nice(foe.species.name)) + ' appeared.');
 					lock = false;
 				};
-				const fx = (m, hit) =>
-					new Promise((done) => {
+				const fx = (m: any, hit: boolean) =>
+					new Promise<void>((done) => {
 						if (still.matches) return done();
 						const w = A.clientWidth,
 							h = A.clientHeight,
@@ -660,7 +673,7 @@ export function detail(app, k, opts = {}) {
 							b = [w * 0.74, h * 0.34],
 							kind = m.damage_class?.name,
 							t0 = performance.now(),
-							draw = (x, y, s, r, al, cl) => {
+							draw = (x: number, y: number, s: number, r: number, al: number, cl: string) => {
 								c.save();
 								c.globalAlpha = Math.max(0, al);
 								c.translate(x, y);
@@ -672,7 +685,7 @@ export function detail(app, k, opts = {}) {
 								c.restore();
 							};
 						if (kind === 'physical') mi.classList.add('lunge');
-						const f = (n) => {
+						const f = (n: number) => {
 							const t = Math.max(0, (n - t0) / 1000);
 							c.setTransform(z, 0, 0, z, 0, 0);
 							c.clearRect(0, 0, w, h);
@@ -746,7 +759,7 @@ export function detail(app, k, opts = {}) {
 						};
 						requestAnimationFrame(f);
 					});
-				const use = async (m) => {
+				const use = async (m: any) => {
 					if (lock || !foe) return;
 					lock = true;
 					const n = nameOf(P);
@@ -794,13 +807,13 @@ export function detail(app, k, opts = {}) {
 				mine();
 				rival();
 				$('.swap', A).onclick = () => lock || rival();
-				hooks.__battle = { use: (i) => app.querySelectorAll('.mv7')[i].click() };
+				hooks.__battle = { use: (i: any) => app.querySelectorAll<HTMLElement>('.mv7')[i].click() };
 				// moves, by game and by how they are learned
-				const G = { 'level-up': 'Level up', machine: 'Machine', egg: 'Egg', tutor: 'Tutor' },
-					ver = {},
-					vn = {};
-				home.moves.forEach((v) =>
-					v.version_group_details.forEach((d) => {
+				const G: any = { 'level-up': 'Level up', machine: 'Machine', egg: 'Egg', tutor: 'Tutor' },
+					ver: any = {},
+					vn: any = {};
+				home.moves.forEach((v: any) =>
+					v.version_group_details.forEach((d: any) => {
 						const w = d.move_learn_method.name,
 							g = idOf(d.version_group.url);
 						if (!G[w] || !VGN[d.version_group.name]) return;
@@ -812,7 +825,7 @@ export function detail(app, k, opts = {}) {
 					.map(Number)
 					.sort((a, b) => b - a);
 				if (!gs.length) return $('.dojo').remove();
-				const main = (g) => !/legends/.test(vn[g]) && ver[g]['level-up']?.size > 5;
+				const main = (g: any) => !/legends/.test(vn[g]) && ver[g]['level-up']?.size > 5;
 				let vg = gs.find(main) || gs[0],
 					way = 'level-up';
 				const sel = $('.vs select');
@@ -823,10 +836,10 @@ export function detail(app, k, opts = {}) {
 					vg = +sel.value;
 					show();
 				};
-				const tell = (m) =>
+				const tell = (m: any) =>
 					(
-						m.flavor_text_entries?.filter((f) => f.language.name === 'en').pop()?.flavor_text ||
-						m.effect_entries?.find((f) => f.language.name === 'en')?.short_effect ||
+						m.flavor_text_entries?.filter((f: any) => f.language.name === 'en').pop()?.flavor_text ||
+						m.effect_entries?.find((f: any) => f.language.name === 'en')?.short_effect ||
 						''
 					)
 						.replace(/[\f\n\s]+/g, ' ')
@@ -858,7 +871,7 @@ export function detail(app, k, opts = {}) {
 							: ''
 					).join('');
 					const ms = M.filter(Boolean);
-					mv.querySelectorAll('.mv7').forEach((b, j) => {
+					mv.querySelectorAll('.mv7').forEach((b: any, j: any) => {
 						b.onclick = () => use(ms[j]);
 						b.onpointerenter = b.onfocus = () => {
 							if (!lock) say(tell(ms[j]) + (ms[j].pp ? ` ${ms[j].pp} PP.` : ''));
@@ -871,14 +884,14 @@ export function detail(app, k, opts = {}) {
 		);
 		// ---- evolution: the family stands together, lit one stage after another. Special conditions explain themselves
 		const tip = $('#et9');
-		let tipOn = null;
+		let tipOn: any = null;
 		const hideTip = () => {
 				if (!tipOn) return;
 				tipOn.querySelector('.how')?.setAttribute('aria-expanded', 'false');
 				tipOn = null;
 				tip.classList.remove('on');
 			},
-			showTip = (w, h) => {
+			showTip = (w: any, h: string) => {
 				if (tipOn === w) return;
 				hideTip();
 				tipOn = w;
@@ -901,8 +914,8 @@ export function detail(app, k, opts = {}) {
 		when(
 			'.evo7',
 			async () => {
-				const R = [],
-					walk = (c, d, from) => {
+				const R: any[] = [],
+					walk = (c: any, d: number, from?: any) => {
 						(R[d] ??= []).push({
 							d: lvl(c, d),
 							id: idOf(c.species.url),
@@ -910,12 +923,12 @@ export function detail(app, k, opts = {}) {
 							ev: c.evolution_details || [],
 							from
 						});
-						c.evolves_to.forEach((z) => walk(z, d + 1, c.species.name));
+						c.evolves_to.forEach((z: any) => walk(z, d + 1, c.species.name));
 					};
 				if (chain) walk(chain, 0);
 				const oth = sp.varieties
 					.filter(
-						(v) =>
+						(v: any) =>
 							!v.is_default &&
 							!isM(v.pokemon.name) &&
 							/-(alola|galar|hisui|paldea)/.test(v.pokemon.name) &&
@@ -934,34 +947,46 @@ export function detail(app, k, opts = {}) {
 							return z;
 						})
 					),
-					O = (await Promise.all(oth.map((v) => get(v.pokemon.url).catch(() => null)))).filter(Boolean);
+					O = (await Promise.all(oth.map((v: any) => get(v.pokemon.url).catch(() => null)))).filter(Boolean);
 				if (!ok()) return;
 				if (fam.length < 2) $('.evo7 h2').textContent = 'Other forms';
 				const mx = Math.max(...fam.map((z) => z.h)),
 					most = Math.max(...R.map((g) => g.length)),
 					big = most > 4,
-					nmOf = (n) => fam.find((z) => z.n === n)?.nm || cap(nice(n));
-				const f = (id, nm, t, h, cur, d, g, tp, it) =>
+					nmOf = (n: any) => fam.find((z) => z.n === n)?.nm || cap(nice(n));
+				const f = (
+					id: number,
+					nm: string,
+					t: string,
+					h: number,
+					cur: boolean,
+					d: number,
+					g: number,
+					tp?: any,
+					it?: any
+				) =>
 					`<div class="st" data-t="${rare ? 2 : Math.min(2, d)}" style="--g:${g}" ${tp ? `data-tip="${tp}"` : ''}><a href="${hrefOf(id)}" class="${cur ? 'cur' : ''}" ${cur ? 'aria-current="page"' : ''}><span class="ph" style="--h:${(big ? 0.56 : most > 2 ? 0.78 : 1) * (0.46 + 0.54 * Math.sqrt(h))}"><img loading="lazy" src="${S}other/home/${id}.png" alt=""></span><b>${esc(nm)}</b></a>${t ? (tp ? `<button class="how" aria-describedby="et9" aria-expanded="false">${it ? `<img src="${CDN}${PIN}/sprites/items/${it}.png" alt="">` : ''}${esc(t)}${ico('how')}</button>` : `<em>${esc(t)}</em>`) : '<em></em>'}</div>`;
-				const tips = [],
-					pl = (t) => t.toLowerCase().replace(/[^a-z]/g, ''),
-					itOf = (z) => {
+				const tips: any[] = [],
+					pl = (t: string) => t.toLowerCase().replace(/[^a-z]/g, ''),
+					itOf = (z: any) => {
 						const l = pl(evo9Label(z.ev, ctx(z)));
-						return z.ev.flatMap((e) => [e.item?.name, e.held_item?.name]).find((q) => q && l.includes(pl(q)));
+						return z.ev
+							.flatMap((e: any) => [e.item?.name, e.held_item?.name])
+							.find((q: any) => q && l.includes(pl(q)));
 					};
-				const ctx = (z) => ({
+				const ctx = (z: any) => ({
 					name: z.nm,
 					from: nmOf(z.from),
-					itemUrl: (q) => `${CDN}${PIN}/sprites/items/${q}.png`,
-					sym: (t) => sym(t),
-					color: (t) => (NEO[t] || NEO.normal)[0]
+					itemUrl: (q: any) => `${CDN}${PIN}/sprites/items/${q}.png`,
+					sym: (t: any) => sym(t),
+					color: (t: any) => (NEO[t] || NEO.normal)[0]
 				});
 				$('.line7').innerHTML =
 					(fam.length > 1
 						? R.map(
 								(g, d) =>
 									`${d ? `<svg class="chev" viewBox="0 0 24 48" aria-hidden="true" style="--g:${d}"><path d="M4 4l16 20L4 44" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ''}<div class="gen" style="--n:${big && g.length > 4 ? Math.ceil(g.length / 2) : g.length};flex:${big ? (g.length > 4 ? 5 : 1) : g.length}">${g
-										.map((z) => {
+										.map((z: any) => {
 											const h = d ? evo9Tip(z.ev, ctx(z)) : '';
 											if (h) tips.push(h);
 											return f(
@@ -980,13 +1005,13 @@ export function detail(app, k, opts = {}) {
 							).join('')
 						: '') +
 					(O.length
-						? `<div class="gen oth" style="--n:${Math.min(3, O.length)};flex:${Math.min(3, O.length)}">${O.map((q) => f(q.id, ((x) => (x ? { alola: 'Alolan', galar: 'Galarian', hisui: 'Hisuian', paldea: 'Paldean' }[x[1]] + ' ' + base + (x[2] ? ' ' + cap(nice(x[2].slice(1).replace(/-breed$/, ''))) : '') : nameOf(q)))(q.name.match(/-(alola|galar|hisui|paldea)(-.+)?$/)), types(q).map(cap).join(' and '), 0.8, q.id === P.id, step, R.length)).join('')}</div>`
+						? `<div class="gen oth" style="--n:${Math.min(3, O.length)};flex:${Math.min(3, O.length)}">${O.map((q) => f(q.id, ((x) => (x ? ({ alola: 'Alolan', galar: 'Galarian', hisui: 'Hisuian', paldea: 'Paldean' } as any)[x[1]] + ' ' + base + (x[2] ? ' ' + cap(nice(x[2].slice(1).replace(/-breed$/, ''))) : '') : nameOf(q)))(q.name.match(/-(alola|galar|hisui|paldea)(-.+)?$/)), types(q).map(cap).join(' and '), 0.8, q.id === P.id, step, R.length)).join('')}</div>`
 						: '');
-				app.querySelectorAll('.st[data-tip]').forEach((w) => {
+				app.querySelectorAll('.st[data-tip]').forEach((w: any) => {
 					const h = tips[w.dataset.tip - 1],
 						b = w.querySelector('.how');
-					w.onpointerenter = (e) => e.pointerType !== 'touch' && showTip(w, h);
-					w.onpointerleave = (e) => e.pointerType !== 'touch' && hideTip();
+					w.onpointerenter = (e: any) => e.pointerType !== 'touch' && showTip(w, h);
+					w.onpointerleave = (e: any) => e.pointerType !== 'touch' && hideTip();
 					b.onfocus = () => b.matches(':focus-visible') && showTip(w, h);
 					b.onblur = hideTip;
 					b.onclick = () => (tipOn === w && matchMedia('(hover:none)').matches ? hideTip() : showTip(w, h));
@@ -996,16 +1021,16 @@ export function detail(app, k, opts = {}) {
 		);
 		addEventListener('scroll', hideTip, { passive: true });
 		// ---- through the games: one choice drives the picture, the entry, the cry and where to find it
-		let scrT = 0;
+		let scrT: any = 0;
 		when(
 			'.games7',
 			async () => {
-				const X = sp.flavor_text_entries.filter((f) => f.language.name === 'en'),
-					txt = (v) =>
-						X.find((f) => f.version.name === v)
+				const X = sp.flavor_text_entries.filter((f: any) => f.language.name === 'en'),
+					txt = (v: string) =>
+						X.find((f: any) => f.version.name === v)
 							?.flavor_text.replace(/\u00ad\s*/g, '')
 							.replace(/[\f\n\s]+/g, ' ') || '',
-					pic = (e) => {
+					pic = (e: any) => {
 						const [g, f] = e.p,
 							V = home.sprites.versions?.['generation-' + g]?.[f];
 						if (f === 'black-white' && V?.animated?.front_default) return V.animated.front_default;
@@ -1023,7 +1048,7 @@ export function detail(app, k, opts = {}) {
 				}
 				const big = S + 'other/home/' + sp.id + '.png';
 				let cur = -1,
-					enc = null;
+					enc: any = null;
 				const cv = $('.scr7 canvas'),
 					im = $('.scr7 img');
 				$('.eras').innerHTML = L.map(
@@ -1035,10 +1060,10 @@ export function detail(app, k, opts = {}) {
 						box = $('.loc7');
 					if (!e) return;
 					const A = new Map();
-					(enc || []).forEach((a) =>
-						a.version_details.forEach((d) => {
+					(enc || []).forEach((a: any) =>
+						a.version_details.forEach((d: any) => {
 							if (!e.v.includes(d.version.name)) return;
-							d.encounter_details.forEach((z) => {
+							d.encounter_details.forEach((z: any) => {
 								const k = PLACE(a.location_area.name),
 									q = A.get(k) || { k, a: 99, b: 0, c: 0, m: new Set() };
 								q.a = Math.min(q.a, z.min_level);
@@ -1093,8 +1118,8 @@ export function detail(app, k, opts = {}) {
 						if (i >= q.length) clearInterval(scrT);
 					}, 24);
 				};
-				const cr = {},
-					crop = (u) =>
+				const cr: any = {},
+					crop = (u: any) =>
 						(cr[u] ??= new Promise((ok_) => {
 							const m = new Image();
 							m.crossOrigin = 'anonymous';
@@ -1104,8 +1129,8 @@ export function detail(app, k, opts = {}) {
 									w = (c.width = m.naturalWidth),
 									h = (c.height = m.naturalHeight),
 									g = c.getContext('2d', { willReadFrequently: true });
-								g.drawImage(m, 0, 0);
-								const d = g.getImageData(0, 0, w, h).data;
+								g!.drawImage(m, 0, 0);
+								const d = g!.getImageData(0, 0, w, h).data;
 								let x0 = w,
 									y0 = h,
 									x1 = 0,
@@ -1123,13 +1148,13 @@ export function detail(app, k, opts = {}) {
 								const o = document.createElement('canvas');
 								o.width = x1 - x0 + 1;
 								o.height = y1 - y0 + 1;
-								o.getContext('2d').drawImage(m, -x0, -y0);
+								o.getContext('2d')!.drawImage(m, -x0, -y0);
 								ok_(o.toDataURL());
 							};
 							m.onerror = () => (n++ ? ok_(u) : (m.src = slow(u)));
 							m.src = u;
 						}));
-				const pickE = (i) => {
+				const pickE = (i: number) => {
 					if (i === cur) return;
 					const first = cur < 0;
 					cur = i;
@@ -1138,12 +1163,12 @@ export function detail(app, k, opts = {}) {
 					im.className = e.u ? 'px' : 'hd';
 					if (!first) dis();
 					if (e.u && !/\.gif/.test(e.u))
-						crop(e.u).then((u) => {
+						crop(e.u).then((u: any) => {
 							if (cur === i) im.src = u;
 						});
 					else im.src = e.u || big;
 					$('.ent7 h3').textContent = e.n;
-					const D = [];
+					const D: any[] = [];
 					e.t.forEach(([v, t]) => {
 						const o = D.find((q) => q.t === t);
 						o ? o.v.push(v) : D.push({ t, v: [v] });
@@ -1157,12 +1182,12 @@ export function detail(app, k, opts = {}) {
 						: '<p>This game has no Pokédex entry for it.</p>';
 					where();
 				};
-				$('.eras').onclick = (e) => {
+				$('.eras').onclick = (e: any) => {
 					const b = e.target.closest('button');
 					if (b) pickE(+b.dataset.i);
 				};
-				$('.eras').onkeydown = (e) => {
-					const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+				$('.eras').onkeydown = (e: any) => {
+					const d = ({ ArrowRight: 1, ArrowLeft: -1 } as any)[e.key];
 					if (d) {
 						e.preventDefault();
 						e.stopPropagation();
@@ -1172,7 +1197,7 @@ export function detail(app, k, opts = {}) {
 					}
 				};
 				const old = () => /^(i|ii|iii|iv|v)$/.test(L[cur]?.p[0]);
-				$('.cry7').onclick = (e) => cry(old(), e.currentTarget);
+				$('.cry7').onclick = (e: any) => cry(old(), e.currentTarget);
 				pickE(0);
 				enc = await get(home.location_area_encounters).catch(() => []);
 				if (ok()) where();
@@ -1187,7 +1212,7 @@ export function detail(app, k, opts = {}) {
 					MAN = 1.7;
 				const me_ = async () => {
 					const h = home.height / 10,
-						c = await trimArt(home.id).catch(() => null);
+						c: any = await trimArt(home.id).catch(() => null);
 					if (!ok() || !c) return;
 					const mx = Math.max(h, MAN),
 						st = mx > 12 ? 5 : mx > 5 ? 2 : mx > 2.4 ? 1 : 0.5,
@@ -1213,7 +1238,7 @@ export function detail(app, k, opts = {}) {
 					TF =
 						'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 24C11 14 11 7 12 1c2 6 2.500 14 2 23zM7.500 24C6 17 4 12 1 8c5 2 8.500 8 9.500 16zM16 24c.5-8 3-13 7-16-2 5-3 10-3.500 16z"/></svg>',
 					odds = () => {
-						const B = BALL[bi],
+						const B: any = BALL[bi],
 							p = wildOdds(sp.capture_rate, B[2], lo, sl),
 							one = Math.max(1, Math.round(1 / p));
 						$('.catch7 p b').textContent =
@@ -1232,7 +1257,7 @@ export function detail(app, k, opts = {}) {
 							c.classList.toggle('hit', i === Math.floor(n * 0.62));
 						});
 					};
-				$('.balls').onclick = (e) => {
+				$('.balls').onclick = (e: any) => {
 					const b = e.target.closest('button');
 					if (!b) return;
 					bi = +b.dataset.b;
@@ -1242,7 +1267,7 @@ export function detail(app, k, opts = {}) {
 					b.classList.add('wob');
 					odds();
 				};
-				$('.catch7 .seg').onclick = (e) => {
+				$('.catch7 .seg').onclick = (e: any) => {
 					const b = e.target.closest('button');
 					if (!b) return;
 					const on = b.getAttribute('aria-pressed') !== 'true';
@@ -1254,9 +1279,9 @@ export function detail(app, k, opts = {}) {
 			},
 			'40% 0px'
 		);
-		const key = (e) => {
+		const key = (e: any) => {
 			if (dlg.open || e.target.closest?.('input,[role=tab]') || e.altKey || e.metaKey || e.ctrlKey) return;
-			const j = { ArrowLeft: 0, ArrowRight: 1 }[e.key];
+			const j = ({ ArrowLeft: 0, ArrowRight: 1 } as any)[e.key];
 			if (j !== undefined) opts.go?.(nb[j]);
 		};
 		addEventListener('keydown', key);
@@ -1284,12 +1309,12 @@ export function detail(app, k, opts = {}) {
 			Promise.all([get('pokemon-species/' + i), get('pokemon/' + i)])
 				.then(([q, z]) => {
 					if (ok()) {
-						app.querySelectorAll('.near span')[j].textContent = app.querySelectorAll('.next7 b')[
+						app.querySelectorAll<HTMLElement>('.near span')[j].textContent = app.querySelectorAll('.next7 b')[
 							j
 						].textContent = en(q);
-						app.querySelectorAll('.next7 b')[j].style.setProperty('--len', en(q).length);
+						app.querySelectorAll<HTMLElement>('.next7 b')[j].style.setProperty('--len', en(q).length);
 						const c = NEO[types(z)[0]] || NEO.normal,
-							a = app.querySelectorAll('.next7 a')[j].style;
+							a = app.querySelectorAll<HTMLElement>('.next7 a')[j].style;
 						a.setProperty('--n1', c[0]);
 						a.setProperty('--n2', c[1]);
 						a.setProperty('--n3', c[2]);

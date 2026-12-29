@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { S, slow } from '#lib/api/art.ts';
 import { file } from '#lib/files.ts';
 
@@ -14,23 +13,23 @@ export const FLD = (() => {
 					a.width = AC * c;
 					a.height = 32 * c;
 					const g = a.getContext('2d');
-					g.imageSmoothingQuality = 'high';
+					g!.imageSmoothingQuality = 'high';
 					return { a, g, c };
 				}),
 				have = new Uint8Array(n),
 				born = new Float32Array(n),
 				hue = new Float32Array(n).fill(999),
-				R = (i) => {
+				R = (i: number) => {
 					const s = Math.sin(i * 127.1 + 311.7) * 43758.5453;
 					return s - Math.floor(s);
 				},
 				tc = document.createElement('canvas'),
 				tx = tc.getContext('2d', { willReadFrequently: true }),
-				box = (m, mw, mh) => {
+				box = (m: CanvasImageSource, mw: number, mh: number) => {
 					tc.width = mw;
 					tc.height = mh;
-					tx.drawImage(m, 0, 0, mw, mh);
-					const d = tx.getImageData(0, 0, mw, mh).data;
+					tx!.drawImage(m, 0, 0, mw, mh);
+					const d = tx!.getImageData(0, 0, mw, mh).data;
 					let x0 = mw,
 						y0 = mh,
 						x1 = 0,
@@ -47,7 +46,7 @@ export const FLD = (() => {
 				};
 			let q = 0,
 				live = 0;
-			const F = {
+			const F: any = {
 				n,
 				C,
 				AC,
@@ -97,7 +96,7 @@ export const FLD = (() => {
 							const z = Math.max(x1 - x0 + 1, y1 - y0 + 1, mw * 0.42);
 							for (const { g, c } of at) {
 								const p = c / 48;
-								g.drawImage(
+								g!.drawImage(
 									m,
 									(x0 + x1 + 1 - z) / 2,
 									(y0 + y1 + 1 - z) / 2,
@@ -129,7 +128,7 @@ export const FLD = (() => {
 			// large results swap their sprite for the full artwork as soon as it arrives
 			const hd = new Map();
 			let hl = 0;
-			F.art = (i, v, s = 512) => {
+			F.art = (i: number, v: number, s = 512) => {
 				s = Math.min(512, Math.ceil(s / 64) * 64);
 				const k = i * 2 + (v === 1 ? 1 : 0),
 					h = hd.get(k);
@@ -159,8 +158,8 @@ export const FLD = (() => {
 						c = document.createElement('canvas');
 					c.width = c.height = s;
 					const g = c.getContext('2d');
-					g.imageSmoothingQuality = 'high';
-					g.drawImage(
+					g!.imageSmoothingQuality = 'high';
+					g!.drawImage(
 						m,
 						((e.x0 + e.x1 + 1) * f) / 2 - z / 2,
 						((e.y0 + e.y1 + 1) * f) / 2 - z / 2,
@@ -191,14 +190,14 @@ export const FLD = (() => {
 				return o.c ? o : null;
 			};
 			// for computers without graphics acceleration: the crowd is written straight into one frame, in WebAssembly
-			let N = null;
+			let N: any = null;
 			F.native = async () => {
 				if (N) return N;
 				N = false;
 				try {
 					const b = await (await fetch(file('crowd.wasm'))).arrayBuffer();
-					const w = (await WebAssembly.instantiate(b, {})).instance.exports,
-						T = [],
+					const w: any = (await WebAssembly.instantiate(b, {})).instance.exports,
+						T: any[] = [],
 						tmp = w.alloc(33 * 96 * 96 * 4);
 					for (const { a, c } of at) {
 						tc.width = a.width;
@@ -209,8 +208,8 @@ export const FLD = (() => {
 						for (let y = 0; y < 32; y++) {
 							tc.width = a.width;
 							tc.height = c;
-							tx.drawImage(a, 0, -y * c);
-							const d = tx.getImageData(0, 0, a.width, c).data;
+							tx!.drawImage(a, 0, -y * c);
+							const d = tx!.getImageData(0, 0, a.width, c).data;
 							new Uint8Array(w.memory.buffer, tmp, d.length).set(d);
 							w.cells(p + y * 33 * c * c * 4, tmp, c, y);
 							if (y % 4 === 3) await new Promise((f) => setTimeout(f, 0));
@@ -219,18 +218,18 @@ export const FLD = (() => {
 					const q = w.alloc(n * 20),
 						lut = w.alloc(4096);
 					let cap = 0,
-						out,
-						map,
-						bk,
+						out: any,
+						map: any,
+						bk: any,
 						W = 0,
 						H = 0,
-						im,
+						im: ImageData,
 						key = '',
 						bkey = '',
 						m = 0;
 					const B = {
 						ready: true,
-						size(a, b) {
+						size(a: number, b: number) {
 							if (a === W && b === H && im.data.buffer === w.memory.buffer) return true;
 							if (a !== W || b !== H) {
 								if (a * b > cap) {
@@ -248,7 +247,7 @@ export const FLD = (() => {
 							im = new ImageData(new Uint8ClampedArray(w.memory.buffer, out, W * H * 4), W, H);
 							return true;
 						},
-						begin(c) {
+						begin(c: any[]) {
 							key = c.join();
 							m = 0;
 							if (key !== bkey) {
@@ -267,7 +266,7 @@ export const FLD = (() => {
 							}
 							w.copy(out, bk, W * H * 4);
 						},
-						add(i, x, y, z, a, k) {
+						add(i: any, x: any, y: any, z: any, a: any, k: any) {
 							const Q = new Float32Array(w.memory.buffer, q, n * 5);
 							B.add = (i, x, y, z, a, k) => {
 								if (m >= n) return;
@@ -280,7 +279,7 @@ export const FLD = (() => {
 							};
 							B.add(i, x, y, z, a, k);
 						},
-						end(x, f) {
+						end(x: any, f: any) {
 							w.crowd(out, W, H, q, m, ...T, f);
 							x.putImageData(im, 0, 0);
 						}

@@ -1,13 +1,13 @@
-// @ts-nocheck
 import { plate } from '#lib/components/plate.ts';
 import { NEO } from '#lib/data/look.ts';
 import { rgb } from '#lib/engine/shared/color.ts';
 import { still } from '#lib/util/dom.ts';
 import { motion } from '#lib/motion.ts';
 
-export const typeRow = (box, list, first) => {
+export const typeRow = (box: any, list: any[], first: any) => {
 	const now = box._t || [],
-		html = (t, i) => `<span class="ts">${plate(t).replace('style="', `style="--i:${i};`)}</span>`;
+		html = (t: string, i: number) =>
+			`<span class="ts">${plate(t).replace('style="', `style="--i:${i};`)}</span>`;
 	box._stop?.();
 	if (first || !now.length || still.matches) {
 		box.innerHTML = list.map(html).join('');
@@ -18,7 +18,7 @@ export const typeRow = (box, list, first) => {
 		ch = [...Array(n).keys()].filter((i) => now[i] !== list[i]);
 	box._t = list;
 	if (!ch.length) return;
-	const J = [];
+	const J: any = [];
 	let raf = 0;
 	box._stop = () => {
 		cancelAnimationFrame(raf);
@@ -106,7 +106,7 @@ export const typeRow = (box, list, first) => {
 		F = motion.types.fill,
 		HO = motion.types.hold,
 		K = motion.types.scatter,
-		tick = (n) => {
+		tick = (n: number) => {
 			let live = false;
 			for (const j of J) {
 				const t = n - t0 - j.at;
@@ -184,7 +184,7 @@ export const typeRow = (box, list, first) => {
 				}
 				if (j.st === 1) {
 					j.st = 2;
-					s.getAnimations().forEach((x) => x.cancel());
+					s.getAnimations().forEach((x: any) => x.cancel());
 					s.querySelector('.plate')?.remove();
 					if (j.b)
 						s.insertAdjacentHTML('afterbegin', html(j.b, j.i).replace(/^<span class="ts">|<\/span>$/g, ''));
@@ -232,18 +232,19 @@ export const typeRow = (box, list, first) => {
 	raf = requestAnimationFrame(tick);
 };
 
-export const glow = (c) =>
-	(glow[c] ??= (() => {
+const glows: Record<string, HTMLCanvasElement> = {};
+export const glow = (c: string) =>
+	(glows[c] ??= (() => {
 		const q = document.createElement('canvas');
 		q.width = q.height = 32;
 		const g = q.getContext('2d'),
 			[a, b, d] = rgb(c),
-			m = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+			m = g!.createRadialGradient(16, 16, 0, 16, 16, 16);
 		m.addColorStop(0, '#fff');
 		m.addColorStop(0.22, `rgb(${a},${b},${d})`);
 		m.addColorStop(0.5, `rgba(${a},${b},${d},.34)`);
 		m.addColorStop(1, `rgba(${a},${b},${d},0)`);
-		g.fillStyle = m;
-		g.fillRect(0, 0, 32, 32);
+		g!.fillStyle = m;
+		g!.fillRect(0, 0, 32, 32);
 		return q;
 	})());

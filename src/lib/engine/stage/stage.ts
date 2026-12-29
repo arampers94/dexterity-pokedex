@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { GL } from '#lib/data/look.ts';
 import { VOID, alp, mixc, rgb } from '#lib/engine/shared/color.ts';
 import { flameWorker } from '#lib/engine/shared/flames.ts';
@@ -10,7 +9,7 @@ import { hooks } from '#lib/hooks.ts';
 import { still } from '#lib/util/dom.ts';
 import { motion } from '#lib/motion.ts';
 
-export const SNAP = (x) => {
+export const SNAP = (x: number) => {
 	if (x <= 0) return 0;
 	if (x >= 1) return 1;
 	let a = 0,
@@ -28,16 +27,27 @@ export const SNAP = (x) => {
 export const frame_ = () => new Promise(requestAnimationFrame);
 
 /** One Pokémon on its stage. `root` is the `.stage` element; `from` is what the last one handed over. */
-export function stage(root, { P, C, flip, type, shiny, tier, from }) {
-	const box = root,
-		$ = (q, r = root) => r.querySelector(q);
+type Options = {
+	P: any;
+	/** This Pokémon's colors: neon, soft neon, ground, the way its air moves, middle. */
+	C: any[];
+	flip: any;
+	type: string;
+	shiny: any;
+	tier: any;
+	/** The figure the last page left behind, for the hand-over. */
+	from: any;
+};
+export function stage(root: HTMLElement, { P, C, flip, type, shiny, tier, from }: Options) {
+	const box: any = root,
+		$ = (q: string, r: any = root): any => r.querySelector(q);
 	let bg = $('.bgc', box);
 	const cv = $('.figc', box),
 		c = cv.getContext('2d'),
 		fv = $('.flc', box),
 		fc = fv.getContext('2d'),
 		wv = $('.rfc', box);
-	const mix2 = (a, b, t) =>
+	const mix2 = (a: string, b: string, t: number) =>
 		'#' +
 		rgb(a)
 			.map((v, i) =>
@@ -46,8 +56,8 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 					.padStart(2, '0')
 			)
 			.join('');
-	let neon, soft, ground, world, mid, FC;
-	const pal = (c) => {
+	let neon: string, soft: any, ground: string, world: any, mid: string, FC: any[];
+	const pal = (c: any) => {
 			[neon, soft, ground, world] = c;
 			mid = c[4] || mix2(ground, neon, 0.42);
 		},
@@ -60,33 +70,33 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 		mc = mv.getContext('2d');
 	let dead = false,
 		raf = 0,
-		fig = null,
+		fig: any = null,
 		busy = false,
-		old = null,
+		old: any = null,
 		W = 0,
 		H = 0,
 		k = 1,
-		L = {},
+		L: any = {},
 		giant = /(gmax|eternamax)$/.test(P.name || ''),
-		land = null,
-		sil,
-		col,
-		halo,
+		land: any = null,
+		sil: CanvasImageSource,
+		col: CanvasImageSource,
+		halo: CanvasImageSource,
 		t0 = 0,
 		last = '',
 		on = true,
-		AR = null,
+		AR: any = null,
 		tryAir = airOK(),
 		ltk = 0,
-		now_ = null,
-		rev = null,
-		trans = null,
+		now_: any = null,
+		rev: any = null,
+		trans: any = null,
 		leaving = false,
 		prep = !!from?.wipe,
-		oldH = null,
-		gat = null,
-		preA = null,
-		ready_ = null,
+		oldH: any = null,
+		gat: any = null,
+		preA: any = null,
+		ready_: any = null,
 		IH = 0,
 		zz = 1,
 		zt = 0;
@@ -131,7 +141,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 		};
 	};
 	// ---- still scenery, painted once
-	const paintS = function* (wide) {
+	const paintS = function* (wide?: any) {
 		const tg = document.createElement('canvas');
 		tg.className = 'bgc';
 		tg.setAttribute('aria-hidden', 'true');
@@ -142,16 +152,16 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 		let stars = [],
 			rim,
 			moon;
-		g.scale(k, k);
+		g!.scale(k, k);
 		const u = L.h * 0.841,
 			sy = L.sh,
 			ws = wide ? motion.stage.zoom : 1,
-			gr = g.createLinearGradient(0, sy * (1 - ws), 0, sy);
+			gr = g!.createLinearGradient(0, sy * (1 - ws), 0, sy);
 		gr.addColorStop(0, mixc(VOID, ground, 0.22));
 		gr.addColorStop(0.55, mixc(VOID, mix2(ground, mid, 0.35), 0.86));
 		gr.addColorStop(1, mixc(mid, neon, 0.1));
-		g.fillStyle = gr;
-		g.fillRect(0, 0, W, sy + 2);
+		g!.fillStyle = gr;
+		g!.fillRect(0, 0, W, sy + 2);
 		let sd = P.id * 7 + 3;
 		const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 		stars = [];
@@ -160,51 +170,51 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 				x = R() * W,
 				b = (0.25 + 0.75 * R()) * (1 - y / sy),
 				big = R() < 0.09;
-			g.globalAlpha = b;
-			g.fillStyle = i % 3 ? '#fff' : soft;
+			g!.globalAlpha = b;
+			g!.fillStyle = i % 3 ? '#fff' : soft;
 			const z = big ? 1.5 : 0.8;
-			g.beginPath();
-			g.arc(x, y, z, 0, 7);
-			g.fill();
+			g!.beginPath();
+			g!.arc(x, y, z, 0, 7);
+			g!.fill();
 			if (big || b > 0.45) stars.push(x * k, y * k, big ? 1 : b * 0.7);
 		}
-		g.globalAlpha = 1;
+		g!.globalAlpha = 1;
 		yield;
 		const gz = wide || giant ? motion.stage.zoom : 1,
 			mr = (L.tall ? Math.min(W * 0.46, L.h * 0.24) : u * 0.5) * gz,
 			my = sy - u * (L.tall ? 0.24 : 0.53) * gz;
 		moon = [L.x * k, my * k, mr * k];
-		const hl = g.createRadialGradient(L.x, my, mr * 0.9, L.x, my, mr * 2.6);
+		const hl = g!.createRadialGradient(L.x, my, mr * 0.9, L.x, my, mr * 2.6);
 		hl.addColorStop(0, alp(neon, 0.42));
 		hl.addColorStop(0.35, alp(neon, 0.15));
 		hl.addColorStop(1, alp(neon, 0));
-		g.fillStyle = hl;
-		g.fillRect(0, 0, W, sy);
-		const mg = g.createLinearGradient(L.x - mr * 0.6, my - mr, L.x + mr * 0.4, my + mr);
+		g!.fillStyle = hl;
+		g!.fillRect(0, 0, W, sy);
+		const mg = g!.createLinearGradient(L.x - mr * 0.6, my - mr, L.x + mr * 0.4, my + mr);
 		mg.addColorStop(0, mixc(mid, neon, 0.44));
 		mg.addColorStop(0.55, mixc(mid, neon, 0.16));
 		mg.addColorStop(1, mixc(mid, ground, 0.25));
-		g.fillStyle = mg;
-		g.beginPath();
-		g.arc(L.x, my, mr, 0, 7);
-		g.fill();
-		g.save();
-		g.clip();
-		g.translate(L.x - mr * 0.92, my - mr * 0.92);
-		g.scale((mr * 1.84) / 24, (mr * 1.84) / 24);
-		g.fillStyle = alp(mix2(neon, soft, 0.42), 0.3);
-		g.fill(new Path2D(GL[type] || GL.normal), 'evenodd');
-		g.restore();
+		g!.fillStyle = mg;
+		g!.beginPath();
+		g!.arc(L.x, my, mr, 0, 7);
+		g!.fill();
+		g!.save();
+		g!.clip();
+		g!.translate(L.x - mr * 0.92, my - mr * 0.92);
+		g!.scale((mr * 1.84) / 24, (mr * 1.84) / 24);
+		g!.fillStyle = alp(mix2(neon, soft, 0.42), 0.3);
+		g!.fill(new Path2D(GL[type] || GL.normal), 'evenodd');
+		g!.restore();
 		{
-			const e = g.createLinearGradient(L.x - mr * 0.7, my - mr * 0.7, L.x + mr * 0.3, my + mr * 0.5);
+			const e = g!.createLinearGradient(L.x - mr * 0.7, my - mr * 0.7, L.x + mr * 0.3, my + mr * 0.5);
 			e.addColorStop(0, alp(soft, 0.85));
 			e.addColorStop(0.6, alp(neon, 0.1));
 			e.addColorStop(1, alp(neon, 0));
-			g.strokeStyle = e;
-			g.lineWidth = 1.6;
-			g.beginPath();
-			g.arc(L.x, my, mr - 0.8, 0, 7);
-			g.stroke();
+			g!.strokeStyle = e;
+			g!.lineWidth = 1.6;
+			g!.beginPath();
+			g!.arc(L.x, my, mr - 0.8, 0, 7);
+			g!.stroke();
 		}
 		if (!tryAir) haze(g, sy, u * gz);
 		yield;
@@ -227,32 +237,32 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 						rn = Math.ceil(((x + 1.5) / W) * rim.length);
 					for (let q = ri; q < rn && q < rim.length; q++) rim[q] = Math.min(rim[q], Y * k);
 				}
-				g.beginPath();
-				g.moveTo(0, sy + 2);
-				pts.forEach((p) => g.lineTo(...p));
-				g.lineTo(W, sy + 2);
-				g.closePath();
-				const f = g.createLinearGradient(0, base - u * 0.3 * ws, 0, sy);
+				g!.beginPath();
+				g!.moveTo(0, sy + 2);
+				pts.forEach((p) => (g!.lineTo as any)(...p));
+				g!.lineTo(W, sy + 2);
+				g!.closePath();
+				const f = g!.createLinearGradient(0, base - u * 0.3 * ws, 0, sy);
 				f.addColorStop(0, mixc(mix2(ground, mid, 0.75 - 0.7 * z), VOID, z * 0.72));
 				f.addColorStop(1, mixc(mix2(ground, mid, 1 - 0.9 * z), VOID, z * 0.66));
-				g.fillStyle = f;
-				g.fill();
-				const rl = g.createRadialGradient(L.x, sy, 0, L.x, sy, u * 0.95 * ws);
+				g!.fillStyle = f;
+				g!.fill();
+				const rl = g!.createRadialGradient(L.x, sy, 0, L.x, sy, u * 0.95 * ws);
 				rl.addColorStop(0, alp(neon, 0.28 + 0.5 * z));
 				rl.addColorStop(1, alp(neon, 0));
-				g.strokeStyle = rl;
-				g.lineWidth = 1.2;
-				g.beginPath();
-				pts.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p)));
-				g.stroke();
+				g!.strokeStyle = rl;
+				g!.lineWidth = 1.2;
+				g!.beginPath();
+				pts.forEach((p, i) => (i ? (g!.lineTo as any)(...p) : (g!.moveTo as any)(...p)));
+				g!.stroke();
 				yield;
 			}
 		for (const [a, b] of [[0.0, 0.42]]) {
-			const h = g.createLinearGradient(0, sy - u * 0.2 * ws, 0, sy);
+			const h = g!.createLinearGradient(0, sy - u * 0.2 * ws, 0, sy);
 			h.addColorStop(0, alp(neon, 0));
 			h.addColorStop(1, alp(neon, 0.16));
-			g.fillStyle = h;
-			g.fillRect(0, sy - u * 0.2, W, u * 0.2);
+			g!.fillStyle = h;
+			g!.fillRect(0, sy - u * 0.2, W, u * 0.2);
 		}
 		// water: the same picture folded over, cut in thin strips
 		const wy = sy + u * 0.018,
@@ -261,55 +271,55 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			sn = document.createElement('canvas');
 		sn.width = tg.width;
 		sn.height = Math.max(1, Math.ceil(sy * k) - sy0 + 2);
-		sn.getContext('2d').drawImage(tg, 0, -sy0);
+		sn.getContext('2d')!.drawImage(tg, 0, -sy0);
 		yield;
 		for (let y = 0; y < dp; y += 2) {
 			const s = y * 1.05,
 				o = Math.sin(y * 0.21 + Math.sin(y * 0.05) * 3) * (1 + y * 0.035);
-			g.drawImage(sn, 0, Math.max(0, (sy - s - 2) * k - sy0), sn.width, 2 * k, o - 14, wy + y, W + 28, 2.5);
+			g!.drawImage(sn, 0, Math.max(0, (sy - s - 2) * k - sy0), sn.width, 2 * k, o - 14, wy + y, W + 28, 2.5);
 		}
 		yield;
-		const wt = g.createLinearGradient(0, wy, 0, wy + dp * ws);
+		const wt = g!.createLinearGradient(0, wy, 0, wy + dp * ws);
 		wt.addColorStop(0, alp(VOID, 0.28));
 		wt.addColorStop(L.tall ? 0.35 : 1, alp(VOID, 0.9));
 		wt.addColorStop(1, VOID);
-		g.fillStyle = wt;
-		g.fillRect(0, wy, W, dp);
-		const lit = g.createRadialGradient(L.x, sy, 0, L.x, sy, u * 0.8 * ws);
+		g!.fillStyle = wt;
+		g!.fillRect(0, wy, W, dp);
+		const lit = g!.createRadialGradient(L.x, sy, 0, L.x, sy, u * 0.8 * ws);
 		lit.addColorStop(0, neon);
 		lit.addColorStop(1, alp(neon, 0));
-		g.fillStyle = mixc(VOID, ground, 0.25);
-		g.fillRect(0, sy, W, wy - sy);
-		g.fillStyle = lit;
-		g.globalAlpha = 0.55;
-		g.fillRect(0, wy - 1.5, W, 1.5);
-		g.globalAlpha = 0.5;
+		g!.fillStyle = mixc(VOID, ground, 0.25);
+		g!.fillRect(0, sy, W, wy - sy);
+		g!.fillStyle = lit;
+		g!.globalAlpha = 0.55;
+		g!.fillRect(0, wy - 1.5, W, 1.5);
+		g!.globalAlpha = 0.5;
 		for (let i = 0; i < 26; i++) {
 			const y = wy + 8 + R() * R() * dp * 0.9,
 				w = (14 + R() * 80) * (1 + y / H);
-			g.fillRect(L.x + (R() - 0.5) * u * 1.2 - w / 2, y, w, 1.4);
+			g!.fillRect(L.x + (R() - 0.5) * u * 1.2 - w / 2, y, w, 1.4);
 		}
-		g.globalAlpha = 1;
+		g!.globalAlpha = 1;
 		for (let i = 0; i < W / 2.6; i++) {
 			const x = R() * W,
 				hh = ru * (0.006 + 0.026 * R() * R()),
 				b = (R() - 0.5) * hh;
-			g.strokeStyle = Math.abs(x - L.x) < u * 0.5 && R() > 0.6 ? alp(neon, 0.5) : mixc(VOID, ground, 0.3);
-			g.lineWidth = 1.3;
-			g.beginPath();
-			g.moveTo(x, sy + u * 0.01);
-			g.quadraticCurveTo(x, sy - hh * 0.5, x + b, sy - hh);
-			g.stroke();
+			g!.strokeStyle = Math.abs(x - L.x) < u * 0.5 && R() > 0.6 ? alp(neon, 0.5) : mixc(VOID, ground, 0.3);
+			g!.lineWidth = 1.3;
+			g!.beginPath();
+			g!.moveTo(x, sy + u * 0.01);
+			g!.quadraticCurveTo(x, sy - hh * 0.5, x + b, sy - hh);
+			g!.stroke();
 		}
 		if (!L.tall) {
-			const e = g.createLinearGradient(L.x * (1 - ws), 0, L.x + (W * 0.52 - L.x) * ws, 0);
+			const e = g!.createLinearGradient(L.x * (1 - ws), 0, L.x + (W * 0.52 - L.x) * ws, 0);
 			e.addColorStop(0, alp(VOID, 0.62));
 			e.addColorStop(0.6, alp(VOID, 0.34));
 			e.addColorStop(1, alp(VOID, 0));
-			g.fillStyle = e;
-			g.fillRect(0, 0, W * 0.52 + L.x * (1 - ws), H);
+			g!.fillStyle = e;
+			g!.fillRect(0, 0, W * 0.52 + L.x * (1 - ws), H);
 		}
-		const v3 = (c) => rgb(c).map((v) => v / 255);
+		const v3 = (c: string) => rgb(c).map((v) => v / 255);
 		return {
 			plate: tg,
 			rim,
@@ -325,7 +335,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			gz
 		};
 	};
-	const seat = (q) => {
+	const seat = (q: any) => {
 			now_ = q;
 			bg.replaceWith(q.plate);
 			bg = q.plate;
@@ -347,7 +357,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			return r.value;
 		};
 	// clouds for the still picture
-	const haze = (g, sy, u) => {
+	const haze = (g: any, sy: number, u: number) => {
 		const F = FOG(),
 			z = 6,
 			w = Math.ceil(W / z),
@@ -356,21 +366,21 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 		q.width = w;
 		q.height = h;
 		const x = q.getContext('2d'),
-			m = x.createImageData(w, h),
+			m = x!.createImageData(w, h),
 			c1 = rgb(mix2(mid, neon, 0.3)),
 			c2 = rgb(mix2(neon, soft, 0.45)),
-			S = (a, b, v) => {
+			S = (a: number, b: number, v: number) => {
 				v = Math.min(1, Math.max(0, (v - a) / (b - a)));
 				return v * v * (3 - 2 * v);
 			},
-			at = (u, v, o) => {
+			at = (u: number, v: number, o: number) => {
 				u = (((u % 1) + 1) % 1) * 256;
 				v = (((v % 1) + 1) % 1) * 256;
 				const i = u | 0,
 					j = v | 0,
 					a = u - i,
 					b = v - j,
-					p = (q, r) => F[((r & 255) * 256 + (q & 255)) * 2 + o] / 255;
+					p = (q: number, r: number) => F[((r & 255) * 256 + (q & 255)) * 2 + o] / 255;
 				return (
 					(p(i, j) * (1 - a) + p(i + 1, j) * a) * (1 - b) + (p(i, j + 1) * (1 - a) + p(i + 1, j + 1) * a) * b
 				);
@@ -390,7 +400,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 				for (let j = 0; j < 3; j++) m.data[p + j] = (c1[j] * a * (1 - b) + c2[j] * b) / o;
 				m.data[p + 3] = o * 255;
 			}
-		x.putImageData(m, 0, 0);
+		x!.putImageData(m, 0, 0);
 		g.imageSmoothingQuality = 'high';
 		g.drawImage(q, 0, 0, w * z, h * z);
 	};
@@ -434,12 +444,12 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			if (fig) mirror();
 		};
 	// ---- the figure: outline, colour art, and one flame drawing per animation frame
-	const dress = (f, tr) => {
+	const dress = (f: any, tr: any) => {
 		const { x0, y0, x1, y1 } = f,
 			s = Math.min(L.mh / (y1 - y0), L.mw / (x1 - x0)),
 			pw = (x1 - x0) * s + L.h * 0.34,
 			ph = (y1 - y0) * s + L.h * 0.22,
-			K = {
+			K: any = {
 				s,
 				pw,
 				ph,
@@ -456,48 +466,48 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 				q.width = cw;
 				q.height = ch;
 				const g = q.getContext('2d');
-				g.setTransform(s * k, 0, 0, s * k, K.ox * k, K.oy * k);
-				g.imageSmoothingQuality = 'high';
+				g!.setTransform(s * k, 0, 0, s * k, K.ox * k, K.oy * k);
+				g!.imageSmoothingQuality = 'high';
 				return [q, g];
 			};
-		let g;
+		let g: any;
 		[K.sil, g] = mk();
-		g.fillStyle = mixc(VOID, ground, 0.12);
-		g.fill(f.path);
-		g.save();
-		g.clip(f.path);
-		g.globalAlpha = 0.55;
-		g.strokeStyle = soft;
-		g.lineWidth = 2.6;
-		g.stroke(f.path);
-		g.restore();
+		g!.fillStyle = mixc(VOID, ground, 0.12);
+		g!.fill(f.path);
+		g!.save();
+		g!.clip(f.path);
+		g!.globalAlpha = 0.55;
+		g!.strokeStyle = soft;
+		g!.lineWidth = 2.6;
+		g!.stroke(f.path);
+		g!.restore();
 		{
 			const hx = (x0 + x1) / 2,
 				hy = y1 - (L.h * 0.841 * 0.34) / s,
 				hr = Math.max(x1 - x0, y1 - y0) * 0.8;
 			[K.hot, g] = mk();
-			g.fillStyle = mixc(VOID, ground, 0.4);
-			g.fill(f.path);
-			g.save();
-			g.clip(f.path);
-			const e = g.createRadialGradient(hx, hy, 0, hx, hy, hr);
+			g!.fillStyle = mixc(VOID, ground, 0.4);
+			g!.fill(f.path);
+			g!.save();
+			g!.clip(f.path);
+			const e = g!.createRadialGradient(hx, hy, 0, hx, hy, hr);
 			e.addColorStop(0, '#fff');
 			e.addColorStop(0.16, soft);
 			e.addColorStop(0.5, alp(neon, 0.85));
 			e.addColorStop(1, alp(neon, 0.22));
-			g.fillStyle = e;
-			g.fillRect(x0 - 9, y0 - 9, x1 - x0 + 18, y1 - y0 + 18);
-			g.strokeStyle = alp(soft, 0.35);
-			g.lineWidth = (L.h * 0.022) / s;
-			g.stroke(f.path);
-			g.strokeStyle = '#fff';
-			g.lineWidth = (L.h * 0.0065) / s;
-			g.stroke(f.path);
-			g.restore();
+			g!.fillStyle = e;
+			g!.fillRect(x0 - 9, y0 - 9, x1 - x0 + 18, y1 - y0 + 18);
+			g!.strokeStyle = alp(soft, 0.35);
+			g!.lineWidth = (L.h * 0.022) / s;
+			g!.stroke(f.path);
+			g!.strokeStyle = '#fff';
+			g!.lineWidth = (L.h * 0.0065) / s;
+			g!.stroke(f.path);
+			g!.restore();
 		}
 		[K.white, g] = mk();
-		g.fillStyle = '#fff';
-		g.fill(f.path);
+		g!.fillStyle = '#fff';
+		g!.fill(f.path);
 		[K.halo, g] = mk();
 		const G_ = [
 			[],
@@ -517,20 +527,20 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 				[0.12, 0.8, neon]
 			]
 		][tr];
-		g.setTransform(1, 0, 0, 1, 0, 0);
+		g!.setTransform(1, 0, 0, 1, 0, 0);
 		for (const [bl, al, cl] of G_) {
-			g.save();
-			g.globalAlpha = al;
-			g.shadowColor = cl;
-			g.shadowBlur = bl * L.h * k;
-			g.shadowOffsetX = cw * 2;
-			g.setTransform(s * k, 0, 0, s * k, K.ox * k - cw * 2, K.oy * k);
-			g.fill(f.path);
-			g.restore();
+			g!.save();
+			g!.globalAlpha = al;
+			g!.shadowColor = cl;
+			g!.shadowBlur = bl * L.h * k;
+			g!.shadowOffsetX = cw * 2;
+			g!.setTransform(s * k, 0, 0, s * k, K.ox * k - cw * 2, K.oy * k);
+			g!.fill(f.path);
+			g!.restore();
 		}
 		[K.col, g] = mk();
-		g.save();
-		g.clip(f.path);
+		g!.save();
+		g!.clip(f.path);
 		for (const [a, b] of [
 			[-2, 0],
 			[2, 0],
@@ -538,14 +548,14 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			[0, 2],
 			[0, 0]
 		])
-			g.drawImage(f.art, a, b, 512, 512);
-		g.restore();
+			g!.drawImage(f.art, a, b, 512, 512);
+		g!.restore();
 		return K;
 	};
-	const wear = (f, K) => {
+	const wear = (f: any, K: any) => {
 		const { x0, y0, x1, y1 } = f,
 			{ s, pw, ph, fx, fy, full } = K,
-			pos = (q, y, h, z = 1) => {
+			pos = (q: any, y: string, h: any, z = 1) => {
 				Object.assign(q.style, { left: fx + 'px', top: y + 'px', width: pw + 'px', height: h + 'px' });
 				const a = Math.round(pw * k * z),
 					b = Math.round(h * k * z);
@@ -579,14 +589,14 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			return t && t !== 'none' ? new DOMMatrixReadOnly(t).d : 1;
 		},
 		ALL = 1e6;
-	const show = (R, e) => {
+	const show = (R: number, e: any) => {
 		const key = (R >= ALL ? ALL : R.toFixed(1)) + '|' + e;
 		if (key === last) return;
 		last = key;
 		const { pw, ph, fy } = fig,
 			sb = R > 0 && R < ALL ? breath() : 1,
 			yc = ph - (ph - (heart()[1] - fy)) / sb,
-			arc = (g) => {
+			arc = (g: any) => {
 				g.setTransform(k, 0, 0, k, 0, 0);
 				g.beginPath();
 				g.ellipse(pw / 2, yc, R, R / sb, 0, 0, 7);
@@ -635,7 +645,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 		fc.globalAlpha = 1;
 	};
 	// light climbs the outline from the ground up while the weather streams in
-	const kindle = (t) => {
+	const kindle = (t: number) => {
 		const u = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2,
 			w = cv.width,
 			h = cv.height,
@@ -677,8 +687,8 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 		t.width = cv.width;
 		t.height = cv.height;
 		const q = t.getContext('2d');
-		if (tier) q.drawImage(halo, 0, 0);
-		q.drawImage(rev && !rev.part ? sil : col, 0, 0);
+		if (tier) q!.drawImage(halo, 0, 0);
+		q!.drawImage(rev && !rev.part ? sil : col, 0, 0);
 		g.clearRect(0, 0, wv.width, wv.height);
 		const st = Math.max(2, Math.round(2 * k));
 		for (let y = 0; y < wv.height; y += st) {
@@ -701,7 +711,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 		const [x, y] = heart();
 		return Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) + 20;
 	};
-	const draw = (now) => {
+	const draw = (now: number) => {
 		if (!fig || !sil) return;
 		const T = still.matches ? 9 : (now - t0) / 1000,
 			g = Math.min(1, T / 0.7),
@@ -737,7 +747,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 		}
 	};
 	// the same ring carried on through the world behind
-	const spreadTo = (q, lone) => {
+	const spreadTo = (q: any, lone?: any) => {
 			const prev = bg;
 			if (!lone) seat0(q, prev);
 			const [x, y] = heart();
@@ -745,7 +755,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			if (AR) {
 				if (!lone) AR.flip(true);
 				const mx = far() / (L.h * 0.841),
-					when_ = (v) => {
+					when_ = (v: number) => {
 						let a = 0,
 							b = 1;
 						for (let i = 0; i < 20; i++) {
@@ -759,13 +769,13 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 					lone
 				);
 				if (lone)
-					return (R, t) => {
+					return (R: number, t: number) => {
 						if (R < ALL) {
 							const [a, b] = AR.lean();
 							AR.ring((x + a * 16) * k, (y + b * 8) * k, R * k, t * 0.4);
 						}
 					};
-				return (R, t) => {
+				return (R: number, t: number) => {
 					if (R >= ALL) {
 						AR.done();
 						prev.remove();
@@ -777,7 +787,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 				};
 			}
 			q.plate.style.clipPath = 'circle(0px at 0 0)';
-			return (R) => {
+			return (R: number) => {
 				if (R >= ALL) {
 					q.plate.style.clipPath = '';
 					prev.remove();
@@ -786,15 +796,15 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 					q.plate.style.clipPath = `circle(${R / zz}px at ${L.x + (x - L.x) / zz}px ${L.sh + (y - L.sh) / zz}px)`;
 			};
 		},
-		seat0 = (q, prev) => {
+		seat0 = (q: any, prev: any) => {
 			now_ = q;
 			prev.after(q.plate);
 			bg = q.plate;
 		};
 	// the camera: 1 is the world as painted, more is closer. everything grows and shrinks about the figure's feet
-	let wd = null,
+	let wd: any = null,
 		flipped = false;
-	const zoom = (v) => {
+	const zoom = (v: number) => {
 			zz = v;
 			if (AR) AR.zoom(v);
 			else {
@@ -803,9 +813,9 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			}
 		},
 		// a Pokémon outgrowing its world: the camera draws back from the first moment of the change to the end of the ring, and the old world has scenery beyond its edges to show
-		cam = (c) => {
+		cam = (c: number) => {
 			const n = c / motion.stage.zoom,
-				to = (e, v) => {
+				to = (e: any, v: number) => {
 					e.style.transformOrigin = `${L.x}px ${L.sh}px`;
 					e.style.transform = v === 1 ? '' : `scale(${v})`;
 				};
@@ -827,7 +837,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 				wd = null;
 			}
 		},
-		pull = (w) => {
+		pull = (w: any) => {
 			const me = ++zt;
 			flipped = false;
 			unwide();
@@ -856,26 +866,26 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 				bg.before(w.plate);
 			}
 			cam(1);
-			run_(motion.stage.pull, (t) => {
+			run_(motion.stage.pull, (t: number) => {
 				if (me !== zt || leaving) return;
 				cam(motion.stage.zoom ** (t * t * (3 - 2 * t)));
 			}).then(() => {
 				if (me === zt && !dead && !leaving) cam(motion.stage.zoom);
 			});
 		};
-	const burst = (n) => ({ t: n, ms: motion.stage.ring, max: far(), spread: spreadTo(null, true) });
+	const burst = (n: any) => ({ t: n, ms: motion.stage.ring, max: far(), spread: spreadTo(null, true) });
 	// tier 3 flame: shapes are worked out in the background, then blended on every screen refresh
 	const FN = 36,
 		GW = 140,
 		mw = $('.flm', box),
 		mx = mw.getContext('2d');
-	let job_ = null,
+	let job_: any = null,
 		mix_ = null,
 		skip = 0,
 		cost = 0;
-	const flames = (f) =>
-		(f.fl ??= new Promise((ok) => {
-			const out = [],
+	const flames = (f: any) =>
+		(f.fl ??= new Promise<void>((ok) => {
+			const out: any = [],
 				end = () => ok(out);
 			const slow_ = () => {
 				const n = out.length;
@@ -902,7 +912,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 				slow_();
 			}
 		}));
-	const flick = (now) => {
+	const flick = (now: number) => {
 		if (!mx) return;
 		if (tier !== 3 || still.matches || !fig || !sil) {
 			if (job_) {
@@ -915,7 +925,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 		if (job_?.f !== fig) {
 			const me = { f: fig, g: null, t: 0 };
 			job_ = me;
-			flames(fig).then((g) => {
+			flames(fig).then((g: any) => {
 				if (job_ === me) {
 					me.g = g;
 					me.t = performance.now();
@@ -949,12 +959,12 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			for (let n = 0; n < N; n++) G[n] = a[n] * w[0] + b[n] * w[1] + c[n] * w[2] + d[n] * w[3];
 			mx.globalAlpha = al * [0.24, 0.4][l];
 			mx.fillStyle = FC[l];
-			mx.fill(outline(G, GW, GW, 0, (x, y) => [x * 5 - 94, y * 5 - 124]));
+			mx.fill(outline(G, GW, GW, 0, (x: number, y: number) => [x * 5 - 94, y * 5 - 124]));
 		}
 		cost += (performance.now() - q0 - cost) * 0.1;
 	};
 	// Dynamax: storm clouds turn above the figure
-	const storm = (on) => {
+	const storm = (on: boolean) => {
 		const q = $('.storm', box);
 		if (!on) {
 			if (q.firstChild) {
@@ -971,7 +981,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 		q.classList.remove('up');
 		q.style.setProperty('--c1', mix2(mid, neon, 0.12));
 		q.style.setProperty('--c2', mix2(ground, neon, 0.62));
-		const cloud = (s, n) => {
+		const cloud = (s: number, n: number) => {
 			let d = '',
 				z = s;
 			const R = () => (z = (z * 16807) % 2147483647) / 2147483647;
@@ -986,7 +996,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 		q.innerHTML = cloud(77, 16) + cloud(431, 13);
 	};
 	// a few quiet twinkles around a shiny
-	const shine = (on) => {
+	const shine = (on: any) => {
 		const q = $('.spk', box);
 		q.innerHTML =
 			on && fig
@@ -997,7 +1007,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 					).join('')
 				: '';
 	};
-	const tick = (n) => {
+	const tick = (n: number) => {
 		if (dead) return;
 		raf = 0;
 		if (leaving) {
@@ -1042,7 +1052,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 	});
 	io.observe(box);
 	if (from) raf = requestAnimationFrame(tick);
-	let rt;
+	let rt: any;
 	const ro = new ResizeObserver(() => {
 		clearTimeout(rt);
 		rt = setTimeout(() => {
@@ -1060,7 +1070,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 	});
 	ro.observe(box);
 	// four-pointed sparkles, as in the games
-	const star = (x, y, z) => {
+	const star = (x: number, y: number, z: number) => {
 		mc.beginPath();
 		for (let i = 0; i < 8; i++) {
 			const a = (i * Math.PI) / 4,
@@ -1070,10 +1080,10 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 		mc.closePath();
 		mc.fill();
 	};
-	const run_ = (ms, fn) =>
-		new Promise((ok) => {
+	const run_ = (ms: number, fn: any) =>
+		new Promise<void>((ok) => {
 			const a = performance.now();
-			const f = (n) => {
+			const f = (n: number) => {
 				if (dead) return ok();
 				const t = Math.min(1, Math.max(0, (n - a) / ms));
 				fn(t);
@@ -1091,7 +1101,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			mv.height = Math.round(L.sh * 1.02 * k);
 			mv.style.height = L.sh * 1.02 + 'px';
 		};
-	const morph = (a, f, K, n0, s0) => {
+	const morph = (a: any, f: any, K: any, n0: any, s0: any) => {
 		f.s = K.s;
 		const c = [neon, soft],
 			st = Math.max(5, L.h / 170),
@@ -1099,7 +1109,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			gh = Math.ceil(Math.max((a.y1 - a.y0) * a.s, (f.y1 - f.y0) * f.s) / st + 26),
 			X0 = L.x - (gw * st) / 2,
 			Y0 = L.sh - (gh - 7) * st;
-		const grid = (q) => {
+		const grid = (q: any) => {
 				const g = new Float32Array(gw * gh).fill(99);
 				for (let y = 1; y < gh - 1; y++)
 					for (let x = 1; x < gw - 1; x++) {
@@ -1123,9 +1133,9 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			A = grid(a),
 			B = grid(f),
 			G = new Float32Array(gw * gh),
-			X = (x, y) => [X0 + x * st, Y0 + y * st],
+			X = (x: number, y: number) => [X0 + x * st, Y0 + y * st],
 			cy = L.sh - L.mh * 0.5;
-		return (t) => {
+		return (t: number) => {
 			const z = Math.min(1, Math.max(0, (t - 0.78) / 0.2)),
 				fin = z * z * (3 - 2 * z),
 				m = Math.min(1, Math.max(0, (t - 0.16) / 0.66)),
@@ -1177,13 +1187,13 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 		};
 	};
 	const grab = () => [neon, soft, ground, world, mid, type, giant, L],
-		lend = (a) => {
+		lend = (a: any[]) => {
 			[neon, soft, ground, world, mid, type, giant, L] = a;
 		},
-		prepare = (id, look, flip, sh, ty, tr, gi) => {
+		prepare = (id: string, look: any, flip: number, sh: any, ty: any, tr: any, gi: any) => {
 			const key = [id, !!sh, !!gi, W, H, innerHeight].join();
 			if (ready_?.key === key) return ready_.p;
-			const job = (ready_ = { key });
+			const job: any = (ready_ = { key });
 			job.p = (async () => {
 				const f0 = await make(id, flip, sh);
 				if (!f0 || dead) return null;
@@ -1196,7 +1206,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 				type = ty;
 				const ctx = grab();
 				lend(o);
-				const under = (fn, c_ = ctx) => {
+				const under = (fn: any, c_ = ctx) => {
 					const o = grab();
 					lend(c_);
 					try {
@@ -1229,7 +1239,17 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			})();
 			return job.p;
 		};
-	const change = async (id, look, flip, sh, ty, big, tr, gi, turn) => {
+	const change = async (
+		id: any,
+		look: any,
+		flip: any,
+		sh: any,
+		ty: any,
+		big: any,
+		tr: any,
+		gi: number,
+		turn: any
+	) => {
 		if (busy || dead) return false;
 		busy = true;
 		for (
@@ -1274,8 +1294,8 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			busy = false;
 			return true;
 		}
-		const go = (o, h) =>
-			new Promise((done) => {
+		const go = (o: any, h: any) =>
+			new Promise<void>((done) => {
 				tier = tr;
 				flamec();
 				shine(sh);
@@ -1311,7 +1331,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 				q.style.transition = 'opacity .16s';
 			});
 			let hid = false;
-			await run_(motion.stage.morph, (t) => {
+			await run_(motion.stage.morph, (t: number) => {
 				step(t);
 				if (shrink) zoom(motion.stage.zoom ** -(t * t * (3 - 2 * t)));
 				mv.style.transform = `scaleY(${1 + (b0 - 1) * (1 - Math.min(1, t * 2.5))})`;
@@ -1324,7 +1344,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			parts.forEach((q) => {
 				q.style.transition = 'none';
 			});
-			cv.getAnimations?.().forEach((z) => (z.currentTime = 0));
+			cv.getAnimations?.().forEach((z: any) => (z.currentTime = 0));
 			cv.style.opacity = fv.style.opacity = wv.style.opacity = '';
 			const d = go(K.white, null);
 			wipe();
@@ -1341,7 +1361,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 				d = go(a.col.width === K.col.width && a.col.height === K.col.height ? a.col : null, a.halo);
 			await Promise.all([
 				d,
-				run_(sh ? 1000 : 420, (t) => {
+				run_(sh ? 1000 : 420, (t: number) => {
 					wipe();
 					for (const q of R) {
 						const u = Math.min(1, Math.max(0, (t - q.d) / 0.36)),
@@ -1372,7 +1392,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 		c.drawImage(sil, 0, 0);
 		last = '';
 	};
-	const reveal = (d) => {
+	const reveal = (d: number) => {
 		t0 = performance.now();
 		last = '';
 		box.classList.add('lit');
@@ -1384,7 +1404,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 		}
 		gat = { t: t0 + d, ms: motion.stage.gather };
 	};
-	const diag = (p, dir) => {
+	const diag = (p: number, dir: number) => {
 		const sl = H * 0.24,
 			x = dir > 0 ? W + sl - p * (W + 2 * sl) : -sl + p * (W + 2 * sl);
 		return [x + sl * 0.5 * 1, x - sl * 0.5];
@@ -1428,12 +1448,12 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			AR.flip(true);
 			const s0 = performance.now(),
 				dir = from.dir;
-			await new Promise((done) => {
-				const poly = (x0, x1, ox, oy, neu) => {
+			await new Promise<void>((done) => {
+				const poly = (x0: number, x1: number, ox: number, oy: number, neu: boolean) => {
 					const e = dir > 0 === neu ? W + 400 : -400;
 					return `polygon(${x0 - ox}px ${-oy}px,${e - ox}px ${-oy}px,${e - ox}px ${H - oy}px,${x1 - ox}px ${H - oy}px)`;
 				};
-				trans = (n) => {
+				trans = (n: number) => {
 					const t = Math.min(1, Math.max(0, (n - s0) / motion.stage.wipe)),
 						p = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2,
 						[a, b] = diag(p, dir);
@@ -1497,8 +1517,9 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 	return {
 		pulse: () => AR?.pulse(),
 		change,
-		prep: (id, look, flip, sh, ty, big, tr, gi) => {
-			if (!busy && !dead && !leaving) prepare(id, look, flip, sh, ty, tr, gi).catch((e) => console.warn(e));
+		prep: (id: any, look: any, flip: any, sh: any, ty: any, big: any, tr: any, gi: any) => {
+			if (!busy && !dead && !leaving)
+				prepare(id, look, flip, sh, ty, tr, gi).catch((e: any) => console.warn(e));
 		},
 		prepared: () => !!ready_,
 		calm: () => !!fig && !busy && !rev && !trans && !gat,
@@ -1518,7 +1539,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			ro.disconnect();
 		},
 		// hand the living background, and a picture of this Pokémon, to the next page
-		give: (wipe, dir) => {
+		give: (wipe: any, dir: any) => {
 			if (trans) trans(1e15);
 			if (gat) {
 				gat = null;
@@ -1544,7 +1565,7 @@ export function stage(root, { P, C, flip, type, shiny, tier, from }) {
 			io.disconnect();
 			ro.disconnect();
 			const A = AR,
-				o = {
+				o: any = {
 					AR: A,
 					wipe,
 					dir,

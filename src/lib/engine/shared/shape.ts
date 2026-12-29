@@ -1,13 +1,11 @@
-// @ts-nocheck
-
-export function outline(...a) {
-	return smooth(trace(...a));
+export function outline(...a: any) {
+	return smooth((trace as any)(...a));
 }
 
-export function trace(g, w, h, lv, X) {
+export function trace(g: any, w: any, h: any, lv: any, X: any) {
 	const next = new Map(),
 		pt = new Map(),
-		P = (id, x0, y0, x1, y1) => {
+		P = (id: number, x0: number, y0: number, x1: number, y1: number) => {
 			if (!pt.has(id)) {
 				const a = g[y0 * w + x0],
 					b = g[y1 * w + x1],
@@ -19,17 +17,17 @@ export function trace(g, w, h, lv, X) {
 	for (let y = 0; y < h - 1; y++)
 		for (let x = 0; x < w - 1; x++) {
 			const i = y * w + x,
-				a = g[i] < lv,
-				b = g[i + 1] < lv,
-				c = g[i + w + 1] < lv,
-				d = g[i + w] < lv,
+				a: any = g[i] < lv,
+				b: any = g[i + 1] < lv,
+				c: any = g[i + w + 1] < lv,
+				d: any = g[i + w] < lv,
 				k = a * 8 + b * 4 + c * 2 + d;
 			if (!k || k === 15) continue;
 			const T = () => P(i * 2, x, y, x + 1, y),
 				B = () => P((i + w) * 2, x, y + 1, x + 1, y + 1),
 				L = () => P(i * 2 + 1, x, y, x, y + 1),
 				R = () => P((i + 1) * 2 + 1, x + 1, y, x + 1, y + 1),
-				s = (p, q) => next.set(p, q);
+				s = (p: any, q: any) => next.set(p, q);
 			if (k === 8) s(L(), T());
 			else if (k === 4) s(T(), R());
 			else if (k === 2) s(R(), B());
@@ -67,43 +65,44 @@ export function trace(g, w, h, lv, X) {
 	return out;
 }
 
-export function smooth(Ls) {
+export function smooth(Ls: any[]) {
 	const path = new Path2D();
 	for (const L of Ls) {
-		const m = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2],
+		const m = (p: any[], q: any[]) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2],
 			s = m(L[L.length - 1], L[0]);
-		path.moveTo(...s);
-		L.forEach((p, i) => path.quadraticCurveTo(...p, ...m(p, L[(i + 1) % L.length])));
+		(path.moveTo as any)(...s);
+		L.forEach((p: any, i: number) => (path.quadraticCurveTo as any)(...p, ...m(p, L[(i + 1) % L.length])));
 		path.closePath();
 	}
 	return path;
 }
 
-export const unhalf = (h) => {
+export const unhalf = (h: number) => {
 	const s = h & 0x8000 ? -1 : 1,
 		e = (h >> 10) & 31,
 		f = h & 1023;
 	return s * (e ? 2 ** (e - 15) * (1 + f / 1024) : f * 2 ** -24);
 };
 
-export function flameGrid(D, ph, gw) {
+export function flameGrid(D: any, ph: number, gw: number) {
 	const st = 5,
 		gh = gw,
 		A = [0, 1, 2].map(() => new Float32Array(gw * gh).fill(90)),
-		fr = (v) => v - Math.floor(v),
-		vn = (x, y, py, s) => {
+		fr = (v: number) => v - Math.floor(v),
+		vn = (x: number, y: number, py: number, s: number) => {
 			const i = Math.floor(x),
 				j = Math.floor(y),
 				f = x - i,
 				q = y - j,
 				u = f * f * (3 - 2 * f),
 				v = q * q * (3 - 2 * q),
-				h = (a, b) => fr(Math.sin(a * 127.1 + (((b % py) + py) % py) * 311.7 + s) * 43758.5453);
+				h = (a: number, b: number) =>
+					fr(Math.sin(a * 127.1 + (((b % py) + py) % py) * 311.7 + s) * 43758.5453);
 			return (
 				(h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v
 			);
 		},
-		sd = (x, y) => {
+		sd = (x: number, y: number) => {
 			const X = Math.min(382.9, Math.max(0, (x + 128) / 2)),
 				Y = Math.min(382.9, Math.max(0, (y + 128) / 2)),
 				i = X | 0,

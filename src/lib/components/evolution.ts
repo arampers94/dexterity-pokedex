@@ -1,6 +1,4 @@
-// @ts-nocheck
-
-export function evo9Esc(t) {
+export function evo9Esc(t: string) {
 	return String(t ?? '')
 		.replace(/&/g, '&amp;')
 		.replace(/</g, '&lt;')
@@ -8,12 +6,12 @@ export function evo9Esc(t) {
 		.replace(/"/g, '&quot;');
 }
 
-export function evo9Slug(t) {
+export function evo9Slug(t: any) {
 	return (t && t.name) || '';
 }
 
-export function evo9Words(t) {
-	var i = {
+export function evo9Words(t: string) {
+	var i: any = {
 		'kings-rock': 'King’s Rock',
 		'up-grade': 'Up-Grade',
 		'leaders-crest': 'Leader’s Crest',
@@ -29,70 +27,74 @@ export function evo9Words(t) {
 		i[t] ||
 		t
 			.split('-')
-			.map(function (e) {
+			.map(function (e: string) {
 				return e.charAt(0).toUpperCase() + e.slice(1);
 			})
 			.join(' ')
 	);
 }
 
-export function evo9An(t) {
+export function evo9An(t: string) {
 	return (/^[AEIOU]/.test(t) ? 'an ' : 'a ') + t;
 }
 
-export function evo9Game(t) {
+export function evo9Game(t: any) {
 	return (
-		{
-			'legends-arceus': 'Legends: Arceus',
-			'legends-za': 'Legends: Z-A',
-			'scarlet-violet': 'Scarlet and Violet',
-			'sword-shield': 'Sword and Shield',
-			'the-isle-of-armor': 'The Isle of Armor',
-			'x-y': 'X and Y',
-			'sun-moon': 'Sun and Moon',
-			'ultra-sun-ultra-moon': 'Ultra Sun and Moon',
-			'black-white': 'Black and White',
-			'diamond-pearl': 'Diamond and Pearl',
-			'brilliant-diamond-shining-pearl': 'Diamond and Pearl remakes',
-			'omega-ruby-alpha-sapphire': 'Ruby and Sapphire remakes',
-			'ruby-sapphire': 'Ruby and Sapphire',
-			'gold-silver': 'Gold and Silver',
-			'red-blue': 'Red and Blue',
-			'lets-go-pikachu-lets-go-eevee': 'Let’s Go'
-		}[t] || evo9Words(t || '')
+		(
+			{
+				'legends-arceus': 'Legends: Arceus',
+				'legends-za': 'Legends: Z-A',
+				'scarlet-violet': 'Scarlet and Violet',
+				'sword-shield': 'Sword and Shield',
+				'the-isle-of-armor': 'The Isle of Armor',
+				'x-y': 'X and Y',
+				'sun-moon': 'Sun and Moon',
+				'ultra-sun-ultra-moon': 'Ultra Sun and Moon',
+				'black-white': 'Black and White',
+				'diamond-pearl': 'Diamond and Pearl',
+				'brilliant-diamond-shining-pearl': 'Diamond and Pearl remakes',
+				'omega-ruby-alpha-sapphire': 'Ruby and Sapphire remakes',
+				'ruby-sapphire': 'Ruby and Sapphire',
+				'gold-silver': 'Gold and Silver',
+				'red-blue': 'Red and Blue',
+				'lets-go-pikachu-lets-go-eevee': 'Let’s Go'
+			} as any
+		)[t] || evo9Words(t || '')
 	);
 }
 
-export function evo9Region(t) {
+export function evo9Region(t: any) {
 	var i = /alola|galar|hisui|paldea/.exec(t || '');
 	return i ? i[0] : '';
 }
 
-export function evo9Adj(t) {
+export function evo9Adj(t: string) {
 	return { alola: 'Alolan', galar: 'Galarian', hisui: 'Hisuian', paldea: 'Paldean' }[t] || '';
 }
 
-export function evo9MoveType(t) {
+export function evo9MoveType(t: any) {
 	return (
-		{
-			'twin-beam': 'psychic',
-			'hyper-drill': 'normal',
-			'barb-barrage': 'poison',
-			'ancient-power': 'rock',
-			stomp: 'normal',
-			'dragon-pulse': 'dragon',
-			'dragon-cheer': 'dragon',
-			taunt: 'dark',
-			rollout: 'rock',
-			mimic: 'normal',
-			'double-hit': 'normal',
-			'psyshield-bash': 'psychic',
-			'rage-fist': 'ghost'
-		}[t] || 'normal'
+		(
+			{
+				'twin-beam': 'psychic',
+				'hyper-drill': 'normal',
+				'barb-barrage': 'poison',
+				'ancient-power': 'rock',
+				stomp: 'normal',
+				'dragon-pulse': 'dragon',
+				'dragon-cheer': 'dragon',
+				taunt: 'dark',
+				rollout: 'rock',
+				mimic: 'normal',
+				'double-hit': 'normal',
+				'psyshield-bash': 'psychic',
+				'rage-fist': 'ghost'
+			} as any
+		)[t] || 'normal'
 	);
 }
 
-export function evo9Place(t) {
+export function evo9Place(t: string) {
 	return /coronet|chargestone|kalos-route-13|blush|poni|mauville/.test(t)
 		? 'magnet'
 		: /eterna|pinwheel|kalos-route-20|petalburg|lush/.test(t)
@@ -106,14 +108,14 @@ export function evo9Place(t) {
 						: '';
 }
 
-export function evo9Read(t) {
+export function evo9Read(t: any) {
 	var i = evo9Place(evo9Slug(t.location)),
 		e = evo9Slug(t.required_pokemon_form),
 		r = evo9Slug(t.evolved_pokemon_form),
 		c = t.condition_expression;
 	(t.near_special_rock && i === 'peak' && (i = 'ice'),
 		t.near_special_rock && i !== 'moss' && i !== 'ice' && (i = 'moss'));
-	var a = {
+	var a: any = {
 		t: evo9Slug(t.trigger),
 		def: t.is_default !== !1,
 		vg: evo9Slug(t.version_group),
@@ -206,7 +208,7 @@ export function evo9Read(t) {
 	);
 }
 
-export function evo9Fits(t, i) {
+export function evo9Fits(t: any, i: any) {
 	var e = ((i && i.name) || '').toLowerCase(),
 		r = ((i && i.from) || '').toLowerCase(),
 		c = evo9Region(e);
@@ -214,12 +216,12 @@ export function evo9Fits(t, i) {
 	if (evo9Region(r) && evo9Region(t.req) === evo9Region(r)) return 2;
 	if (t.out && !t.form) {
 		var a = t.out.split('-'),
-			f = a.slice(1).filter(function (o) {
+			f = a.slice(1).filter(function (o: string) {
 				return !/^(strike|form|of|family|cream|sweet)$/.test(o);
 			});
 		if (
 			f.length &&
-			f.every(function (o) {
+			f.every(function (o: string) {
 				return new RegExp('(^|[^a-z])' + o + '([^a-z]|$)').test(e);
 			})
 		)
@@ -228,46 +230,46 @@ export function evo9Fits(t, i) {
 	return t.form ? 0 : 1;
 }
 
-export function evo9Pick(t, i) {
-	var e = (t || []).map(evo9Read).filter(function (s) {
+export function evo9Pick(t: any, i: any) {
+	var e = (t || []).map(evo9Read).filter(function (s: any) {
 		return s.t && s.held !== 'meteorite';
 	});
 	if (!e.length) return null;
 	var r = 0;
-	e.forEach(function (s) {
+	e.forEach(function (s: any) {
 		((s.fit = evo9Fits(s, i)), (r = Math.max(r, s.fit)));
 	});
-	var c = e.filter(function (s) {
+	var c = e.filter(function (s: any) {
 			return s.fit === r;
 		}),
-		a = c.filter(function (s) {
+		a = c.filter(function (s: any) {
 			return s.def;
 		}),
 		f = a.length ? a : c,
 		o = f[0],
-		d = f.filter(function (s) {
+		d = f.filter(function (s: any) {
 			return s.form === o.form;
 		}),
-		p = (r === 2 ? c : e).filter(function (s) {
+		p = (r === 2 ? c : e).filter(function (s: any) {
 			return s !== o;
 		}),
-		h = {};
-	(d.forEach(function (s) {
+		h: any = {};
+	(d.forEach(function (s: any) {
 		h[s.sex] = 1;
 	}),
 		(o.both = !!(h[1] && h[2])),
 		(o.forms = d.length));
-	var g = {};
-	(d.forEach(function (s) {
+	var g: any = {};
+	(d.forEach(function (s: any) {
 		g[s.item || s.time || (s.nat && s.nat[0]) || s.pct || ''] = s;
 	}),
 		(o.kinds = Object.keys(g).map(function (s) {
 			return g[s];
 		})));
-	var L = [],
-		l = {};
+	var L: any[] = [],
+		l: any = {};
 	return (
-		p.forEach(function (s) {
+		p.forEach(function (s: any) {
 			var y = s.form && s.form !== o.form,
 				w = s.key + (y ? s.form : '');
 			if (
@@ -288,16 +290,16 @@ export function evo9Pick(t, i) {
 	);
 }
 
-export function evo9When(t) {
-	return { day: 'by day', night: 'at night', dusk: 'at dusk', 'full-moon': 'at full moon' }[t] || '';
+export function evo9When(t: any) {
+	return ({ day: 'by day', night: 'at night', dusk: 'at dusk', 'full-moon': 'at full moon' } as any)[t] || '';
 }
 
-export function evo9Label(t, i) {
+export function evo9Label(t: any[], i: any) {
 	var e = evo9Pick(t, i);
 	return e ? evo9Name(e.m, !0) : i && /^manaphy$/i.test(i.name || '') ? 'Related by breeding' : '';
 }
 
-export function evo9Name(t, i) {
+export function evo9Name(t: any, i?: any) {
 	var e = t.lv ? 'Level ' + t.lv : '',
 		r = evo9When(t.time),
 		c = i && t.kinds && t.kinds.length > 1;
@@ -396,7 +398,7 @@ export function evo9Name(t, i) {
 																																					: e || 'Level up';
 }
 
-export function evo9Short(t, i) {
+export function evo9Short(t: any, i: any) {
 	var e = evo9When(t.time),
 		r = t.item && evo9Words(t.item);
 	return t.local && t.key === i.key
@@ -456,7 +458,7 @@ export function evo9Short(t, i) {
 																'.';
 }
 
-export function evo9Say(t, i) {
+export function evo9Say(t: any, i: any) {
 	var e = t.m,
 		r = e.lv,
 		c = evo9Region(e.req),
@@ -469,19 +471,24 @@ export function evo9Say(t, i) {
 		(a = evo9Adj(c) + ' ' + a),
 		/white-striped/.test(e.req) && !/white/i.test(a) && (a = 'White-Striped ' + a));
 	var d =
-			{ day: ' during the day', night: ' at night', dusk: ' at dusk', 'full-moon': ' under a full moon' }[
-				e.time
-			] || '',
+			(
+				{
+					day: ' during the day',
+					night: ' at night',
+					dusk: ' at dusk',
+					'full-moon': ' under a full moon'
+				} as any
+			)[e.time] || '',
 		p = e.time === 'full-moon' ? 'full' : e.time,
 		h = 'Raise ' + a + ' to level ' + r + ' or higher',
 		g = evo9Words(e.item || e.held),
 		L = 'Friendship grows as you travel and battle together.';
-	function l(v, x, H, Z) {
+	function l(v: string, x: string, H: string, Z: any[]) {
 		return { h: v, a: x, b: H || '', s: Z };
 	}
 	if (e.t === 'use-item') {
 		var s = o
-				? e.kinds.map(function (v) {
+				? e.kinds.map(function (v: any) {
 						return evo9Words(v.item);
 					})
 				: null,
@@ -497,7 +504,7 @@ export function evo9Say(t, i) {
 				'The choice is permanent.',
 				[
 					'items',
-					e.kinds.map(function (v) {
+					e.kinds.map(function (v: any) {
 						return v.item;
 					})
 				]
@@ -517,7 +524,7 @@ export function evo9Say(t, i) {
 				o
 					? [
 							'items',
-							e.kinds.map(function (v) {
+							e.kinds.map(function (v: any) {
 								return v.item;
 							})
 						]
@@ -540,7 +547,7 @@ export function evo9Say(t, i) {
 				o
 					? [
 							'items',
-							e.kinds.map(function (v) {
+							e.kinds.map(function (v: any) {
 								return v.item;
 							})
 						]
@@ -555,7 +562,7 @@ export function evo9Say(t, i) {
 					e.time === 'full-moon'
 						? 'Any other phase of the moon will not work.'
 						: 'The item does nothing at any other time of day.'));
-		var n = t.alts.filter(function (v) {
+		var n = t.alts.filter(function (v: any) {
 			return /moss|ice|magnet|peak/.test(v.place);
 		})[0];
 		return l(
@@ -860,7 +867,7 @@ export function evo9Say(t, i) {
 			: c
 				? l('Level ' + r, h + '.', 'Only the ' + evo9Adj(c) + ' form can become ' + f + '.', ['region'])
 				: l('Level ' + r, h + '.', '', [
-						t.alts.some(function (v) {
+						t.alts.some(function (v: any) {
 							return v.reg && v.out;
 						})
 							? 'region'
@@ -869,17 +876,17 @@ export function evo9Say(t, i) {
 					]);
 }
 
-export function evo9Tip(t, i) {
+export function evo9Tip(t: any[], i: any) {
 	i = i || {};
-	var e = evo9Pick(t, i),
+	var e: any = evo9Pick(t, i),
 		r;
 	if (e) {
 		var c =
 			evo9Region(e.m.req) &&
-			!e.m.kinds.some(function (f) {
-				return f.form !== e.m.form;
+			!e.m.kinds.some(function (f: any) {
+				return f.form !== e!.m.form;
 			}) &&
-			!t.some(function (f) {
+			!t.some(function (f: any) {
 				return !evo9Read(f).form;
 			});
 		if (e.m.plain && !e.alts.length && !(e.m.reg && e.m.out) && !c) return '';
@@ -894,15 +901,15 @@ export function evo9Tip(t, i) {
 		}),
 			(e = { alts: [] }));
 	}
-	var a = e.alts
-		.map(function (f) {
+	var a = e!.alts
+		.map(function (f: any) {
 			var o = f.local
 				? evo9Adj(f.form) + ' form'
 				: f.games.length > 2
 					? 'Older games'
 					: f.games.map(evo9Game).join(', ');
 			return (
-				'<div class="et-alt"><dt>' + evo9Esc(o) + '</dt><dd>' + evo9Esc(evo9Short(f, e.m)) + '</dd></div>'
+				'<div class="et-alt"><dt>' + evo9Esc(o) + '</dt><dd>' + evo9Esc(evo9Short(f, e!.m)) + '</dd></div>'
 			);
 		})
 		.join('');
@@ -920,16 +927,15 @@ export function evo9Tip(t, i) {
 	);
 }
 
-export function evo9Id() {
-	return ((evo9Id.n = (evo9Id.n || 0) + 1), 'et' + evo9Id.n + 'x');
-}
+let ids = 0;
+export const evo9Id = () => 'et' + ++ids + 'x';
 
-export function evo9Rnd(t) {
+export function evo9Rnd(t: number) {
 	var i = Math.sin(t * 12.9898 + 4.1) * 43758.5453;
 	return i - Math.floor(i);
 }
 
-export function evo9At(t, i, e, r, c) {
+export function evo9At(t: any, i: any, e: string, r?: any, c?: any) {
 	return (
 		'<g~otranslate(' +
 		t +
@@ -944,7 +950,7 @@ export function evo9At(t, i, e, r, c) {
 	);
 }
 
-export function evo9G(t, i, e, r) {
+export function evo9G(t: string, i: string, e?: any, r?: any) {
 	return (
 		'<g class="' +
 		t +
@@ -961,12 +967,12 @@ export function evo9G(t, i, e, r) {
 	);
 }
 
-export function evo9Rep(t, i) {
+export function evo9Rep(t: number, i: any) {
 	for (var e = '', r = 0; r < t; r++) e += i(r);
 	return e;
 }
 
-export function evo9Lin(t, i, e) {
+export function evo9Lin(t: string, i: any, e?: any) {
 	return (
 		'<linearGradient id="' +
 		t +
@@ -980,7 +986,7 @@ export function evo9Lin(t, i, e) {
 	);
 }
 
-export function evo9Rad(t, i, e) {
+export function evo9Rad(t: string, i: any[], e?: any) {
 	return (
 		'<radialGradient id="' +
 		t +
@@ -992,9 +998,9 @@ export function evo9Rad(t, i, e) {
 	);
 }
 
-export function evo9Stops(t) {
+export function evo9Stops(t: any[]) {
 	return t
-		.map(function (i) {
+		.map(function (i: string[]) {
 			return (
 				'<stop offset="' +
 				i[0] +
@@ -1007,7 +1013,7 @@ export function evo9Stops(t) {
 		.join('');
 }
 
-export function evo9Spark(t, i, e, r) {
+export function evo9Spark(t: number, i: number, e: number, r: number) {
 	return evo9At(t, i, evo9G('et-spark', '<path~g d="M0-6Q.7-.7 6 0Q.7.7 0 6Q-.7.7-6 0Q-.7-.7 0-6Z"/>', r), e);
 }
 
@@ -1015,7 +1021,7 @@ export function evo9Heart() {
 	return 'M0 11C-15 1-13-10-6-10C-2.6-10 0-7.8 0-5.4C0-7.8 2.6-10 6-10C13-10 15 1 0 11Z';
 }
 
-export function evo9Pad(t, i) {
+export function evo9Pad(t: string, i?: any) {
 	return (
 		'~n-31" y="-19" width="62" height="38" rx="10" fill="#0c1430" stroke="rgba(255,255,255,.55)"~c1.2"/>~n-16" y="-13.5" width="32" height="27" rx="3"~h' +
 		t +
@@ -1025,7 +1031,7 @@ export function evo9Pad(t, i) {
 	);
 }
 
-export function evo9Sym(t, i, e, r, c, a) {
+export function evo9Sym(t: any, i: any, e: any, r: any, c: any, a?: any) {
 	var f = (t.sym && t.sym(i)) || '';
 	return (
 		f && f.indexOf('<svg') < 0 && (f = '<svg viewBox="0 0 24 24" fill="currentColor">' + f + '</svg>'),
@@ -1045,7 +1051,7 @@ export function evo9Sym(t, i, e, r, c, a) {
 	);
 }
 
-export function evo9Img(t, i, e, r, c, a, f) {
+export function evo9Img(t: any, i: string, e: any, r: any, c: number, a: string, f?: any) {
 	var o = /armor$|augurite|coin$|crest|alloy|teacup|scroll|syrupy/.test(i),
 		d = /-pot$|-sweet$|galarica|tart-|^sweet-/.test(i),
 		p = o ? 80 : /cord|peat/.test(i) || d || i === 'meltan-candy' ? 128 : 120;
@@ -1073,7 +1079,7 @@ export function evo9Img(t, i, e, r, c, a, f) {
 	);
 }
 
-export function evo9Hills(t, i, e) {
+export function evo9Hills(t: string, i: string, e: string) {
 	return (
 		'~l' +
 		t +
@@ -1085,7 +1091,7 @@ export function evo9Hills(t, i, e) {
 	);
 }
 
-export function evo9Sky(t, i, e) {
+export function evo9Sky(t: string, i: string, e?: any) {
 	var r = '',
 		c = '',
 		a = e ? 254 : 160,
@@ -1126,7 +1132,7 @@ export function evo9Sky(t, i, e) {
 							'g)"/>' +
 							evo9G(
 								'et-rot',
-								evo9Rep(12, function (d) {
+								evo9Rep(12, function (d: number) {
 									return '~k0 0L-7-130L7-130Z"~h' + i + 'w)"~orotate(' + d * 30 + ')"/>';
 								})
 							) +
@@ -1171,7 +1177,7 @@ export function evo9Sky(t, i, e) {
 				84
 			)),
 			(c =
-				evo9Rep(34, function (d) {
+				evo9Rep(34, function (d: number) {
 					var p = '~i' + (0.5 + evo9Rnd(d + 9) * 0.9).toFixed(2) + '"~g/>';
 					return evo9At(
 						(evo9Rnd(d) * 320).toFixed(1),
@@ -1224,7 +1230,7 @@ export function evo9Sky(t, i, e) {
 				96
 			)),
 			(c =
-				evo9Rep(12, function (d) {
+				evo9Rep(12, function (d: number) {
 					return evo9At(
 						(evo9Rnd(d + 20) * 320).toFixed(1),
 						(evo9Rnd(d + 70) * 38).toFixed(1),
@@ -1245,8 +1251,8 @@ export function evo9Sky(t, i, e) {
 				'~p' +
 				evo9Hills('#6b2c63', '#3a1a4c', '#120a26')));
 	else {
-		var o = function (d, p, h, g) {
-			return evo9Rep(p * 2, function (L) {
+		var o = function (d: number, p: number, h: any, g?: any) {
+			return evo9Rep(p * 2, function (L: number) {
 				var l = L % p,
 					s = evo9Rnd(l + d) * 350,
 					y = evo9Rnd(l + d + 31) * 132 + (L >= p ? 132 : 0);
@@ -1270,7 +1276,7 @@ export function evo9Sky(t, i, e) {
 				'~p<g stroke="#e6f5ff"~c1.5"~a~m.8">' +
 				evo9G('et-rain', o(90, 16, 17), 0, 0.72) +
 				'~p' +
-				evo9Rep(6, function (d) {
+				evo9Rep(6, function (d: number) {
 					return evo9At(
 						34 + d * 51,
 						112 + evo9Rnd(d) * 9,
@@ -1295,7 +1301,7 @@ export function evo9Sky(t, i, e) {
 	return ['<defs>' + r + '</defs><rect width="320" height="132"~h' + i + 'k)"/>', c];
 }
 
-export function evo9Dark(t, i) {
+export function evo9Dark(t: string, i?: any) {
 	var e = i || 'var(--neon,#6fb8ff)';
 	return [
 		'<defs>' +
@@ -1307,7 +1313,7 @@ export function evo9Dark(t, i) {
 			'</defs><rect width="320" height="132" fill="#060a1a"/><ellipse cx="160" cy="66" rx="190" ry="96"~h' +
 			t +
 			'a)"/>',
-		evo9Rep(14, function (r) {
+		evo9Rep(14, function (r: number) {
 			return evo9At(
 				(evo9Rnd(r + 7) * 320).toFixed(1),
 				(30 + evo9Rnd(r + 40) * 90).toFixed(1),
@@ -1317,7 +1323,7 @@ export function evo9Dark(t, i) {
 	];
 }
 
-export function evo9Rays(t, i, e) {
+export function evo9Rays(t: string, i: number, e: number) {
 	return (
 		'<defs>' +
 		evo9Rad(
@@ -1343,7 +1349,7 @@ export function evo9Rays(t, i, e) {
 			e,
 			evo9G(
 				'et-rot',
-				evo9Rep(9, function (r) {
+				evo9Rep(9, function (r: number) {
 					return (
 						'~k0 0L-' +
 						(8 + (r % 3) * 4) +
@@ -1361,7 +1367,7 @@ export function evo9Rays(t, i, e) {
 	);
 }
 
-export function evo9Num(t, i, e, r) {
+export function evo9Num(t: any, i: any, e: string, r: any) {
 	return (
 		'<text class="et-num" x="' +
 		t +
@@ -1375,7 +1381,7 @@ export function evo9Num(t, i, e, r) {
 	);
 }
 
-export function evo9Scene(t, i) {
+export function evo9Scene(t: any[], i: any) {
 	var e = evo9Id(),
 		r = t[0],
 		c = 'var(--neon,#6fb8ff)',
@@ -1383,12 +1389,12 @@ export function evo9Scene(t, i) {
 		f,
 		o = '',
 		d = '',
-		p = function (n) {
+		p = function (n: any) {
 			return (i.color && i.color(n)) || '#8fb7ff';
 		},
-		h,
+		h: any,
 		g = evo9Heart(),
-		L = function (n, u, m, k) {
+		L = function (n: string, u: string, m: any, k: any) {
 			return (
 				'<g~e stroke="' +
 				n +
@@ -1454,7 +1460,7 @@ export function evo9Scene(t, i) {
 					56
 				) +
 				'</defs>'),
-			t[1].forEach(function (n, u) {
+			t[1].forEach(function (n: string, u: number) {
 				var m = t[1].length,
 					k = 160 + (u - (m - 1) / 2) * (m > 2 ? 86 : 124);
 				((o += evo9At(
@@ -1464,7 +1470,7 @@ export function evo9Scene(t, i) {
 						'~i38" fill="rgba(5,10,28,.45)"~f~d.28"/>' +
 						evo9G('et-wave', '~i38"~e style="stroke:' + a + '"~c1.2"/>', u * 0.6 - 3)
 				)),
-					(d += evo9Img(i, n, k, 64, /-pot$/.test(n) ? 0.5 : (m > 2, 0.75), 'et-float', -u * 0.8)));
+					(d += evo9Img(i, n, k, 64, /-pot$/.test(n) ? 0.5 : 0.75, 'et-float', -u * 0.8)));
 			}));
 	else if (r === 'count')
 		((f = evo9Dark(e)),
@@ -1548,7 +1554,7 @@ export function evo9Scene(t, i) {
 				'c"><path d="' +
 				g +
 				'"/></clipPath></defs>' +
-				evo9Rep(9, function (n) {
+				evo9Rep(9, function (n: number) {
 					return evo9At(
 						h - 70 + n * 17.5,
 						104,
@@ -1586,7 +1592,7 @@ export function evo9Scene(t, i) {
 			(f = evo9Dark(e, h)),
 			(o =
 				evo9At(96, 64, evo9Disc(h, e, 34)) +
-				evo9Rep(4, function (n) {
+				evo9Rep(4, function (n: number) {
 					var u = n === 1,
 						m = 22 + n * 22;
 					return (
@@ -1632,7 +1638,7 @@ export function evo9Scene(t, i) {
 					104,
 					64,
 					evo9Disc(h, e, 30) +
-						evo9Rep(t[2], function (n) {
+						evo9Rep(t[2], function (n: number) {
 							return (
 								'<g~orotate(' +
 								(n * 360) / t[2] +
@@ -1700,7 +1706,7 @@ export function evo9Scene(t, i) {
 				'b)" d="M100 118L106 84L124 58L156 44L190 52L212 78L222 118Z"/>~l#1c2836"~m.55" d="M212 78L222 118H172L178 86L190 52Z"/><path~g~m.12" d="M106 84L124 58L140 76L130 118H100Z"/>~k140 76L178 86M140 76L130 118M178 86L172 118" stroke="#0f1a24"~d.5"/><g~h' +
 				e +
 				'm)">~k104 88L109 80L121 58Q138 46 157 42Q178 44 192 51L208 70Q213 80 205 79Q198 72 192 78Q186 85 180 76Q172 66 164 74Q156 86 148 78Q140 68 134 80Q128 94 121 88Q113 82 104 88Z"/>~k98 119Q100 106 110 109Q117 101 124 111Q133 108 136 119ZM186 119Q190 107 199 111Q208 103 214 111Q224 110 226 119Z"/>~p<g~c2.2"~a~e>~k127 60Q142 50 158 48M168 48Q180 50 187 55" stroke="#f0ffc8"~m.7"/>~k236 119Q236 104 228 98M238 119Q240 102 250 97M92 119Q92 108 84 102M94 119Q96 106 102 101" stroke="#8fd06a"/>~p~p' +
-				evo9Rep(14, function (n) {
+				evo9Rep(14, function (n: number) {
 					return evo9At(
 						(50 + evo9Rnd(n) * 220).toFixed(1),
 						(40 + evo9Rnd(n + 60) * 70).toFixed(1),
@@ -1750,7 +1756,7 @@ export function evo9Scene(t, i) {
 						')"><path~h' +
 						e +
 						'm)" d="M50 122L138 32L160 16L184 36L276 122Z"/>~l#17406f"~m.5" d="M160 16L184 36L276 122H176L190 84L170 62Z"/><path~g d="M160 16L184 36L212 62L194 58L184 70L172 54L160 68L148 54L134 66L128 56L112 58L138 32Z"/>~p~l#b4d9ee" d="M0 118C80 106 230 106 320 118V132H0Z"/>'),
-			(o += evo9Rep(22, function (n) {
+			(o += evo9Rep(22, function (n: number) {
 				return evo9At(
 					(evo9Rnd(n + 1) * 320).toFixed(1),
 					0,
@@ -1778,7 +1784,7 @@ export function evo9Scene(t, i) {
 				evo9At(
 					160 + y,
 					62,
-					evo9Rep(4, function (n) {
+					evo9Rep(4, function (n: number) {
 						var u = 26 + n * 22,
 							m = 58 + n * 34;
 						return evo9G(
@@ -1817,7 +1823,7 @@ export function evo9Scene(t, i) {
 		((h = t[1] ? p(t[1]) : '#fff'),
 			(f = evo9Dark(e, t[1] ? h : null)),
 			(o =
-				evo9Rep(6, function (n) {
+				evo9Rep(6, function (n: number) {
 					var u = 92 + (n % 3) * 68,
 						m = n < 3 ? 36 : 90,
 						k = n === 0,
@@ -1851,7 +1857,7 @@ export function evo9Scene(t, i) {
 			t[1] && (d = evo9Sym(i, t[1], 160, 90, 26, 'et-pulse')));
 	else if (r === 'scales') {
 		((f = evo9Dark(e)), (h = t[1] > 0 ? 'et-tl' : t[1] < 0 ? 'et-tr' : 'et-te'));
-		var b = function (n, u) {
+		var b = function (n: number, u: string) {
 			return evo9At(
 				n,
 				0,
@@ -1902,11 +1908,11 @@ export function evo9Scene(t, i) {
 						160,
 						64,
 						evo9G('et-pulse', '~i44" fill="rgba(255,190,220,.16)"/>') +
-							evo9Rep(3, function (n) {
+							evo9Rep(3, function (n: number) {
 								var u = 42 + n * 15;
 								return evo9G(
 									'et-rot et-fast' + (n % 2 ? ' et-lag' : ''),
-									evo9Rep(3, function (m) {
+									evo9Rep(3, function (m: number) {
 										return (
 											'<path~orotate(' +
 											(m * 120 + n * 34) +
@@ -2033,7 +2039,7 @@ export function evo9Scene(t, i) {
 										'<path~h' +
 										e +
 										'b)" d="M92 120L98 60C102 28 130 14 162 16C196 18 220 34 222 64L230 120H190L188 78C186 60 176 52 160 52C144 52 134 60 132 78L130 120Z"/>~k106 60C112 36 136 25 162 26" stroke="#ffd9a8"~c2.4"~a~e~m.6"/>~k116 84L104 88M204 60L214 72M150 36L156 48" stroke="#2b1b26"~c1.6"~a~m.7"/>~l#2a1a26" d="M0 118C80 108 240 108 320 118V132H0Z"/>' +
-										evo9Rep(10, function (n) {
+										evo9Rep(10, function (n: number) {
 											return evo9At(
 												(evo9Rnd(n) * 320).toFixed(1),
 												(70 + evo9Rnd(n + 60) * 46).toFixed(1),
@@ -2083,7 +2089,7 @@ export function evo9Scene(t, i) {
 													[166, 5]
 												]
 													.map(function (n) {
-														return evo9Rep(n[1], function (u) {
+														return evo9Rep(n[1], function (u: number) {
 															return evo9At(n[0] + (evo9Rnd(u + n[0]) - 0.5) * 4, 112 - u * 9, h);
 														});
 													})
@@ -2220,7 +2226,7 @@ export function evo9Scene(t, i) {
 															)))
 													: r === 'dots'
 														? ((f = evo9Dark(e)),
-															(o = evo9Rep(100, function (n) {
+															(o = evo9Rep(100, function (n: number) {
 																var u = 46 + (n % 20) * 12,
 																	m = 40 + Math.floor(n / 20) * 13;
 																return n === 53
@@ -2253,7 +2259,7 @@ export function evo9Scene(t, i) {
 																		'<g fill="#d64a94">~k-6 16L-22 66L-10 60L-2 70L8 20Z"/>~k6 16L22 66L10 60L2 70L-8 20Z" fill="#ff86c4"/>~p' +
 																			evo9G(
 																				'et-rot',
-																				evo9Rep(12, function (n) {
+																				evo9Rep(12, function (n: number) {
 																					return (
 																						'<ellipse~orotate(' +
 																						n * 30 +
@@ -2271,7 +2277,7 @@ export function evo9Scene(t, i) {
 																	evo9Spark(104, 92, 1, -2.6)))
 															: ((f = evo9Dark(e)),
 																(o =
-																	evo9Rep(9, function (n) {
+																	evo9Rep(9, function (n: number) {
 																		var u = 12 + n * 8.5;
 																		return evo9At(
 																			60 + n * 25,
@@ -2326,7 +2332,7 @@ export function evo9Scene(t, i) {
 	);
 }
 
-export function evo9Disc(t, i, e) {
+export function evo9Disc(t: string, i: string, e: any) {
 	return (
 		'<defs>' +
 		evo9Rad(
@@ -2352,7 +2358,7 @@ export function evo9Disc(t, i, e) {
 	);
 }
 
-export function evo9Hp(t, i) {
+export function evo9Hp(t: any, i: string) {
 	return (
 		'~n98" y="' +
 		t +
@@ -2368,7 +2374,7 @@ export function evo9Hp(t, i) {
 	);
 }
 
-export function evo9Svg(t) {
+export function evo9Svg(t: string) {
 	var i = [
 		' stroke-linecap="round"',
 		' stroke-linejoin="round"',
@@ -2387,7 +2393,7 @@ export function evo9Svg(t) {
 		' transform="',
 		'</g>'
 	];
-	return t.replace(/~[a-z]/g, function (e) {
+	return t.replace(/~[a-z]/g, function (e: string) {
 		return i[e.charCodeAt(1) - 97];
 	});
 }

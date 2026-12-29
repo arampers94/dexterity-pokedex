@@ -1,5 +1,3 @@
-// @ts-nocheck
-
-export const $ = (q, r = document) => r.querySelector(q);
+export const $ = (q: string, r: any = document): any => r.querySelector(q);
 
 export const still = matchMedia('(prefers-reduced-motion: reduce)');

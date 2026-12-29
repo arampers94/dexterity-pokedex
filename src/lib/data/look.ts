@@ -1,6 +1,6 @@
-// @ts-nocheck
-
-export const NEO = {
+/** neon, soft neon, ground, how the air moves, and the color between ground and neon */
+export type Look = [neon: string, soft: string, ground: string, air: number, mid?: string];
+export const NEO: Record<string, Look> = {
 	normal: ['#e0c08e', '#fff1d6', '#262033', 5, '#66587a'],
 	fire: ['#ff6a1f', '#ffe3a0', '#4a1206', 1, '#9c3010'],
 	water: ['#2e9bff', '#bfeaff', '#04205e', 0],
@@ -21,7 +21,7 @@ export const NEO = {
 	fairy: ['#ff8fd0', '#ffe3f4', '#4a1440', 4]
 };
 
-export const OWN = {
+export const OWN: Record<number, Look> = {
 	448: ['#39adff', '#b8f7ff', '#002268', 0],
 	6: ['#ff801f', '#ffe799', '#571a0d', 1, '#a8330f'],
 	94: ['#b44cf9', '#f6d2ff', '#311159', 2],
@@ -30,8 +30,8 @@ export const OWN = {
 	197: NEO.dark
 };
 
-export const GL = (() => {
-	const p = (n, a, b, o = 0) =>
+export const GL: Record<string, string> = (() => {
+	const p = (n: number, a: number, b: number, o = 0) =>
 			'M' +
 			Array.from({ length: n * 2 }, (_, i) => {
 				const q = i % 2 ? b : a,
@@ -39,12 +39,14 @@ export const GL = (() => {
 				return (12 + Math.sin(t) * q).toFixed(2) + ' ' + (12 - Math.cos(t) * q).toFixed(2);
 			}).join('L') +
 			'z',
-		rot = (P, t) => {
+		rot = (P: any, t: number) => {
 			const c = Math.cos(t),
 				s = Math.sin(t);
 			return (
 				'M' +
-				P.map(([a, b]) => (12 + a * c - b * s).toFixed(2) + ' ' + (12 + a * s + b * c).toFixed(2)).join('L') +
+				P.map(([a, b]: any) => (12 + a * c - b * s).toFixed(2) + ' ' + (12 + a * s + b * c).toFixed(2)).join(
+					'L'
+				) +
 				'z'
 			);
 		};

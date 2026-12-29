@@ -1,4 +1,4 @@
-// @ts-nocheck
+import type { Pokemon, Species } from '#lib/api/types.ts';
 import { dlg } from '#lib/components/pad/dialog.ts';
 import { padCol } from '#lib/components/pad/forms.ts';
 import { padArt, padFit, padHolo } from '#lib/components/pad/gif.ts';
@@ -7,20 +7,20 @@ import { moved } from '#lib/nav.ts';
 import { still } from '#lib/util/dom.ts';
 import { motion } from '#lib/motion.ts';
 
-export const padMini = (el, P, sp) => {
-	const c = padCol({ id: P.id, t: P.types.map((z) => z.type.name) });
+export const padMini = (el: HTMLElement, P: Pokemon, sp: Species) => {
+	const c = padCol({ id: P.id, t: P.types.map((z: any) => z.type.name) });
 	el.classList.toggle('got', !!padHas(sp.id));
-	el.dataset.sid = sp.id;
+	el.dataset.sid = String(sp.id);
 	el.innerHTML = `<i class="p9md"><u></u></i><span aria-hidden="true">Catch<br>Versus<br>Team</span><b></b><s></s>`;
 	padArt(P.id)
-		.then((a) => {
+		.then((a: any) => {
 			const W = el.clientWidth || 172,
 				z = padFit(a, W * 0.56, W * 0.52),
 				h = { b: padHolo(a, c, z) };
 			h.b.classList.add('p9mh');
 			h.b.style.width = (z * a.width) / a.height + 'px';
 			h.b.style.height = z + 'px';
-			el.querySelector('.p9md').after(h.b);
+			el.querySelector('.p9md')!.after(h.b);
 		})
 		.catch(() => {});
 };
@@ -31,16 +31,16 @@ moved.add((to) => {
 	if (!to.startsWith('/pokemon/')) padSeen = false;
 });
 
-export const padDock = (el, calm, ok, open) => {
+export const padDock = (el: HTMLElement, calm: () => unknown, ok: () => boolean, open: () => void) => {
 	const q = matchMedia('(max-width:940px),(max-aspect-ratio:21/20)'),
 		far = () => `calc(100% + ${getComputedStyle(el).right}) 0`;
-	let tm = 0;
+	let tm: any = 0;
 	const say = () =>
 			el.setAttribute(
 				'aria-label',
 				q.matches && el.classList.contains('tuck') ? 'Show data pad' : 'Open data pad'
 			),
-		later = (ms) => {
+		later = (ms: any) => {
 			clearTimeout(tm);
 			tm = setTimeout(() => {
 				if (!ok()) return;
@@ -98,7 +98,7 @@ export const padDock = (el, calm, ok, open) => {
 				duration: motion.dock.drop,
 				easing: 'ease-out'
 			}),
-				el.querySelector('s').animate(
+				el.querySelector('s')!.animate(
 					[
 						{ opacity: 1, inset: '0', boxShadow: '0 0 0 0 var(--neon-soft)' },
 						{ opacity: 0, inset: '0', boxShadow: '0 0 0 16px var(--neon)' }

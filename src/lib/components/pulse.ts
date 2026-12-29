@@ -1,11 +1,10 @@
-// @ts-nocheck
 import { still } from '#lib/util/dom.ts';
 import { motion } from '#lib/motion.ts';
 
 addEventListener(
 	'click',
 	(e) => {
-		const b = e.target.closest?.('button,.plate');
+		const b = (e.target as Element).closest?.('button,.plate');
 		if (!b || b.classList.contains('mini') || still.matches) return;
 		b.animate([{ scale: 1 }, { scale: 0.94, offset: 0.22 }, { scale: 1.05, offset: 0.6 }, { scale: 1 }], {
 			duration: motion.press.squash,

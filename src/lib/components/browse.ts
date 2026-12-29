@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { S } from '#lib/api/art.ts';
 import { get } from '#lib/api/poke.ts';
 import { sym } from '#lib/components/plate.ts';
@@ -6,12 +5,13 @@ import { NEO, OWN } from '#lib/data/look.ts';
 import { GEN, ODD } from '#lib/data/names.ts';
 import { hrefOf, swapPath, visit } from '#lib/nav.ts';
 import { cap, esc, idOf, nice } from '#lib/util/text.ts';
-let kept = null;
+let kept: any = null;
 
-export function browse(app, k) {
-	const $ = (q, r = app) => r.querySelector(q);
+/** The roster with its filters. `k` is a type, or anything else for all of them. */
+export function browse(app: HTMLElement, k: string) {
+	const $ = (q: string, r: any = app): any => r.querySelector(q);
 	let dead = false,
-		io,
+		io: IntersectionObserver,
 		stop = () => io?.disconnect();
 	const ok = () => !dead,
 		types = Object.keys(NEO);
@@ -22,7 +22,7 @@ export function browse(app, k) {
 			sort = 0,
 			q = '',
 			n = 0,
-			list = [],
+			list: any[] = [],
 			cur = 0;
 		const STEP = 96;
 		app.innerHTML = `<h1 class="sr">Browse Pokémon</h1><form class="bs" role="search"><input id="bq" type="search" autocomplete="off" aria-label="Search by name, number or type" placeholder="Search 1,025 Pokémon"><output aria-live="polite"></output></form>
@@ -39,32 +39,32 @@ export function browse(app, k) {
 			...types.map((t) => get('type/' + t))
 		]);
 		if (!ok()) return;
-		const ty = {};
+		const ty: any = {};
 		td.forEach((d, i) =>
-			d.pokemon.forEach((p) => {
+			d.pokemon.forEach((p: any) => {
 				const id = idOf(p.pokemon.url);
 				if (id < 1026) (ty[id] ??= [])[p.slot - 1] = types[i];
 			})
 		);
-		const names = pm.results.map((r) => r.name),
+		const names = pm.results.map((r: any) => r.name),
 			mega = new Set(
 				names
-					.filter((x) => /-(mega|primal)(-[xyz])?$/.test(x))
-					.map((x) => x.replace(/-(mega|primal)(-[xyz])?$/, ''))
+					.filter((x: string) => /-(mega|primal)(-[xyz])?$/.test(x))
+					.map((x: string) => x.replace(/-(mega|primal)(-[xyz])?$/, ''))
 			),
-			gmax = new Set(names.filter((x) => x.endsWith('-gmax')).map((x) => x.slice(0, -5))),
-			starts = (set, x) => set.has(x) || [...set].some((y) => y.startsWith(x + '-'));
-		const all = sp.results.map((r) => ({
+			gmax = new Set(names.filter((x: string) => x.endsWith('-gmax')).map((x: any) => x.slice(0, -5))),
+			starts = (set: any, x: string) => set.has(x) || [...set].some((y) => y.startsWith(x + '-'));
+		const all = sp.results.map((r: any) => ({
 			id: idOf(r.url),
 			s: r.name,
 			n: ODD[r.name] || nice(r.name).replace(/(^| )\w/g, (c) => c.toUpperCase()),
 			t: (ty[idOf(r.url)] || ['normal']).filter(Boolean)
 		}));
-		all.forEach((p) => {
+		all.forEach((p: any) => {
 			p.m = starts(mega, p.s);
 			p.g = starts(gmax, p.s);
 		});
-		const show = (p) => {
+		const show = (p: any) => {
 			if (!p || cur === p.id) return;
 			cur = p.id;
 			const c = OWN[p.id] || NEO[p.t[0]],
@@ -82,15 +82,15 @@ export function browse(app, k) {
 			im.offsetWidth;
 			im.style.animation = '';
 			$('strong', pk).textContent = p.n;
-			$('strong', pk).style.setProperty('--len', Math.max(...p.n.split(' ').map((w) => w.length)));
+			$('strong', pk).style.setProperty('--len', Math.max(...p.n.split(' ').map((w: any) => w.length)));
 			$('.pn', pk).textContent = 'No. ' + p.id;
 			$('.pt', pk).innerHTML = p.t
-				.map((t) => `<span class="plate" style="--c:${NEO[t][0]}">${sym(t)}<b>${cap(t)}</b></span>`)
+				.map((t: any) => `<span class="plate" style="--c:${NEO[t][0]}">${sym(t)}<b>${cap(t)}</b></span>`)
 				.join('');
 			ros.querySelector('.is')?.classList.remove('is');
 			ros.querySelector(`[data-i="${p.id}"]`)?.classList.add('is');
 		};
-		const tile = (p) =>
+		const tile = (p: any) =>
 			`<a class="ti" data-i="${p.id}" href="${hrefOf(p.id)}" style="--c:${NEO[p.t[0]][0]};--d:${NEO[p.t[1] || p.t[0]][0]}"><img loading="lazy" decoding="async" src="${S}other/home/${p.id}.png" alt=""><b>${esc(p.n)}</b></a>`;
 		const more = () => {
 			if (n >= list.length) return;
@@ -111,7 +111,7 @@ export function browse(app, k) {
 			const w = q.toLowerCase().trim(),
 				slug = w.replace(/[ .']+/g, '-');
 			list = all.filter(
-				(p) =>
+				(p: any) =>
 					on.every((t) => p.t.includes(t)) &&
 					(reg < 0 || (p.id >= GEN[reg][1] && p.id <= GEN[reg][2])) &&
 					(form !== 'mega' || p.m) &&
@@ -122,8 +122,8 @@ export function browse(app, k) {
 						String(p.id) === w.replace(/^#?0*/, '') ||
 						p.t.includes(w))
 			);
-			if (sort) list.sort((a, b) => (a.n < b.n ? -1 : 1));
-			if (w) list.sort((a, b) => b.s.startsWith(slug) - a.s.startsWith(slug));
+			if (sort) list.sort((a: any, b: any) => (a.n < b.n ? -1 : 1));
+			if (w) list.sort((a: any, b: any) => b.s.startsWith(slug) - a.s.startsWith(slug));
 			n = 0;
 			ros.innerHTML = '';
 			out.textContent = list.length.toLocaleString('en-US');
@@ -131,9 +131,13 @@ export function browse(app, k) {
 			pk.hidden = !list.length;
 			app
 				.querySelectorAll('[data-t]')
-				.forEach((b) => b.setAttribute('aria-pressed', on.includes(b.dataset.t)));
-			app.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.g === reg));
-			app.querySelectorAll('[data-f]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === form));
+				.forEach((b: any) => b.setAttribute('aria-pressed', on.includes(b.dataset.t)));
+			app
+				.querySelectorAll('[data-g]')
+				.forEach((b: any) => b.setAttribute('aria-pressed', +b.dataset.g === reg));
+			app
+				.querySelectorAll('[data-f]')
+				.forEach((b: any) => b.setAttribute('aria-pressed', b.dataset.f === form));
 			if (!list.length) {
 				ros.innerHTML =
 					'<div class="none"><p>No Pokémon match these filters.</p><button class="tog">Clear filters</button></div>';
@@ -150,7 +154,7 @@ export function browse(app, k) {
 			cur = 0;
 			show(list[0]);
 		};
-		$('.filt').onclick = (e) => {
+		$('.filt').onclick = (e: any) => {
 			const b = e.target.closest('button');
 			if (!b) return;
 			const d = b.dataset;
@@ -166,7 +170,7 @@ export function browse(app, k) {
 			draw();
 			if (scrollY > $('.filt').offsetTop) scrollTo(0, 0);
 		};
-		let tm;
+		let tm: any;
 		bq.oninput = () => {
 			clearTimeout(tm);
 			tm = setTimeout(() => {
@@ -175,15 +179,15 @@ export function browse(app, k) {
 				scrollTo(0, 0);
 			}, 90);
 		};
-		$('.bs').onsubmit = (e) => {
+		$('.bs').onsubmit = (e: any) => {
 			e.preventDefault();
 			if (list[0]) visit(list[0].id);
 		};
-		const at = (e) => {
+		const at = (e: any) => {
 			const a = e.target.closest('.ti');
 			if (a) show(all[a.dataset.i - 1]);
 		};
-		ros.onpointerover = (e) => e.pointerType !== 'touch' && at(e);
+		ros.onpointerover = (e: any) => e.pointerType !== 'touch' && at(e);
 		ros.onfocusin = at;
 		const fit = () => {
 			const r = pk.parentNode.getBoundingClientRect().top,
@@ -217,7 +221,7 @@ export function browse(app, k) {
 		kept = null;
 		$('.pickr').addEventListener(
 			'click',
-			(e) => {
+			(e: any) => {
 				const a = e.target.closest('a');
 				if (a)
 					kept = {
