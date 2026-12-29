@@ -194,6 +194,39 @@ test('arrow keys move on, and quick presses settle on the last @webgl', async ({
 	expect(await page.locator('.stage').count()).toBe(1);
 });
 
+for (const [size, viewport] of [
+	['desktop', { width: 1440, height: 810 }],
+	['phone', { width: 390, height: 844 }]
+] as const)
+	test(`the outgoing page keeps its look while the next one arrives, ${size} @webgl`, async ({
+		page,
+		api,
+		gl
+	}) => {
+		test.skip(!gl, 'the wipe needs WebGL');
+		void api;
+		await page.setViewportSize(viewport);
+		await page.goto('/pokemon/charizard');
+		await ready(page);
+		await calm(page);
+		const moved = await page.evaluate(async () => {
+			const outgoing = [...document.querySelectorAll('.stage > :is(.who, .mini), .stage > .who *')];
+			const boxes = () =>
+				outgoing.map((e) => {
+					const { x, y, width, height } = e.getBoundingClientRect();
+					return [e.tagName, e.className, ...[x, y, width, height].map(Math.round)].join(' ');
+				});
+			await Promise.all(
+				document.getAnimations().map((a) => a.effect?.getTiming().iterations === 1 && a.finished)
+			);
+			const before = boxes();
+			document.querySelector<HTMLElement>('.near a[rel=next]')!.click();
+			while (!document.querySelector('.ghost')) await new Promise(requestAnimationFrame);
+			return boxes().filter((box, i) => box !== before[i]);
+		});
+		expect(moved).toEqual([]);
+	});
+
 test('when PokeAPI is down the basics stay, with a way to try again', async ({
 	page,
 	context,

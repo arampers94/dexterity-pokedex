@@ -2266,46 +2266,6 @@ html[data-way='back']::view-transition-new(root) {
 		animation: none !important;
 	}
 }
-.ghost {
-	position: absolute;
-	left: 12px;
-	right: 22px;
-	pointer-events: none;
-}
-.ghost button {
-	pointer-events: auto;
-	position: sticky;
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	width: 100%;
-	height: 54px;
-	padding: 0 16px;
-	text-align: left;
-	background: #151a28;
-	color: var(--text);
-	font: 300 21px/1 var(--font);
-	letter-spacing: -0.02em;
-	border-radius: 4px 18px 4px 18px;
-	transition: background 0.2s;
-}
-.ghost button span {
-	white-space: nowrap;
-}
-.ghost small {
-	font-size: 15px;
-	font-weight: 400;
-	letter-spacing: 0;
-	color: var(--neon-soft);
-}
-.ghost canvas {
-	height: 40px;
-	margin-left: auto;
-	transition: opacity 0.2s;
-}
-.ghost.out {
-	z-index: 3;
-}
 .tsx {
 	position: absolute;
 	z-index: 3;
