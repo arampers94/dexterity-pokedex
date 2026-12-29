@@ -5,11 +5,11 @@ import { sym } from '#lib/components/plate.ts';
 import { NEO, OWN } from '#lib/data/look.ts';
 import { GEN, ODD } from '#lib/data/names.ts';
 import { hrefOf, swapPath, visit } from '#lib/nav.ts';
-import { $ } from '#lib/util/dom.ts';
 import { cap, esc, idOf, nice } from '#lib/util/text.ts';
 let kept = null;
 
 export function browse(app, k) {
+	const $ = (q, r = app) => r.querySelector(q);
 	let dead = false,
 		io,
 		stop = () => io?.disconnect();
@@ -129,15 +129,11 @@ export function browse(app, k) {
 			out.textContent = list.length.toLocaleString('en-US');
 			out.setAttribute('aria-label', list.length + ' Pokémon found');
 			pk.hidden = !list.length;
-			document
+			app
 				.querySelectorAll('[data-t]')
 				.forEach((b) => b.setAttribute('aria-pressed', on.includes(b.dataset.t)));
-			document
-				.querySelectorAll('[data-g]')
-				.forEach((b) => b.setAttribute('aria-pressed', +b.dataset.g === reg));
-			document
-				.querySelectorAll('[data-f]')
-				.forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === form));
+			app.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.g === reg));
+			app.querySelectorAll('[data-f]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === form));
 			if (!list.length) {
 				ros.innerHTML =
 					'<div class="none"><p>No Pokémon match these filters.</p><button class="tog">Clear filters</button></div>';

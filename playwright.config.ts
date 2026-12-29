@@ -27,6 +27,7 @@ export default defineConfig<Options>({
 		{
 			name: 'webgl',
 			grep: /@webgl/,
+			workers: 1, // software WebGL takes every core, so two at once starve each other
 			timeout: 180_000,
 			expect: { timeout: 40_000 },
 			use: { ...devices['Desktop Chrome'], ...desktop, gl: true, launchOptions: { args: gl } }

@@ -13,6 +13,7 @@ import { ODD } from '#lib/data/names.ts';
 import { hrefOf, moved, visitPath } from '#lib/nav.ts';
 import { $, still } from '#lib/util/dom.ts';
 import { cap, esc, nice } from '#lib/util/text.ts';
+import { throwOdds } from '#lib/data/odds.ts';
 import { motion } from '#lib/motion.ts';
 
 export let padFlat = false;
@@ -318,7 +319,7 @@ export async function device(P, sp) {
 				org = [21, 31];
 			const odd = (t) => {
 				const f = 1.15 ** W.fails,
-					p = (((W.o.r / 3) * (1 + 2.5 * t)) / 255) ** 0.75;
+					p = throwOdds(W.o.r, t);
 				return clamp(Math.max(p, 0.045 + 0.075 * t) * f, 0, 1);
 			};
 			const hint = (h, s) => {

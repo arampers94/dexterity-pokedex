@@ -30,12 +30,14 @@ import { stage } from '#lib/engine/stage/stage.ts';
 import { hooks } from '#lib/hooks.ts';
 import { hrefOf } from '#lib/nav.ts';
 import { theme } from '#lib/theme.ts';
-import { $, still } from '#lib/util/dom.ts';
+import { still } from '#lib/util/dom.ts';
 import { cap, en, esc, idOf, nice } from '#lib/util/text.ts';
+import { wildOdds } from '#lib/data/odds.ts';
 import { motion } from '#lib/motion.ts';
 const live_ = { was: 0, st: null };
 
 export function detail(app, k, opts = {}) {
+	const $ = (q, r = app) => r.querySelector(q);
 	let dead = false,
 		stop = () => {};
 	const ok = () => !dead;
@@ -212,7 +214,7 @@ export function detail(app, k, opts = {}) {
 						? 1
 						: Math.floor(((2 * b + n) * lv) / 100) + lv + 10;
 			},
-			rows = [...document.querySelectorAll('.rows7>div')];
+			rows = [...app.querySelectorAll('.rows7>div')];
 		hex.innerHTML =
 			[1, 0.75, 0.5, 0.25]
 				.map(
@@ -555,7 +557,7 @@ export function detail(app, k, opts = {}) {
 		['.match7', '.evo7', '.games7', '.wild7', '.next7', '.abil'].forEach((q) =>
 			when(q, () => $(q)?.classList.add('in'), '-16% 0px')
 		);
-		const jb = [...document.querySelectorAll('[data-j]')],
+		const jb = [...app.querySelectorAll('[data-j]')],
 			spy = () => {
 				const y = innerHeight * 0.42;
 				let c = null;
@@ -792,7 +794,7 @@ export function detail(app, k, opts = {}) {
 				mine();
 				rival();
 				$('.swap', A).onclick = () => lock || rival();
-				hooks.__battle = { use: (i) => document.querySelectorAll('.mv7')[i].click() };
+				hooks.__battle = { use: (i) => app.querySelectorAll('.mv7')[i].click() };
 				// moves, by game and by how they are learned
 				const G = { 'level-up': 'Level up', machine: 'Machine', egg: 'Egg', tutor: 'Tutor' },
 					ver = {},
@@ -980,7 +982,7 @@ export function detail(app, k, opts = {}) {
 					(O.length
 						? `<div class="gen oth" style="--n:${Math.min(3, O.length)};flex:${Math.min(3, O.length)}">${O.map((q) => f(q.id, ((x) => (x ? { alola: 'Alolan', galar: 'Galarian', hisui: 'Hisuian', paldea: 'Paldean' }[x[1]] + ' ' + base + (x[2] ? ' ' + cap(nice(x[2].slice(1).replace(/-breed$/, ''))) : '') : nameOf(q)))(q.name.match(/-(alola|galar|hisui|paldea)(-.+)?$/)), types(q).map(cap).join(' and '), 0.8, q.id === P.id, step, R.length)).join('')}</div>`
 						: '');
-				document.querySelectorAll('.st[data-tip]').forEach((w) => {
+				app.querySelectorAll('.st[data-tip]').forEach((w) => {
 					const h = tips[w.dataset.tip - 1],
 						b = w.querySelector('.how');
 					w.onpointerenter = (e) => e.pointerType !== 'touch' && showTip(w, h);
@@ -1212,8 +1214,7 @@ export function detail(app, k, opts = {}) {
 						'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 24C11 14 11 7 12 1c2 6 2.500 14 2 23zM7.500 24C6 17 4 12 1 8c5 2 8.500 8 9.500 16zM16 24c.5-8 3-13 7-16-2 5-3 10-3.500 16z"/></svg>',
 					odds = () => {
 						const B = BALL[bi],
-							a = Math.min(255, sp.capture_rate * (B[2] || 999) * (lo ? 0.95 : 1 / 3) * (sl ? 2.5 : 1)),
-							p = B[2] ? Math.pow(a / 255, 0.75) : 1,
+							p = wildOdds(sp.capture_rate, B[2], lo, sl),
 							one = Math.max(1, Math.round(1 / p));
 						$('.catch7 p b').textContent =
 							p > 0.985 ? 'Every throw' : one < 2 ? Math.round(p * 100) + '%' : `1 in ${one}`;
@@ -1283,12 +1284,12 @@ export function detail(app, k, opts = {}) {
 			Promise.all([get('pokemon-species/' + i), get('pokemon/' + i)])
 				.then(([q, z]) => {
 					if (ok()) {
-						document.querySelectorAll('.near span')[j].textContent = document.querySelectorAll('.next7 b')[
+						app.querySelectorAll('.near span')[j].textContent = app.querySelectorAll('.next7 b')[
 							j
 						].textContent = en(q);
-						document.querySelectorAll('.next7 b')[j].style.setProperty('--len', en(q).length);
+						app.querySelectorAll('.next7 b')[j].style.setProperty('--len', en(q).length);
 						const c = NEO[types(z)[0]] || NEO.normal,
-							a = document.querySelectorAll('.next7 a')[j].style;
+							a = app.querySelectorAll('.next7 a')[j].style;
 						a.setProperty('--n1', c[0]);
 						a.setProperty('--n2', c[1]);
 						a.setProperty('--n3', c[2]);

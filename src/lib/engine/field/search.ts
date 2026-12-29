@@ -13,6 +13,7 @@ import { theme } from '#lib/theme.ts';
 import { still } from '#lib/util/dom.ts';
 import { cap, idOf, nice } from '#lib/util/text.ts';
 import DEMO from '#lib/data/draw-demo.json';
+import { matcher, slugify } from '#lib/engine/field/match-name.ts';
 import { motion } from '#lib/motion.ts';
 let kept;
 
@@ -116,7 +117,6 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		t0 = -1e9,
 		last = 0,
 		names = null,
-		slugs = [],
 		two = new Uint8Array(n),
 		labs = [],
 		lab0 = 0,
@@ -656,56 +656,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 		o.white = g(0.72, 1.01);
 		return o;
 	})();
-	const near = (a, b) => {
-		let p = Array.from({ length: b.length + 1 }, (_, i) => i),
-			pp = null,
-			m = 9;
-		for (let i = 1; i <= a.length; i++) {
-			const c = [i];
-			for (let j = 1; j <= b.length; j++) {
-				c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1]));
-				if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
-					c[j] = Math.min(c[j], pp[j - 2] + 1);
-			}
-			pp = p;
-			p = c;
-		}
-		for (let j = Math.max(1, a.length - 1); j <= Math.min(b.length, a.length + 1); j++)
-			m = Math.min(m, p[j] + (j < b.length && j < a.length ? 0.2 : 0));
-		return Math.min(m, p[b.length]);
-	};
-	const find = (v) => {
-		v = v
-			.toLowerCase()
-			.trim()
-			.normalize('NFD')
-			.replace(/[\u0300-\u036f’'.]/g, '');
-		if (!v) return null;
-		if (/^#?\d+$/.test(v)) {
-			const d = String(+v.replace('#', ''));
-			return all.filter((i) => String(i + 1).startsWith(d));
-		}
-		if (!names) return [];
-		const s = v.replace(/[ :]+/g, '-'),
-			tk = v.split(/\s+/),
-			hit = [];
-		slugs.forEach((m, i) => {
-			const p = m === s ? 0 : m.startsWith(s) ? 1 : m.includes('-' + s) ? 2 : m.includes(s) ? 3 : 9;
-			if (p < 9) hit.push([p, i]);
-		});
-		if (hit.length && !words[v]) return hit.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((h) => h[1]);
-		if (tk.every((t) => words[t] || slugs.some((m) => m.includes(t))) && tk.some((t) => words[t]))
-			return all.filter((i) => tk.every((t) => (words[t] ? words[t](i) : slugs[i].includes(t))));
-		const w = Object.keys(words).filter((o) => v.length > 2 && o.startsWith(v));
-		if (w.length) return all.filter((i) => w.some((o) => words[o](i)));
-		const lim = s.length < 4 ? 0 : s.length < 7 ? 1.3 : 2.3;
-		return all
-			.map((i) => [near(s, slugs[i]), i])
-			.filter((a) => a[0] <= lim)
-			.sort((a, b) => a[0] - b[0] || a[1] - b[1])
-			.slice(0, 8)
-			.map((a) => a[1]);
-	};
+	let find = matcher(null, words);
 	const under = (e) => {
 			const r = rc(e);
 			return r.y + r.h;
@@ -1756,15 +1707,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 	FD.pump();
 	const got = () => {
 		if (dead) return;
-		slugs = names.map((s) =>
-			s
-				.toLowerCase()
-				.normalize('NFD')
-				.replace(/[\u0300-\u036f’'.:]/g, '')
-				.replace(/♀/, '-f')
-				.replace(/♂/, '-m')
-				.replace(/ /g, '-')
-		);
+		find = matcher(names.map(slugify), words);
 		[...lk.children].forEach((a) => a.setAttribute('aria-label', names[a.dataset.i]));
 		if (mode === 'name' && sq.value) byName();
 		kick();
@@ -1828,7 +1771,7 @@ export function search(root, { mode: k, edge: margin, failed }) {
 			}
 		},
 		set,
-		find,
+		find: (v) => find(v),
 		names: () => names,
 		res: () => res
 	};
