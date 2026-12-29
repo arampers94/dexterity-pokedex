@@ -356,6 +356,8 @@ export function search(root: HTMLElement, { mode: k, edge: margin, failed }: Opt
 		for (let j = L.length - 1; j >= 0; j--) OR[o++] = L[j];
 	};
 	const links = (L: number[], on: boolean) => {
+		const held = document.activeElement as HTMLElement | null,
+			place = [...lk.children].indexOf(held);
 		const want = on ? L : [],
 			by = new Map([...lk.children].map((a) => [+a.dataset.i, a]));
 		want.forEach((i: number, j: any) => {
@@ -377,6 +379,11 @@ export function search(root: HTMLElement, { mode: k, edge: margin, failed }: Opt
 			if (lk.children[j] !== a) lk.insertBefore(a, lk.children[j] || null);
 		});
 		by.forEach((a) => a.remove());
+		// new results must not drop the keyboard: stay on the same Pokémon, or on the same place in the list
+		if (place >= 0 && document.activeElement !== held)
+			(held!.isConnected ? held : lk.children[Math.min(place, lk.children.length - 1)])?.focus({
+				preventScroll: true
+			});
 	};
 	// ---- on phones the field is taller than the screen: finger sized, scrolled by the browser itself, with the canvas following
 	const tallTo = (h: any, top?: any) => {

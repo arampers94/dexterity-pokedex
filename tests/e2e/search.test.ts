@@ -98,3 +98,18 @@ test('on a phone the wall scrolls and types fold into groups', async ({ page, ap
 	await water.click();
 	await expect(water).not.toHaveAttribute('aria-expanded', 'true');
 });
+test('new results keep the keyboard where it was', async ({ page, api, isMobile }) => {
+	test.skip(isMobile, 'keyboards belong to the desktop');
+	void api;
+	await page.goto('/search');
+	await page.waitForFunction(() => (window as any).__srch?.ready() >= 1000, null, { timeout: 40_000 });
+	await page.fill('#sq', 'char');
+	await page.locator('.lk a').nth(2).focus();
+	await page.evaluate(() => {
+		const q = document.querySelector<HTMLInputElement>('#sq')!;
+		q.value = 'saur';
+		q.dispatchEvent(new Event('input', { bubbles: true }));
+	});
+	await expect(page.locator('.lk a[aria-label=Bulbasaur]')).toBeAttached();
+	expect(await page.evaluate(() => !!document.activeElement?.closest('.lk'))).toBe(true);
+});
