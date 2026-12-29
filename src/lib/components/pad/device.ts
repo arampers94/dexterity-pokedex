@@ -20,6 +20,8 @@ export let padFlat = false;
 
 export async function device(P: Pokemon, sp: Species) {
 	if (dlg.open) return;
+	// reopened before the browser reported the last closing: tidy up now, and ignore the late report below
+	(dlg.onclose as any)?.();
 	const D = padStore(),
 		me = padMake(P, sp),
 		mini = $('.mini'),
@@ -1652,6 +1654,7 @@ export async function device(P: Pokemon, sp: Species) {
 	addEventListener('resize', resized);
 	moved.add(gone);
 	dlg.onclose = () => {
+		if (dlg.open) return;
 		closing = true;
 		halt();
 		cancelAnimationFrame(raf);
