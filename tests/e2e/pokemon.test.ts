@@ -55,6 +55,9 @@ test('leaves nothing behind when it is left', async ({ page, api }) => {
 	const held = () => page.evaluate(() => (window as any).__held.size as number);
 	const visit = async () => {
 		await page.locator('.ti').nth(5).click();
+		// the last scene's hook still answers until the address changes
+		await page.waitForURL('**/pokemon/*');
+		await expect(page.locator('.meta')).toContainText('No.');
 		await ready(page);
 		await page.goBack();
 		await expect(page.locator('.ti')).not.toHaveCount(0);

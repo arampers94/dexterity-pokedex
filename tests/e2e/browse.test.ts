@@ -74,3 +74,17 @@ test('Back returns to the same filters and place', async ({ page, api }) => {
 	await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y - 40);
 	expect(await page.evaluate(() => scrollY)).toBeLessThan(y + 40);
 });
+test('Back pressed while a Pokémon is still arriving shows Browse again', async ({ page, api }) => {
+	void api;
+	for (const after of [0, 20, 40, 80]) {
+		await page.goto('/browse');
+		await page.locator('.ti').nth(5).click();
+		await page.waitForURL('**/pokemon/*');
+		await page.waitForTimeout(after);
+		await page.goBack();
+		await expect(page).toHaveURL(/\/browse$/);
+		await page.waitForTimeout(600);
+		await expect(page.locator('.ti')).not.toHaveCount(0);
+		await expect(page.locator('.stage')).toHaveCount(0);
+	}
+});
