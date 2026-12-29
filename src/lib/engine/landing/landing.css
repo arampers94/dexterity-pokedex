@@ -352,6 +352,9 @@
 		--wt: 11.5vh;
 	}
 	#find input {
+		/* as tall as the row, so a tap beside the words still lands on the field */
+		align-self: stretch;
+		height: auto;
 		text-align: left;
 		padding-left: 0 !important;
 	}

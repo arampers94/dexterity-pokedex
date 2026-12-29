@@ -23,7 +23,9 @@
 			(guess as (root: HTMLElement, options: object) => void)(top, { hero });
 			const pin = at('#pin');
 			const onScroll = () => {
-				const v = Math.min(1, scrollY / (innerHeight * 0.85));
+				// a phone slides the page up for its keyboard, and the field being typed in has to stay
+				const typing = document.activeElement === at('#q');
+				const v = typing ? 0 : Math.min(1, scrollY / (innerHeight * 0.85));
 				pin.style.setProperty('--sc', v.toFixed(3));
 				at('#ui').inert = at('#rail').inert = v > 0.33;
 			};

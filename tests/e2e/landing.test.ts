@@ -144,3 +144,48 @@ test('a page that changes size and back keeps a picture that fits', async ({ pag
 	]);
 	expect(Math.abs(fig - picture)).toBeLessThan(2);
 });
+
+test('a tap anywhere along the search row starts typing @every', async ({ page, api }) => {
+	void api;
+	await page.goto('/');
+	await lit(page);
+	await page.waitForTimeout(600);
+	const field = (await page.locator('#q').boundingBox())!;
+	const row = (await page.locator('#find button').boundingBox())!;
+	for (const y of [row.y + 4, row.y + row.height / 2, row.y + row.height - 4]) {
+		await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+		await page.mouse.click(field.x + field.width / 2, y);
+		await expect(page.locator('#q')).toBeFocused();
+	}
+});
+
+test('the search field stays when a phone slides the page up for its keyboard @every', async ({
+	page,
+	api
+}) => {
+	void api;
+	await page.goto('/');
+	await lit(page);
+	await page.locator('#q').click();
+	// what Safari reports with the keyboard up: a shorter window that has moved down the page
+	const report = (y: number, less: number) =>
+		page.evaluate(
+			([y, less]) => {
+				const w = window as any;
+				w.__full ??= innerHeight;
+				Object.defineProperty(w, 'innerHeight', { get: () => w.__full - less, configurable: true });
+				Object.defineProperty(w, 'scrollY', { get: () => y, configurable: true });
+				dispatchEvent(new Event('scroll'));
+			},
+			[y, less]
+		);
+	await report(220, 300);
+	await expect(page.locator('#q')).toBeFocused();
+	await expect(page.locator('#ui')).toHaveCSS('opacity', '1');
+	await page.keyboard.type('pika');
+	await expect(page.locator('#q')).toHaveValue('pika');
+	// away from the field, scrolling still puts it out of reach
+	await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+	await report(700, 0);
+	await expect(page.locator('#ui')).toHaveJSProperty('inert', true);
+});
