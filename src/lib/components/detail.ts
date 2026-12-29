@@ -1,7 +1,6 @@
 import { CDN, PIN, S, art, fast, slow } from '#lib/api/art.ts';
 import { get } from '#lib/api/poke.ts';
 import { evo9Label, evo9Tip } from '#lib/components/evolution.ts';
-import { device } from '#lib/components/pad/device.ts';
 import { dlg } from '#lib/components/pad/dialog.ts';
 import { padDock, padMini } from '#lib/components/pad/mini.ts';
 import { ico, plate, sym } from '#lib/components/plate.ts';
@@ -34,6 +33,9 @@ import { cap, en, esc, idOf, nice } from '#lib/util/text.ts';
 import { wildOdds } from '#lib/data/odds.ts';
 import { motion } from '#lib/motion.ts';
 const live_: any = { was: 0, st: null };
+
+/** The pad's three apps load when someone reaches for the corner button. */
+const pad = () => import('#lib/components/pad/device.ts');
 
 type Options = {
 	/** Arrived close to the stage, so the figure steps on instead of rising. */
@@ -541,8 +543,14 @@ export function detail(app: HTMLElement, k: string | number, opts: Options = {})
 			$('.mini'),
 			() => st.calm(),
 			ok,
-			() => device(home, sp)
+			() =>
+				void pad().then(
+					(m) => (ok() ? m.device(home, sp) : undefined),
+					() => {}
+				)
 		);
+		for (const e of ['pointerenter', 'pointerdown', 'focus'])
+			$('.mini').addEventListener(e, () => void pad().catch(() => {}), { once: true });
 		const io: IntersectionObserver[] = [];
 		const when = (q: string, f: any, m = '0px') => {
 			const o = new IntersectionObserver(
