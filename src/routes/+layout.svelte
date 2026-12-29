@@ -2,7 +2,7 @@
 <script lang="ts">
 	import '#lib/styles/fonts.css';
 	import '#lib/styles/tokens.css';
-	import '#lib/styles/site.css';
+	import '#lib/styles/base.css';
 	import sora from '@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url';
 	import { afterNavigate, beforeNavigate, disableScrollHandling, goto, onNavigate } from '$app/navigation';
 	import { page } from '$app/state';

@@ -65,7 +65,8 @@ export const STATES = [
 			await pause(page, 2500);
 		}
 	},
-	{ name: 'search-draw', mock: '#/search/draw', site: '/search/draw', wait: 12000 },
+	// on phones the picked color is narrower than in the mockup, so the others are wide enough to tap
+	{ name: 'search-draw', mock: '#/search/draw', site: '/search/draw', wait: 12000, allow: 0.02 },
 	{ name: 'search-type', mock: '#/search/sort', site: '/search/sort', wait: 5000, act: sort('Type') },
 	{ name: 'search-height', mock: '#/search/sort', site: '/search/sort', wait: 5000, act: sort('Height') },
 	{

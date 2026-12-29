@@ -1,4 +1,6 @@
 <script lang="ts">
+	import '#lib/components/pokemon.css';
+	import '#lib/components/pad/pad.css';
 	import { onMount, untrack } from 'svelte';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { navigating, page } from '$app/state';

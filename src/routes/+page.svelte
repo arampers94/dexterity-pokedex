@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '#lib/engine/landing/landing.css';
 	import { onMount } from 'svelte';
 	import { visit } from '#lib/nav.ts';
 	import Head from '#lib/components/Head.svelte';

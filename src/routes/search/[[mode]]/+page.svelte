@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '#lib/engine/field/search.css';
 	import { onMount, untrack } from 'svelte';
 	import Failed from '#lib/components/Failed.svelte';
 	import Head from '#lib/components/Head.svelte';

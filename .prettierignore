@@ -8,7 +8,6 @@ _to_delete
 static
 package-lock.json
 tests/e2e/recordings
-src/lib/styles/site.css
 CLAUDE.md
 HANDOFF.md
 src/lib/data/index.json

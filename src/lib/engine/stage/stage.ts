@@ -1579,7 +1579,7 @@ export function stage(root: HTMLElement, { P, C, flip, type, shiny, tier, from }
 			AR = null;
 			if (wipe) {
 				const g = (o.ghost = document.createElement('div'));
-				g.className = 'gh';
+				g.className = 'ghost';
 				g.setAttribute('aria-hidden', 'true');
 				g.inert = true;
 				const D = getComputedStyle(document.documentElement);
