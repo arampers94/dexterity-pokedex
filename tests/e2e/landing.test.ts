@@ -86,6 +86,30 @@ test.describe(() => {
 	});
 });
 
+test('the graphics card version arrives already drawn @webgl', async ({ page, api, gl }) => {
+	void api;
+	test.skip(!gl, 'needs the graphics card version');
+	await page.goto('/');
+	await lit(page);
+	// an observer runs before the browser paints, so this is what the first frame shows
+	const brightest = await page.evaluate(
+		() =>
+			new Promise<number>((done) => {
+				const fig = document.querySelector('#fig')!;
+				new MutationObserver(() => {
+					const scene = fig.querySelector<HTMLCanvasElement>(':scope > canvas.full');
+					if (!scene) return;
+					const g = new OffscreenCanvas(16, 9).getContext('2d')!;
+					g.drawImage(scene, 0, 0, 16, 9);
+					const { data } = g.getImageData(0, 0, 16, 9);
+					done(Math.max(...data.filter((_, i) => i % 4 < 3)));
+				}).observe(fig, { childList: true });
+				(window as any).__hero.lift();
+			})
+	);
+	expect(brightest).toBeGreaterThan(20);
+});
+
 test('Next pressed while the picture changes size never mixes two sizes', async ({ page, api }) => {
 	void api;
 	await page.goto('/');

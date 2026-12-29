@@ -1761,6 +1761,8 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 						});
 						prep((cur + 1) % CAST.length);
 						H = null;
+						// the new canvas is black until drawn, and this frame's step may already have run
+						step(0, last);
 						return;
 					}
 				} catch (e) {
