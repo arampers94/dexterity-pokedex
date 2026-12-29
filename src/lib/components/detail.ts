@@ -29,6 +29,7 @@ import { hooks } from '#lib/hooks.ts';
 import { hrefOf } from '#lib/nav.ts';
 import { theme } from '#lib/theme.ts';
 import { still } from '#lib/util/dom.ts';
+import { soft } from '#lib/util/soft.ts';
 import { cap, en, esc, idOf, nice } from '#lib/util/text.ts';
 import { wildOdds } from '#lib/data/odds.ts';
 import { motion } from '#lib/motion.ts';
@@ -139,7 +140,7 @@ export function detail(app: HTMLElement, k: string | number, opts: Options = {})
 		live_.was = sp.id;
 		const put = () => {
 			css(pal(P) as string[]);
-			app.innerHTML = `<section class="stage${from?.wipe ? ' pre' : ''}"><canvas class="bgc" aria-hidden="true"></canvas><div class="storm" aria-hidden="true"></div><canvas class="rfc" aria-hidden="true"></canvas><canvas class="flc" aria-hidden="true"></canvas><canvas class="flm" aria-hidden="true"></canvas><canvas class="figc" role="img"></canvas><canvas class="mfc" aria-hidden="true"></canvas><div class="spk" aria-hidden="true"></div>
+			app.innerHTML = `<section class="stage${from?.wipe ? ' pre' : ''}"><canvas class="bgc" aria-hidden="true"></canvas><div class="storm" aria-hidden="true"></div><canvas class="rfc" aria-hidden="true"></canvas><canvas class="flc" width="0" height="0" aria-hidden="true"></canvas><canvas class="flm" width="0" height="0" aria-hidden="true"></canvas><canvas class="figc" width="0" height="0" role="img"></canvas><canvas class="mfc" aria-hidden="true"></canvas><div class="spk" aria-hidden="true"></div>
  <div class="who"><h1></h1><div class="tyrow"><div class="types"></div><button class="fmb" aria-label="Forms and cry" aria-expanded="false" aria-controls="fm9"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20.500 9A9 9 0 0 0 5.600 5.600M3.500 15a9 9 0 0 0 14.900 3.400"/><path fill="currentColor" d="M12 6l1.700 4.300L18 12l-4.300 1.700L12 18l-1.700-4.300L6 12l4.300-1.700z"/></svg></button></div><div class="meta"></div><p>${esc(fl)}</p><div class="forms" id="fm9"><button class="tog cry" data-cry>${ico('cry')}Cry</button><button class="tog" data-s aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3l1.600 6.400L17 11l-6.400 1.600L9 19l-1.600-6.400L1 11l6.400-1.600zM18.500 13l.9 3.600 3.600.9-3.600.9-.9 3.600-.9-3.600-3.600-.9 3.600-.9z"/></svg>Shiny</button>${megas.map((q) => `<button class="tog" data-m="${q.id}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1l9 9h-5l-4-4-4 4H3zM12 9l9 9h-5l-4-4-4 4H3zM12 17l6 6H6z"/></svg>${q.name.endsWith('gmax') ? 'Gigantamax' : cap(q.name.slice(q.name.search(/(mega|primal|eternamax)/)).replace(/-(\w)$/, (_: any, c: string) => ' ' + c.toUpperCase()))}</button>`).join('')}${dyna ? `<button class="tog" data-d aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 10V2h8L7.200 4.800l3.500 3.500-2.400 2.400-3.500-3.500zM22 10V2h-8l2.800 2.800-3.500 3.500 2.400 2.400 3.500-3.500zM2 14v8h8l-2.800-2.800 3.500-3.500-2.400-2.400-3.500 3.500zM22 14v8h-8l2.800-2.800-3.500-3.500 2.400-2.400 3.500 3.500z"/></svg>Dynamax</button>` : ''}</div>
  <nav class="near" aria-label="Nearby Pokémon">${nb.map((i, j) => `<a href="${hrefOf(i)}" rel="${j ? 'next' : 'prev'}"><img src="${S + i}.png" alt=""><span></span><i></i></a>`).join('')}</nav></div>
  <button class="mini shell" aria-label="Open data pad"></button></section>
@@ -200,7 +201,7 @@ export function detail(app: HTMLElement, k: string | number, opts: Options = {})
  <nav class="next7" aria-label="Next and previous Pokémon">${nb.map((i, j) => `<a href="${hrefOf(i)}" rel="${j ? 'next' : 'prev'}"><img loading="lazy" src="${S}other/home/${i}.png" alt=""><span><small>${j ? 'Next' : 'Previous'}</small><b></b></span></a>`).join('')}</nav>`;
 			scrollTo(0, 0);
 		};
-		if (document.startViewTransition && !still.matches && !from?.wipe && !opts.entering)
+		if (document.startViewTransition && !soft() && !still.matches && !from?.wipe && !opts.entering)
 			await document.startViewTransition(put).updateCallbackDone;
 		else put();
 		if (!ok()) return;

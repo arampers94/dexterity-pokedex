@@ -10,6 +10,7 @@ import { hooks } from '#lib/hooks.ts';
 import { hrefOf, swapPath, visit } from '#lib/nav.ts';
 import { theme } from '#lib/theme.ts';
 import { still } from '#lib/util/dom.ts';
+import { soft } from '#lib/util/soft.ts';
 import { cap, idOf, nice } from '#lib/util/text.ts';
 import DEMO from '#lib/data/draw-demo.json';
 import { matcher, slugify } from '#lib/engine/field/match-name.ts';
@@ -1296,6 +1297,17 @@ export function search(root: HTMLElement, { mode: k, edge: margin, failed }: Opt
 			lay(false);
 		}
 	};
+	// draws the crowd in WebAssembly, for computers that cannot keep up
+	const faster = () => {
+		ask_ = true;
+		FD.native().then((b: any) => {
+			if (!b || dead) return;
+			nat = b;
+			// a very wide screen is known to be too much at full size
+			q = W * H * k0 * k0 > 3.5e6 ? 0.7 : 1;
+			kick();
+		});
+	};
 	// ---- the clock. It stops completely when nothing moves
 	const dot = TY.map((t, i) => {
 			const c = document.createElement('canvas');
@@ -1386,19 +1398,11 @@ export function search(root: HTMLElement, { mode: k, edge: margin, failed }: Opt
 			const Y_ = YS;
 			// if this computer cannot keep up in flight, flight gets fewer pixels; rest is always full
 			if (moving) {
-				slowf = dt > (nat ? 0.034 : 0.024) ? slowf + 1 : Math.max(0, slowf - 0.25);
+				slowf = dt > 0.024 ? slowf + 1 : Math.max(0, slowf - 0.25);
 				if (slowf > 4 && el_() > 200) {
 					slowf = 0;
-					if (!nat && !ask_ && FD.done()) {
-						ask_ = true;
-						FD.native().then((b: any) => {
-							if (b && !dead) {
-								nat = b;
-								q = 1;
-								kick();
-							}
-						});
-					} else if (q > (nat ? 0.7 : 0.5)) q = Math.max(nat ? 0.7 : 0.5, q * 0.85);
+					if (!nat && !ask_ && FD.done()) faster();
+					else if (q > (nat ? 0.7 : 0.5)) q = Math.max(nat ? 0.7 : 0.5, q * 0.8);
 				}
 			}
 			const kk = moving ? k0 * q : k0,
@@ -1754,6 +1758,7 @@ export function search(root: HTMLElement, { mode: k, edge: margin, failed }: Opt
 		HD.forEach(paintH);
 		if (FD.done()) {
 			clearInterval(iv);
+			if (soft() && !ask_) faster();
 			if (mode === 'sort' && mem_.form === 0) bySort(true);
 		}
 	}, 300);

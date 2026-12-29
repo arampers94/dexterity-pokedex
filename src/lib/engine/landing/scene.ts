@@ -4,6 +4,7 @@ import { bakeArt } from '#lib/engine/shared/bake.ts';
 import { flameWorker } from '#lib/engine/shared/flames.ts';
 import { half } from '#lib/engine/shared/half.ts';
 import { job } from '#lib/engine/shared/job.ts';
+import { soft } from '#lib/util/soft.ts';
 import { flameGrid, smooth, trace, unhalf } from '#lib/engine/shared/shape.ts';
 import { file } from '#lib/files.ts';
 import { hooks } from '#lib/hooks.ts';
@@ -159,7 +160,14 @@ export const landing = (top: HTMLElement) => {
 			let cw = 0,
 				chh = 0,
 				dpr = 1,
-				q_ = 1,
+				// what this computer settled on earlier in the visit
+				q_ = (() => {
+					try {
+						return Math.min(1, Math.max(0.6, +sessionStorage.dexScale || 1));
+					} catch {
+						return 1;
+					}
+				})(),
 				cur = 0,
 				next = -1,
 				want = 0,
@@ -2356,6 +2364,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				cnt = 0,
 				work = 0,
 				slow = 0,
+				beat = 99,
 				drawn = 0,
 				pb = null,
 				ry = 0,
@@ -2529,6 +2538,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				const q0 = performance.now();
 				step(Math.min(dt, 50), now);
 				work += performance.now() - q0;
+				beat = Math.max(16.5, Math.min(beat, dt));
 				if (dt < 250) {
 					acc += dt;
 					cnt++;
@@ -2540,11 +2550,16 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					if (!hud.hidden)
 						hud.textContent = `${(1000 / a).toFixed(0)} fps, ${w.toFixed(1)} ms of work per frame, ${S.width} × ${S.height}, ${hw ? 'enhanced' + (hw.every > 1 ? ' at half rate' : '') : 'standard'}`;
 					if (P1 && !act && calm && !making) hw ? guard(a) : (pace0 = pace0 ? pace0 * 0.6 + a * 0.4 : a);
-					// a machine that cannot keep up gets a slightly smaller picture, never a slower one
-					if (!hw && !hooks.__noq && P1 && !act && calm && !making && a > 19.5 && w > 9) {
-						if (++slow >= 3 && q_ > 0.6) {
+					// a machine that cannot keep up gets a slightly smaller picture, never a slower one.
+					// Slow is measured against the screen's own rate, and one step is sized to the work
+					const late = a > beat * (soft() ? 1.1 : 1.17) && (w > 9 || soft());
+					if (late && !hooks.__noq && q_ > 0.6 && P1 && !act && calm && !making) {
+						if (++slow >= (a > beat * 1.35 ? 1 : 3)) {
 							slow = 0;
-							q_ *= 0.8;
+							q_ = Math.max(0.6, q_ * Math.min(0.8, Math.sqrt(11 / w)));
+							try {
+								sessionStorage.dexScale = q_;
+							} catch {}
 							size();
 						}
 					} else slow = 0;

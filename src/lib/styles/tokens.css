@@ -63,3 +63,7 @@
 		--neon-soft var(--slow),
 		--ground var(--slow);
 }
+/* no graphics card: fading the page colors would repaint the whole page on every frame */
+:root.soft {
+	transition: none;
+}

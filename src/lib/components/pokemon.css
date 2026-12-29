@@ -678,6 +678,10 @@
 	z-index: 2;
 	pointer-events: none;
 }
+/* no graphics card: the figure holds its breath while it changes */
+.soft .stage.busy :is(.figc, .flc, .flm, .rfc) {
+	animation-play-state: paused;
+}
 .ghost .who,
 .ghost .who *,
 .ghost .plate {

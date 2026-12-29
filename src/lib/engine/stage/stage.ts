@@ -121,6 +121,10 @@ export function stage(root: HTMLElement, { P, C, flip, type, shiny, tier, from }
 			from.wake();
 		}
 	}
+	const hold = (on: boolean) => {
+		busy = on;
+		box.classList.toggle('busy', on);
+	};
 	const lay = () => {
 		const r = box.getBoundingClientRect(),
 			tall = matchMedia('(max-width:940px),(max-aspect-ratio:21/20)').matches,
@@ -1251,20 +1255,20 @@ export function stage(root: HTMLElement, { P, C, flip, type, shiny, tier, from }
 		turn: any
 	) => {
 		if (busy || dead) return false;
-		busy = true;
+		hold(true);
 		for (
 			const w = performance.now();
 			!dead && !leaving && (!fig || rev || trans || gat) && performance.now() - w < 4000;
 		)
 			await frame_();
 		if (!fig || rev || trans || gat || dead || leaving) {
-			busy = false;
+			hold(false);
 			return false;
 		}
 		const Rd = await prepare(id, look, flip, sh, ty, tr, gi);
 		ready_ = null;
 		if (!Rd || dead) {
-			busy = false;
+			hold(false);
 			return false;
 		}
 		const { f, K, q } = Rd,
@@ -1291,7 +1295,7 @@ export function stage(root: HTMLElement, { P, C, flip, type, shiny, tier, from }
 			wear(f, K);
 			turn(Rd.pal);
 			draw(0);
-			busy = false;
+			hold(false);
 			return true;
 		}
 		const go = (o: any, h: any) =>
@@ -1383,7 +1387,7 @@ export function stage(root: HTMLElement, { P, C, flip, type, shiny, tier, from }
 		flm.style.opacity = '';
 		mv.width = mv.height = 1;
 		mv.style.transform = '';
-		busy = false;
+		hold(false);
 		return true;
 	};
 	const draw0 = () => {

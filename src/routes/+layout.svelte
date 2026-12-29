@@ -13,6 +13,7 @@
 	import { bindDialog } from '#lib/components/pad/dialog.ts';
 	import { arrival, awake, moved, setNavigator } from '#lib/nav.ts';
 	import { resetGround } from '#lib/theme.ts';
+	import { soft } from '#lib/util/soft.ts';
 
 	let { children } = $props();
 	let dialog: HTMLDialogElement;
@@ -35,7 +36,8 @@
 		if (!leaves(n) || !onPokemon(n.to)) return;
 		// the engine moves to the top itself, in the same frame as it draws the next Pokémon
 		if (onPokemon(n.from)) return disableScrollHandling();
-		if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		if (!document.startViewTransition || soft() || matchMedia('(prefers-reduced-motion: reduce)').matches)
+			return;
 		const drawn = arrival.wait();
 		return new Promise<void>((go) => {
 			document.startViewTransition(async () => {
