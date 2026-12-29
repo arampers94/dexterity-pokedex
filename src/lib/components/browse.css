@@ -152,9 +152,16 @@
 	gap: 4px var(--s3);
 }
 .fr7 button {
+	position: relative;
 	min-height: 44px;
 	border-bottom: 3px solid transparent;
 	transition: 0.2s;
+}
+/* short names still give a finger 44 px */
+.fr7 button::after {
+	content: '';
+	position: absolute;
+	inset: 0 -4px;
 }
 .fr7 button:hover {
 	border-color: var(--line);

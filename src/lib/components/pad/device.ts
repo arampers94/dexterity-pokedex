@@ -1512,7 +1512,7 @@ export async function device(P: Pokemon, sp: Species) {
 		$('.p9glass', dlg).scrollTop = 0;
 		if (n !== 'catch') tint();
 		dlg
-			.querySelectorAll('[data-app]')
+			.querySelectorAll('button[data-app]')
 			.forEach((b: any) => b.setAttribute('aria-pressed', b.dataset.app === n));
 		if (!first && !still.matches)
 			A.animate(
