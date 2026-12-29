@@ -186,6 +186,10 @@ export const landing = (top: HTMLElement) => {
 				go: any = null,
 				sc = 0,
 				ver = 0,
+				// true from the moment the page has a new size until its picture is ready. Nothing may start in between
+				sizing = false,
+				// the picture on screen was made for the size below
+				made = false,
 				Z = 1,
 				PB = null,
 				lit = 0,
@@ -1733,7 +1737,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					H = card();
 					if (!H) return;
 					for (let tr = 0; tr < 6 && !dead; tr++) {
-						while ((act || still_ || !P1 || !see) && !dead) await wait(200);
+						while ((act || still_ || sizing || !P1 || !see) && !dead) await wait(200);
 						const v = ver,
 							i = cur,
 							p = await plate(i, 'Dexterity', H),
@@ -1771,13 +1775,21 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				if (!hw) return;
 				const H = hw;
 				H.off = true;
-				while (act && !dead) await wait(50);
+				while ((act || sizing) && !dead) await wait(50);
 				if (dead) return;
 				still_ = true;
 				const v = ver;
+				let again = false;
 				try {
-					const p = await plate(cur, 'Dexterity', null);
-					if (v !== ver || dead) return;
+					const p = await plate(cur, 'Dexterity', null).catch((e: any) => {
+						if (v === ver) throw e;
+					});
+					if (dead) return;
+					// the page changed size meanwhile, so this picture is the wrong one
+					if (v !== ver) {
+						again = true;
+						return;
+					}
 					[...plates.keys()].filter((k) => k.endsWith('*')).forEach((k) => plates.delete(k));
 					wear(null);
 					P1 = p;
@@ -1786,9 +1798,12 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					paint((g: any) => g.drawImage(p, 0, 0), true);
 				} catch {
 				} finally {
-					still_ = false;
-					H.end();
-					prep((cur + 1) % CAST.length);
+					still_ = sizing;
+					if (again) sink();
+					else {
+						H.end();
+						prep((cur + 1) % CAST.length);
+					}
 				}
 			};
 			const guard = (a: number) => {
@@ -2060,17 +2075,38 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					return t >= DUR;
 				};
 			// ---- sizes
-			const size = async () => {
+			const room = () => {
 				const w = root.clientWidth,
 					h = root.clientHeight,
 					d = Math.min(devicePixelRatio || 1, Math.sqrt(8.4e6 / (w * h || 1)), 2) * q_;
-				if (!w || !h || (w === cw && h === chh && d === dpr)) return;
+				return !w || !h || (made && w === cw && h === chh && d === dpr) ? null : { w, h, d };
+			};
+			const size = async () => {
+				if (!sizing && !room()) return;
 				const v = ++ver;
+				sizing = true;
+				try {
+					await resize(v);
+				} catch (e) {
+					if (v === ver) throw e;
+				} finally {
+					if (v === ver) sizing = false;
+				}
+				if (v === ver && calm && !still) setTimeout(() => dead || v !== ver || ahead(), 350);
+			};
+			const resize = async (v: number) => {
 				await wait(cw ? 140 : 0);
 				if (v !== ver || dead) return;
+				// measured after the wait, so a page that went back to its old size keeps its picture
+				const to = room();
+				if (!to) return;
+				const { w, h, d } = to;
+				// a change on its way arrives at once, so the name and the Pokémon stay together
+				if (act && !act.win) act.done();
 				act = null;
-				if (next >= 0) next = -1;
+				next = -1;
 				[...plates.keys()].forEach(toss);
+				made = false;
 				cw = w;
 				chh = h;
 				dpr = d;
@@ -2099,6 +2135,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					TL = null;
 					paint((g: any) => g.drawImage(P0, 0, 0), true);
 				}
+				made = true;
 				if (still) paintStill();
 			};
 			const paintStill = () => {
@@ -2218,28 +2255,34 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					});
 			};
 			const isR = (i: number) => figs[i]?.v?.g?.length === FN && plates.has(kk(i));
-			const pick = async (i: number) => {
+			const pick = async (i: number): Promise<void> => {
 				i = (i + CAST.length) % CAST.length;
 				if (go) return;
 				want = i;
 				turn = 0;
-				while (act || !P1) {
+				while (act || !P1 || sizing) {
 					await wait(50);
 					if (dead) return;
 				}
 				if (i === cur || want !== i) return;
-				const sk = $('#skip'),
+				const v = ver,
+					// the page changed size while this one was being made: make it again at the new size
+					stale = () => sizing || v !== ver,
+					sk = $('#skip'),
 					tk = setTimeout(() => sk.classList.add('busy'), 140),
 					got = await quick(i);
 				clearTimeout(tk);
 				if (want === i || !got) sk.classList.remove('busy');
+				if (dead) return;
+				if (stale()) return want === i ? pick(i) : undefined;
 				if (!got) {
 					if (want === i) want = cur;
 					return;
 				}
-				const v = ver,
-					to = await plate(i).catch(() => null);
-				if (!to || dead || go || act || want !== i || v !== ver) return;
+				const to = await plate(i).catch(() => null);
+				if (dead || go || act || want !== i) return;
+				if (stale()) return pick(i);
+				if (!to) return;
 				const from = P1,
 					done = () => {
 						cur = i;
@@ -2279,35 +2322,39 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 					};
 				$('#q').blur();
 				$('#q').value = n;
-				plate(cur, n)
-					.catch(() => P1)
-					.then((to: any) => {
-						if (dead) return;
-						if (still) {
+				const named = async (): Promise<any> => {
+					while (sizing && !dead) await wait(50);
+					const v = ver,
+						to = await plate(cur, n).catch(() => P1);
+					return dead || (v === ver && !sizing) ? to : named();
+				};
+				named().then((to: any) => {
+					if (dead) return;
+					if (still) {
+						P1 = to;
+						full_ = 2;
+						rv = 900;
+						px_ = lay().X;
+						py_ = lay().Y;
+						paintStill();
+						end();
+						return T(() => visit(c.id), 1500);
+					}
+					slot(P1);
+					slot(to);
+					act = {
+						i: cur,
+						win: true,
+						from: P1,
+						to,
+						t: 0,
+						show: end,
+						done: () => {
 							P1 = to;
-							full_ = 2;
-							rv = 900;
-							px_ = lay().X;
-							py_ = lay().Y;
-							paintStill();
-							end();
-							return T(() => visit(c.id), 1500);
 						}
-						slot(P1);
-						slot(to);
-						act = {
-							i: cur,
-							win: true,
-							from: P1,
-							to,
-							t: 0,
-							show: end,
-							done: () => {
-								P1 = to;
-							}
-						};
-						T(() => visit(c.id), motion.landing.guess);
-					});
+					};
+					T(() => visit(c.id), motion.landing.guess);
+				});
 				return true;
 			};
 			un.push(() => {
@@ -2624,6 +2671,9 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float d=distance(f,C)
 				},
 				pick,
 				ready: isR,
+				// every picture on screen has the size of the canvas it is drawn on, and the name matches the Pokémon
+				fits: () => still_ || [P1, act?.from, act?.to].every((p) => !p || p.tex || p.width === S.width),
+				named: () => !!act || +who.dataset.i === CAST[cur].id,
 				state: () => ({
 					cur,
 					next: act ? act.i : -1,
