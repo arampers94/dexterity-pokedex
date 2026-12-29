@@ -1559,7 +1559,8 @@ export async function device(P: Pokemon, sp: Species) {
 				{ duration: motion.pad.shut, easing: motion.ease.padShut, fill: 'forwards' }
 			);
 			a.onfinish = () => dlg.close();
-			setTimeout(() => dlg.open && closing && dlg.close(), 400);
+			// in case the animation never reports back. a pad opened in the meantime is not this one's to close
+			setTimeout(() => dlg.open && pad.isConnected && dlg.close(), 400);
 		},
 		leave = (h: string) => {
 			away = closing = true;

@@ -6,6 +6,15 @@ const open = async (page: any, isMobile: boolean) => {
 	const mini = page.locator('.mini');
 	if (isMobile) {
 		await expect(mini).toHaveClass(/tuck/, { timeout: 15_000 });
+		// it slides behind the edge first, and a press on its way there would miss it
+		await mini.evaluate((el: Element) =>
+			Promise.all(
+				el
+					.getAnimations()
+					.filter((a) => a.effect?.getTiming().iterations !== Infinity)
+					.map((a) => a.finished)
+			)
+		);
 		await mini.locator('s').click({ force: true });
 		await expect(mini).not.toHaveClass(/tuck/);
 	}
@@ -62,7 +71,10 @@ test('Escape closes, and leaving through the pad moves on', async ({ page, api, 
 	await page.keyboard.press('Escape');
 	await expect(page.locator('#dlg')).toBeHidden();
 	if (isMobile) return;
+	// at once, so the last closing must not take the new pad with it
 	await page.locator('.mini').click();
+	await page.waitForTimeout(600);
+	await expect(page.locator('#dlg')).toBeVisible();
 	await page.locator('.p9bays a', { hasText: 'Pikachu' }).click();
 	await page.waitForURL('**/pokemon/pikachu');
 	await expect(page.locator('#dlg')).toBeHidden();
